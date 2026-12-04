@@ -263,6 +263,35 @@
     </div>
 
     <div class="panel">
+      <h3>AI 语音（大模型合成）</h3>
+      <p class="lbl">发音引擎</p>
+      <select id="ttsEngine">
+        <option value="sys">系统语音（离线、不要钱、机器腔）</option>
+        <option value="ai">大模型语音（联网、接近真人、按量计费）</option>
+      </select>
+      <p class="lbl">接口地址（OpenAI 兼容的 /audio/speech）</p>
+      <input class="inp" id="ttsBase" placeholder="https://api.siliconflow.cn/v1" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="lbl">API Key</p>
+      <input class="inp" id="ttsKey" type="password" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="lbl">模型</p>
+      <input class="inp" id="ttsModel" placeholder="FunAudioLLM/CosyVoice2-0.5B" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="lbl">音色</p>
+      <input class="inp" id="ttsVoice" placeholder="FunAudioLLM/CosyVoice2-0.5B:alex" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <div class="split">
+        <button class="btn" id="testTTS">试听一句</button>
+        <button class="btn primary" id="saveTTS">保存</button>
+      </div>
+      <p class="sub" style="margin:12px 0 0">硅基流动（siliconflow.cn）注册送额度，地址填 https://api.siliconflow.cn/v1 即可；音色 alex 是男声、anna 是女声，把冒号后面的名字换掉就行。词包里的词第一次播会有 0.5~2 秒合成延迟，之后同一句走本地缓存。</p>
+    </div>
+
+    <div class="panel">
+      <h3>发音诊断 <span class="badge gray" id="audioBadge">检测中</span></h3>
+      <p class="sub" id="audioStatus" style="margin:0 0 10px;white-space:pre-wrap;word-break:break-word">…</p>
+      <button class="btn primary" id="diagSpeak" style="width:100%">说一个词试试</button>
+      <p class="sub" style="margin:10px 0 0">点完按钮还是没声音，先看三样：iPhone 侧面静音开关、音量键、以及上面「上次」那行是 ✅ 还是 ❌。</p>
+    </div>
+
+    <div class="panel">
       <h3>每日目标</h3>
       <input class="inp" id="goal" type="number" min="5" max="300" step="5" inputmode="numeric">
       <button class="btn primary" id="saveGoal">保存</button>
@@ -756,7 +785,13 @@ function toast(msg){
 const LS_KEY = 'dancika.v3';
 const DEFAULT_CONF = {
   voice: '', rate: 0, goal: 20,
-  llmKey: '', llmBase: 'https://api.deepseek.com', llmModel: 'deepseek-chat'
+  llmKey: '', llmBase: 'https://api.deepseek.com', llmModel: 'deepseek-chat',
+  // 发音引擎：sys = iOS 系统语音，ai = 大模型语音合成（OpenAI 兼容 /audio/speech）
+  ttsEngine: 'sys',
+  ttsBase: 'https://api.siliconflow.cn/v1',
+  ttsKey: '',
+  ttsModel: 'FunAudioLLM/CosyVoice2-0.5B',
+  ttsVoice: 'FunAudioLLM/CosyVoice2-0.5B:alex'
 };
 let DB = { words: [], logs: [], conf: Object.assign({}, DEFAULT_CONF), seq: 1 };
 
@@ -872,36 +907,52 @@ function stats(){
   };
 }
 
-/* ==================== 发音（iOS 系统语音 / 原生 TTS 插件） ==================== */
+/* ==================== 发音（原生 TTS 插件优先，网页语音兜底） ==================== */
 let voiceList = [];
 let nativeTTS = null;
+let audioEngine = '检测中';
+let audioNote = '';
+let lastSpeakResult = '还没播过';
 
-// 打包成 .ipa 后跑在 WKWebView 里，Web 语音接口时好时坏，优先用原生插件
 function detectNativeTTS(){
   try{
-    if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech){
-      nativeTTS = window.Capacitor.Plugins.TextToSpeech;
+    const cap = window.Capacitor;
+    if(cap && cap.Plugins && cap.Plugins.TextToSpeech){
+      nativeTTS = cap.Plugins.TextToSpeech;
+      return true;
     }
-  }catch(e){ nativeTTS = null; }
+  }catch(e){}
+  nativeTTS = null;
+  return false;
 }
 
 function refreshVoices(){
   if(nativeTTS){
     nativeTTS.getSupportedVoices().then(res => {
-      const list = (res && res.voices) || [];
-      voiceList = list
-        .filter(v => /^en/i.test(v.lang || ''))
-        .map(v => ({ voiceURI: v.voiceURI || v.identifier || v.name, name: v.name || 'English', lang: v.lang }));
-      if(!voiceList.length) voiceList = list.map(v => ({ voiceURI: v.voiceURI || v.identifier || v.name, name: v.name || 'English', lang: v.lang }));
+      const raw = (res && res.voices) || [];
+      // 关键：插件 speak 的 voice 参数要的是这个数组的「下标」，不是标识字符串
+      const all = raw.map((v, i) => ({
+        index: i,
+        voiceURI: v.voiceURI || v.name || String(i),
+        name: v.name || 'English',
+        lang: v.lang || ''
+      }));
+      const en = all.filter(v => /^en/i.test(v.lang));
+      voiceList = en.length ? en : all;
       renderVoiceSelect();
-    }).catch(() => {});
+      renderAudioStatus();
+    }).catch(err => {
+      lastSpeakResult = '取音色列表失败：' + ((err && (err.message || err.errorMessage)) || err);
+      renderAudioStatus();
+    });
     return;
   }
-  if(!('speechSynthesis' in window)) return;
+  if(!('speechSynthesis' in window)){ renderAudioStatus(); return; }
   const all = speechSynthesis.getVoices() || [];
-  voiceList = all.filter(v => /^en(-|_)?/i.test(v.lang));
-  if(!voiceList.length) voiceList = all.slice(0, 20);
+  const en = all.filter(v => /^en(-|_)?/i.test(v.lang));
+  voiceList = (en.length ? en : all).map(v => ({ voiceURI: v.voiceURI, name: v.name, lang: v.lang, raw: v }));
   renderVoiceSelect();
+  renderAudioStatus();
 }
 
 function currentVoice(){
@@ -910,43 +961,220 @@ function currentVoice(){
     const hit = voiceList.find(v => v.voiceURI === want || v.name === want);
     if(hit) return hit;
   }
-  return voiceList.find(v => /en-US/i.test(v.lang) && /Samantha|Ava|Allison|Susan|Nicky/i.test(v.name))
+  return voiceList.find(v => /en-US/i.test(v.lang) && /Samantha|Ava|Allison|Susan|Nicky|Zoe/i.test(v.name))
       || voiceList.find(v => /en-US/i.test(v.lang))
       || voiceList.find(v => /^en/i.test(v.lang))
       || voiceList[0] || null;
 }
 
-function speak(text){
-  text = String(text || '').trim();
-  if(!text) return;
-  const v = currentVoice();
-  const rate = clamp(1 + (Number(DB.conf.rate) || 0) / 100, 0.5, 1.6);
-
-  if(nativeTTS){
-    const opt = { text: text, lang: (v && v.lang) || 'en-US', rate: rate, pitch: 1.0, volume: 1.0, category: 'playback' };
-    if(v && v.voiceURI) opt.voice = v.voiceURI;
-    nativeTTS.speak(opt).catch(() => toast('发音失败'));
-    return;
+function renderAudioStatus(){
+  const badge = document.querySelector('#audioBadge');
+  const box = document.querySelector('#audioStatus');
+  if(!badge || !box) return;
+  const useAI = !!DB.conf && aiReady();
+  badge.textContent = useAI ? '大模型语音' : audioEngine;
+  badge.className = 'badge' + (useAI || nativeTTS ? '' : ' gray');
+  let head;
+  if(useAI){
+    head = '当前走 AI 语音合成：' + (DB.conf.ttsModel || '')
+      + '\n音色 ' + (DB.conf.ttsVoice || '').split(':').pop()
+      + ' · 已缓存 ' + ttsCache.size + ' 句'
+      + '\n接口 ' + aiUrl();
+  }else{
+    head = audioNote + '\n英文音色：' + voiceList.length + ' 个' + (voiceList[0] ? '（' + voiceList[0].name + '）' : '');
   }
-  if(!('speechSynthesis' in window)){ toast('这台设备不支持朗读'); return; }
+  box.textContent = head + '\n上次：' + lastSpeakResult;
+}
+
+function webSpeak(text, v, rate){
+  if(!('speechSynthesis' in window)){
+    lastSpeakResult = '❌ 这台设备没有网页语音接口';
+    renderAudioStatus();
+    toast('没有可用的语音引擎');
+    return false;
+  }
   try{
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    if(v){ u.voice = v; u.lang = v.lang; } else { u.lang = 'en-US'; }
+    if(v && v.raw){ u.voice = v.raw; u.lang = v.raw.lang; }
+    else if(v && v.lang){ u.lang = v.lang; }
+    else { u.lang = 'en-US'; }
     u.rate = rate;
     u.pitch = 1;
     u.volume = 1;
+    u.onerror = e => { lastSpeakResult = '❌ 网页语音报错：' + ((e && e.error) || '未知'); renderAudioStatus(); };
+    u.onend = () => { lastSpeakResult = '✅ 网页语音播报完成'; renderAudioStatus(); };
     speechSynthesis.speak(u);
-  }catch(e){ toast('发音失败'); }
+    return true;
+  }catch(e){
+    lastSpeakResult = '❌ 网页语音异常：' + e.message;
+    renderAudioStatus();
+    toast('发音失败');
+    return false;
+  }
 }
 
-detectNativeTTS();
-if(nativeTTS){
-  refreshVoices();
-}else if('speechSynthesis' in window){
-  refreshVoices();
-  speechSynthesis.onvoiceschanged = refreshVoices;
+/* ---------- AI 语音合成（大模型 TTS，OpenAI 兼容 /audio/speech） ---------- */
+const ttsCache = new Map();      // key -> objectURL，同一句只合成一次
+let curAudio = null;
+
+function aiReady(){
+  return DB.conf.ttsEngine === 'ai' && !!(DB.conf.ttsKey || '').trim();
 }
+
+function aiUrl(){
+  const base = (DB.conf.ttsBase || DEFAULT_CONF.ttsBase).replace(/\/+$/, '');
+  return /\/audio\/speech$/.test(base) ? base : base + '/audio/speech';
+}
+
+function stopAudio(){
+  if(curAudio){
+    try{ curAudio.pause(); }catch(e){}
+    curAudio = null;
+  }
+}
+
+function playBlobUrl(url, label){
+  stopAudio();
+  const a = new Audio(url);
+  curAudio = a;
+  a.onended = () => { lastSpeakResult = '✅ ' + label; renderAudioStatus(); };
+  a.onerror = () => { lastSpeakResult = '❌ 音频播放失败（blob 解不出来）'; renderAudioStatus(); };
+  a.play().then(() => {
+    lastSpeakResult = '▶ ' + label;
+    renderAudioStatus();
+  }).catch(err => {
+    lastSpeakResult = '❌ 播放被拦：' + err.message + '（点一下屏幕再试）';
+    renderAudioStatus();
+  });
+}
+
+function ttsKeyOf(text){
+  return [DB.conf.ttsModel, DB.conf.ttsVoice, DB.conf.rate, text].join('|');
+}
+
+// 拿音频：命中缓存直接给，否则请求大模型
+function fetchTTS(text){
+  const k = ttsKeyOf(text);
+  if(ttsCache.has(k)) return Promise.resolve(ttsCache.get(k));
+
+  const model = (DB.conf.ttsModel || DEFAULT_CONF.ttsModel).trim();
+  const voice = (DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice).trim();
+  const speed = clamp(1 + (Number(DB.conf.rate) || 0) / 100, 0.5, 1.6);
+  const body = { model: model, input: text, voice: voice, response_format: 'mp3', speed: speed };
+
+  return fetch(aiUrl(), {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Bearer ' + (DB.conf.ttsKey || '').trim(),
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(body)
+  }).then(async r => {
+    if(!r.ok){
+      let msg = '';
+      try{ msg = (await r.text()).slice(0, 160); }catch(e){}
+      throw new Error('HTTP ' + r.status + (msg ? ' · ' + msg : ''));
+    }
+    const ct = r.headers.get('content-type') || '';
+    if(/json/i.test(ct)){
+      const j = await r.json().catch(() => ({}));
+      throw new Error('接口返回 JSON 不是音频：' + JSON.stringify(j).slice(0, 140));
+    }
+    const blob = await r.blob();
+    if(blob.size < 500) throw new Error('音频只有 ' + blob.size + ' 字节，参数可能不对');
+    const url = URL.createObjectURL(blob);
+    if(ttsCache.size > 80){
+      const first = ttsCache.keys().next().value;
+      try{ URL.revokeObjectURL(ttsCache.get(first)); }catch(e){}
+      ttsCache.delete(first);
+    }
+    ttsCache.set(k, url);
+    return url;
+  });
+}
+
+// 提前给下一张卡合成，点喇叭就不用等
+function prefetchAudio(text){
+  if(!aiReady() || !text) return;
+  if(ttsCache.has(ttsKeyOf(text))) return;
+  fetchTTS(text).then(() => renderAudioStatus()).catch(() => {});
+}
+
+function aiSpeak(text){
+  const label = '大模型语音（' + (DB.conf.ttsVoice || '').split(':').pop() + '）';
+  if(ttsCache.has(ttsKeyOf(text))){
+    playBlobUrl(ttsCache.get(ttsKeyOf(text)), label + ' · 已缓存');
+    return;
+  }
+  lastSpeakResult = '⏳ 正在请求大模型合成…';
+  renderAudioStatus();
+  fetchTTS(text).then(url => {
+    playBlobUrl(url, label);
+  }).catch(err => {
+    lastSpeakResult = '❌ AI 语音失败：' + err.message + ' → 已退回系统语音';
+    renderAudioStatus();
+    stopAudio();
+    sysSpeak(text);
+  });
+}
+
+function speak(text){
+  text = String(text || '').trim();
+  if(!text) return;
+  if(aiReady()){ aiSpeak(text); return; }
+  sysSpeak(text);
+}
+
+function sysSpeak(text){
+  const v = currentVoice();
+  const rate = clamp(1 + (Number(DB.conf.rate) || 0) / 100, 0.5, 1.6);
+  if(nativeTTS){
+    const opt = {
+      text: text,
+      lang: (v && v.lang) || 'en-US',
+      rate: rate, pitch: 1.0, volume: 1.0,
+      category: 'playback'
+    };
+    if(v && v.index !== undefined) opt.voice = v.index;
+    try{
+      nativeTTS.speak(opt).then(() => {
+        lastSpeakResult = '✅ 系统语音播报完成（' + (v ? v.name : '默认音色') + '）';
+        renderAudioStatus();
+      }).catch(err => {
+        lastSpeakResult = '❌ 原生失败：' + ((err && (err.message || err.errorMessage)) || err) + '，已改用网页语音';
+        renderAudioStatus();
+        webSpeak(text, v, rate);
+      });
+    }catch(err){
+      lastSpeakResult = '❌ 原生调用异常：' + err.message + '，已改用网页语音';
+      renderAudioStatus();
+      webSpeak(text, v, rate);
+    }
+    return;
+  }
+  webSpeak(text, v, rate);
+}
+
+let audioProbe = 0;
+function initAudio(){
+  if(detectNativeTTS()){
+    audioEngine = '原生语音';
+    audioNote = '已接上 TextToSpeech 插件（iOS AVSpeechSynthesizer），静音键不影响。';
+    refreshVoices();
+    return;
+  }
+  audioEngine = '网页语音';
+  audioNote = '没检测到原生插件，退回浏览器语音接口；WKWebView 里可能无声，请重新打包。';
+  if('speechSynthesis' in window){
+    refreshVoices();
+    speechSynthesis.onvoiceschanged = refreshVoices;
+  }
+  renderAudioStatus();
+  // 原生桥接可能比页面脚本晚一步注入，重试几次
+  if(audioProbe++ < 10) setTimeout(initAudio, 250);
+}
+initAudio();
 
 /* ==================== 词表解析（对应原 parse_rows） ==================== */
 const HEADER_WORDS = ['word', '单词', '英文', 'english', '词汇', '英语'];
@@ -1067,6 +1295,7 @@ function loadNext(){
   $('#meaning').textContent = pick.word.m;
   $('#hint').textContent = hintOf(pick.word.w);
   renderBar();
+  prefetchAudio(pick.word.w);
   if(currentView === 'study') setTimeout(() => $('#ans').focus(), 100);
 }
 
@@ -1305,19 +1534,55 @@ function renderVoiceSelect(){
 }
 function renderSettings(){
   renderVoiceSelect();
+  renderAudioStatus();
   $('#rate').value = DB.conf.rate;
   $('#rateVal').textContent = DB.conf.rate + '%';
   $('#goal').value = DB.conf.goal;
   $('#llmKey').value = DB.conf.llmKey || '';
   $('#llmBase').value = DB.conf.llmBase || '';
   $('#llmModel').value = DB.conf.llmModel || '';
-  $('#aboutBox').textContent = '单词卡 · 离线版 v3.2（整页滚动 + 切换取词修复）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
-    + '数据只存在这台手机上，不联网、不上传。';
+  $('#ttsEngine').value = DB.conf.ttsEngine || 'sys';
+  $('#ttsBase').value = DB.conf.ttsBase || DEFAULT_CONF.ttsBase;
+  $('#ttsKey').value = DB.conf.ttsKey || '';
+  $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
+  $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
+  $('#aboutBox').textContent = '单词卡 · 离线版 v3.4（AI 语音合成）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
+    + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那个单词会发到语音接口。';
 }
 $('#rate').oninput = e => { $('#rateVal').textContent = e.target.value + '%'; };
 $('#testVoice').onclick = () => {
   DB.conf.voice = $('#voice').value;
   DB.conf.rate = Number($('#rate').value);
+  speak('vocabulary');
+};
+$('#diagSpeak').onclick = () => {
+  lastSpeakResult = '正在播报…';
+  renderAudioStatus();
+  speak('vocabulary');
+};
+function collectTTS(){
+  DB.conf.ttsEngine = $('#ttsEngine').value;
+  DB.conf.ttsBase = ($('#ttsBase').value || '').trim() || DEFAULT_CONF.ttsBase;
+  DB.conf.ttsKey = ($('#ttsKey').value || '').trim();
+  DB.conf.ttsModel = ($('#ttsModel').value || '').trim() || DEFAULT_CONF.ttsModel;
+  DB.conf.ttsVoice = ($('#ttsVoice').value || '').trim() || DEFAULT_CONF.ttsVoice;
+  DB.conf.rate = Number($('#rate').value);
+}
+$('#saveTTS').onclick = () => {
+  collectTTS();
+  saveDB();
+  renderAudioStatus();
+  if(DB.conf.ttsEngine === 'ai' && !DB.conf.ttsKey){
+    toast('先填 API Key，不然只能走系统语音');
+    return;
+  }
+  toast('已保存，试听中');
+  speak('vocabulary');
+};
+$('#testTTS').onclick = () => {
+  collectTTS();
+  saveDB();
+  renderAudioStatus();
   speak('vocabulary');
 };
 $('#saveVoice').onclick = () => {
