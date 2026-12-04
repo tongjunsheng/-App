@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "updated": "2026-12-04",
+  "packs": [
+    {
+      "id": "travel",
+      "name": "旅游出行",
+      "file": "travel.csv",
+      "count": 40,
+      "note": "最常用的出门场景"
+    },
+    {
+      "id": "business",
+      "name": "商务职场",
+      "file": "business.csv",
+      "count": 40,
+      "note": "开会、邮件、谈判"
+    },
+    {
+      "id": "daily",
+      "name": "日常生活",
+      "file": "daily.csv",
+      "count": 40,
+      "note": "租房、看病、快递"
+    },
+    {
+      "id": "food",
+      "name": "餐饮美食",
+      "file": "food.csv",
+      "count": 40,
+      "note": "点餐、结账、口味"
+    },
+    {
+      "id": "gugong",
+      "name": "故宫导游词",
+      "file": "gugong.csv",
+      "count": 244,
+      "note": "讲解故宫用"
+    }
+  ]
+}

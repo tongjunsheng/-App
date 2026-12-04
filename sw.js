@@ -1,4 +1,4 @@
-const CACHE = 'dancika-v3-4';
+const CACHE = 'dancika-v4-0';
 const ASSETS = [
   './',
   './index.html',
@@ -37,5 +37,9 @@ self.addEventListener('fetch', e => {
     })
   );
 });
+
+
+
+
 
 

@@ -20,6 +20,24 @@
     --blue:#5b8cff; --gold:#ffc55c;
     --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
   }
+  /* ---------- 浅色主题（视频同款） ---------- */
+  body.light{
+    --bg:#f6f7f9; --card:#ffffff; --card2:#f1f2f5; --line:#e7e9ee;
+    --txt:#111827; --dim:#8a93a6; --green:#22c55e; --red:#ef4444;
+    --blue:#3b6cf6; --gold:#f0a92b;
+  }
+  body.light nav{background:rgba(255,255,255,.92);border-top:1px solid #ebedf1}
+  body.light nav button{color:#98a0b0}
+  body.light .panel{background:#fff;border-color:#ebedf1}
+  body.light .btn.ghost{background:#eef0f4;color:#6b7280;border:0}
+  body.light .card .face{background:#fff;border-color:#fff;box-shadow:0 10px 30px rgba(17,24,39,.08)}
+  body.light .meaning{color:#111827;font-weight:700;font-size:36px}
+  body.light .hint{color:#9aa3b2;letter-spacing:.5px}
+  body.light .tag{background:#eef1f6;color:#5b6478}
+  body.light #ans{background:#f1f2f5;border:0;text-align:left;font-size:16.5px;padding:15px 16px}
+  body.light #ans:focus{border:0;box-shadow:0 0 0 2px rgba(59,108,246,.25)}
+  body.light .toast{background:#111827;color:#fff;border:0}
+  body.light .fb{display:none!important}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
@@ -39,8 +57,43 @@
 
   /* ---------- 背单词 ---------- */
   .bar{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);margin-bottom:8px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 18px;
-    margin-bottom:14px;text-align:center}
+  .cardWrap{position:relative;width:100%;max-width:400px;margin:0 auto 24px}
+  .stackA,.stackB{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:24px;
+    background:var(--card);border:1px solid var(--line);z-index:0}
+  .stackA{transform:translateY(9px) scale(.963);opacity:.55}
+  .stackB{transform:translateY(17px) scale(.926);opacity:.3}
+  body.light .stackA,body.light .stackB{background:#fff;border-color:#fff;box-shadow:0 8px 22px rgba(17,24,39,.06)}
+  .card{position:relative;z-index:2;width:100%;max-width:none;margin:0;aspect-ratio:1/1;
+    perspective:1400px;-webkit-perspective:1400px}
+  body.light .card{aspect-ratio:2.35/1}
+  .cardInner{position:relative;width:100%;height:100%;transform-style:preserve-3d;
+    -webkit-transform-style:preserve-3d;
+    transition:transform .58s cubic-bezier(.32,.72,.28,1)}
+  .card.flip .cardInner{transform:rotateY(180deg)}
+  .card.instant .cardInner{transition:none}
+  .face{position:absolute;inset:0;border-radius:24px;border:1px solid var(--line);
+    background:var(--card);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:26px 20px;text-align:center;transition:background .3s,border-color .3s,box-shadow .3s}
+  .face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#1b2138,#141a2c)}
+  .card.ok .face.front{background:rgba(61,220,151,.14);border-color:rgba(61,220,151,.65);
+    box-shadow:0 0 0 1px rgba(61,220,151,.4) inset,0 10px 44px rgba(61,220,151,.22)}
+  body.light .card.ok .face.front{background:#c9f7d8;border-color:#c9f7d8;
+    box-shadow:0 10px 30px rgba(34,197,94,.18)}
+  body.light .card.ok .meaning{color:#15803d}
+  body.light .card.no .face.back{border-color:#fde8b8}
+  body.light .card.no .face.front{background:#fdf1cf;border-color:#fdf1cf;
+    box-shadow:0 10px 30px rgba(240,169,43,.16)}
+  body.light .card.no .meaning{color:#b45309}
+  .card.no .face.back{border-color:rgba(255,107,107,.5)}
+  .okMark{position:absolute;top:16px;right:18px;font-size:26px;opacity:0;transform:scale(.4);
+    transition:.3s cubic-bezier(.3,1.6,.5,1)}
+  .card.ok .okMark{opacity:1;transform:scale(1)}
+  .backWord{font-size:32px;font-weight:700;letter-spacing:.4px;word-break:break-word;line-height:1.25}
+  .backMean{margin-top:12px;font-size:15px;color:#9fb0d8;word-break:break-word;line-height:1.5}
+  .backEx{margin-top:12px;font-size:12.5px;color:var(--dim);line-height:1.6;word-break:break-word}
+  .backSpeak{margin-top:16px;background:rgba(91,140,255,.15);border:0;color:var(--blue);
+    border-radius:12px;padding:9px 18px;font-size:14px;font-family:inherit;cursor:pointer}
   .meaning{font-size:27px;font-weight:600;line-height:1.45;letter-spacing:.3px;word-break:break-word}
   .hint{margin-top:10px;font-size:13px;color:var(--dim);letter-spacing:1px;min-height:18px}
   .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;
@@ -52,9 +105,16 @@
     text-align:center;letter-spacing:.5px}
   #ans:focus{border-color:var(--blue)}
   .row{display:flex;gap:10px;margin-top:12px}
+  #shuffleBtn{flex:0 0 58px;font-size:20px;line-height:1;color:var(--blue)}
+  #submit{background:var(--card2);color:#8b93a8}
+  #submit.ready{background:#22c55e;color:#fff;box-shadow:0 6px 18px rgba(34,197,94,.25)}
+  body.light #shuffleBtn{background:#eef0f4}
+  body.light #submit{background:#e9eaef;color:#9aa3b2;box-shadow:none}
+  body.light #submit.ready{background:#22c55e;color:#fff;box-shadow:0 6px 18px rgba(34,197,94,.25)}
   .btn{flex:1;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:600;
     font-family:inherit;cursor:pointer;transition:.15s;background:var(--card2);color:var(--txt)}
   .btn.primary{background:var(--blue);color:#fff}
+  .btn.ghost{background:var(--card2);color:var(--dim);border:1px solid var(--line)}
   .btn:active{transform:scale(.98);opacity:.9}
   .btn:disabled{opacity:.45}
 
@@ -136,6 +196,12 @@
   .packgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
   .packgrid .btn{padding:13px 6px;font-size:14px}
   .packgrid .wide{grid-column:1 / -1}
+  .orow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .orow:last-child{border-bottom:0}
+  .orow .oinfo{flex:1;min-width:0}
+  .orow .oinfo b{display:block;font-size:14.5px;font-weight:600}
+  .orow .oinfo span{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+  .orow .btn{flex:0 0 auto;padding:8px 14px;font-size:13px}
 </style>
 </head>
 <body>
@@ -150,16 +216,35 @@
     <div class="bar"><span id="todayBar">今日 0 / 20</span><span id="queueBar"></span></div>
     <div class="prog" style="margin-bottom:14px"><i id="dayProg"></i></div>
 
-    <div class="card">
-      <div class="tag" id="tag">新词</div>
-      <div class="meaning" id="meaning">加载中…</div>
-      <div class="hint" id="hint"></div>
+    <div class="cardWrap">
+      <div class="stackB"></div>
+      <div class="stackA"></div>
+      <div class="card" id="card">
+        <div class="cardInner">
+          <div class="face front">
+            <div class="okMark">✅</div>
+            <div class="tag" id="tag">新词</div>
+            <div class="meaning" id="meaning">加载中…</div>
+            <div class="hint" id="hint"></div>
+          </div>
+          <div class="face back">
+            <div class="backWord" id="backWord"></div>
+            <div class="backMean" id="backMean"></div>
+            <div class="backEx" id="backEx"></div>
+            <button class="backSpeak" id="backSpeak">🔊 再听一遍</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div id="answerBox">
-      <input type="text" id="ans" placeholder="输入英文" autocomplete="off" autocorrect="off"
+      <input type="text" id="ans" placeholder="使用英语键入" autocomplete="off" autocorrect="off"
              autocapitalize="none" spellcheck="false" enterkeyhint="done">
-      <div class="row"><button class="btn primary" id="submit">提交</button></div>
+      <div class="row">
+        <button class="btn ghost" id="shuffleBtn" title="换一个">⟳</button>
+        <button class="btn ghost" id="dunno">不会</button>
+        <button class="btn" id="submit">检查</button>
+      </div>
     </div>
 
     <div class="fb" id="fb">
@@ -206,6 +291,37 @@
     </div>
 
     <div class="panel">
+      <h3>AI 随机出题 <span class="badge gray">每次都不一样</span></h3>
+      <input class="inp" id="genTheme" placeholder="主题，如：机场值机 / 宋朝历史 / 雅思小作文" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <div class="split" style="margin-top:10px">
+        <select id="genLevel" style="flex:1">
+          <option value="初中">初中</option>
+          <option value="高中" selected>高中</option>
+          <option value="四六级">四六级</option>
+          <option value="雅思托福">雅思托福</option>
+          <option value="商务职场">商务职场</option>
+        </select>
+        <select id="genCount" style="flex:0 0 92px">
+          <option value="10">10 个</option>
+          <option value="20" selected>20 个</option>
+          <option value="30">30 个</option>
+          <option value="50">50 个</option>
+        </select>
+      </div>
+      <button class="btn primary" id="genBtn" style="width:100%;margin-top:10px">🎲 生成一批</button>
+      <div id="genOut" class="sub" style="margin:10px 0 0;white-space:pre-wrap;word-break:break-word;display:none"></div>
+      <p class="sub" style="margin:10px 0 0">走「设置 → 大模型讲解」里那套接口（DeepSeek 等），点一次生成一次，同样主题两次出的词不一样，已经有的词会自动跳过。</p>
+    </div>
+
+    <div class="panel">
+      <h3>在线词库 <span class="badge gray">联网下载</span></h3>
+      <p class="sub" style="margin:0 0 10px">词包放在你自己的仓库里，改一条 CSV 推上去，手机上点一下就能拿到，不用重新打包。</p>
+      <input class="inp" id="packBase" placeholder="词库地址，如 https://cdn.jsdelivr.net/gh/用户名/仓库@main/packs" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <button class="btn" id="onlineBtn" style="width:100%">☁️ 打开在线词库</button>
+      <div id="onlineList" style="margin-top:6px;display:none"></div>
+    </div>
+
+    <div class="panel">
       <h3>手动加一个</h3>
       <input class="inp" id="nwWord" placeholder="单词，如 abandon" autocapitalize="none" autocorrect="off" spellcheck="false">
       <input class="inp" id="nwMean" placeholder="中文释义，如 放弃；抛弃">
@@ -249,6 +365,15 @@
 
   <!-- 设置 -->
   <section class="view" id="v-settings">
+    <div class="panel">
+      <h3>外观</h3>
+      <select id="themeSel">
+        <option value="light">浅色 · 宽卡堆叠（视频同款）</option>
+        <option value="dark">深色 · 方形翻牌</option>
+      </select>
+      <p class="sub" style="margin:0">浅色：白卡片、露出一叠卡片的边、答完自动下一张；深色：暗底方形卡，答错翻面看答案。</p>
+    </div>
+
     <div class="panel">
       <h3>发音</h3>
       <p class="lbl">音色</p>
@@ -791,7 +916,11 @@ const DEFAULT_CONF = {
   ttsBase: 'https://api.siliconflow.cn/v1',
   ttsKey: '',
   ttsModel: 'FunAudioLLM/CosyVoice2-0.5B',
-  ttsVoice: 'FunAudioLLM/CosyVoice2-0.5B:alex'
+  ttsVoice: 'FunAudioLLM/CosyVoice2-0.5B:alex',
+  // 在线词库目录（指向仓库里 packs 文件夹的公开地址，结尾不要带斜杠）
+  packBase: '',
+  // 外观：light = 浅色极简（视频同款，宽卡 + 堆叠），dark = 深色翻牌
+  theme: 'light'
 };
 let DB = { words: [], logs: [], conf: Object.assign({}, DEFAULT_CONF), seq: 1 };
 
@@ -847,18 +976,31 @@ function pickNext(){
   const t = todayStr();
   const cutoff = nowStamp(90);                       // 同一个词 90 秒内不重复出现
   const learned = DB.words.filter(w => w.box !== null && w.box !== undefined);
+  const ready = w => !(w.gap > 0);                   // 答错的词先“退到后面”，等 gap 张卡之后再出现
+
+  // 1) 刚答错的词：冷却结束就插回来，优先于新词，保证它真的会重复出现
+  const retry = learned.filter(w => w.retry > 0 && ready(w)).sort(sortBySeenDue)[0];
+  if(retry) return { word: retry, isNew: false, retry: true };
 
   const due = learned
-    .filter(w => (w.due || '') <= t && (!w.seen || w.seen < cutoff))
+    .filter(w => ready(w) && (w.due || '') <= t && (!w.seen || w.seen < cutoff))
     .sort(sortBySeenDue)[0];
   if(due) return { word: due, isNew: false };
 
-  const fresh = DB.words.filter(w => w.box === null || w.box === undefined)
+  const fresh = DB.words.filter(w => (w.box === null || w.box === undefined) && ready(w))
     .sort((a, b) => a.id - b.id)[0];
   if(fresh) return { word: fresh, isNew: true };
 
-  const again = learned.filter(w => (w.due || '') <= t).sort(sortBySeenDue)[0];
+  const again = learned.filter(w => ready(w) && (w.due || '') <= t).sort(sortBySeenDue)[0];
   if(again) return { word: again, isNew: false };
+
+  // 全都还在冷却里：挑等得最久的那个，别把页面卡成“刷完了”
+  const wait = learned.filter(w => (w.due || '') <= t).sort((a, b) => (a.gap || 0) - (b.gap || 0))[0];
+  if(wait) return { word: wait, isNew: false };
+  if(DB.words.some(w => w.gap > 0)){
+    const w = DB.words.slice().sort((a, b) => (a.gap || 0) - (b.gap || 0))[0];
+    return { word: w, isNew: !(w.box > 0) };
+  }
 
   return null;
 }
@@ -1248,7 +1390,7 @@ function switchView(v){
   if(v === 'study'){
     // 词库可能刚变过（导入了词包 / 删了词），这里必须重新取一次卡
     if(!cur) loadNext();
-    if($('#answerBox').style.display !== 'none') setTimeout(() => $('#ans').focus(), 120);
+    // 切到背单词不抢焦点，避免键盘自己弹出来
   }
 }
 
@@ -1264,6 +1406,10 @@ function renderBar(){
 
 function loadNext(){
   answered = false;
+  clearTimeout(autoTimer);
+  // 每过一张卡，冷却计数减一
+  for(const w of DB.words){ if(w.gap > 0) w.gap--; }
+  $('#submit').classList.remove('ready');
   $('#fb').classList.remove('on');
   $('#fb').classList.remove('ok', 'no');
   $('#explain').classList.remove('on');
@@ -1276,7 +1422,7 @@ function loadNext(){
   const pick = pickNext();
   if(!pick){
     cur = null;
-    $('.card').style.display = 'none';
+    $('#card').style.display = 'none';
     $('#answerBox').style.display = 'none';
     $('#doneBox').style.display = 'block';
     $('#doneBox').innerHTML = DB.words.length
@@ -1287,32 +1433,92 @@ function loadNext(){
     renderBar();
     return;
   }
-  $('.card').style.display = 'block';
+  // 复位翻牌：先去掉过渡，回到正面，再加回来，避免上一张的翻转动画串到这一张
+  const card = $('#card');
+  card.style.display = 'block';
+  card.classList.add('instant');
+  card.classList.remove('flip', 'ok', 'no');
+  void card.offsetWidth;
+  card.classList.remove('instant');
+
   cur = pick;
+  if(pick.word.retry){ pick.word.retry = 0; saveDB(); }
   $('#tag').style.display = 'inline-block';
   $('#tag').textContent = pick.isNew ? '新词' : '巩固';
   $('#tag').className = 'tag' + (pick.isNew ? ' new' : '');
   $('#meaning').textContent = pick.word.m;
   $('#hint').textContent = hintOf(pick.word.w);
+  $('#backWord').textContent = pick.word.w;
+  $('#backMean').textContent = pick.word.m;
+  $('#backEx').textContent = pick.word.ex || '';
   renderBar();
   prefetchAudio(pick.word.w);
-  if(currentView === 'study') setTimeout(() => $('#ans').focus(), 100);
+  // 不自动弹键盘：只有用户点输入框、或按「不会」后才处理焦点
 }
 
-function submitAnswer(){
+/* ---------- 外观：浅色（视频同款） / 深色（翻牌） ---------- */
+function isLight(){ return document.body.classList.contains('light'); }
+function applyTheme(){
+  const light = (DB.conf.theme || 'light') === 'light';
+  document.body.classList.toggle('light', light);
+  document.documentElement.style.background = light ? '#f6f7f9' : '#0f1220';
+  document.documentElement.style.colorScheme = light ? 'light' : 'dark';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', light ? '#f6f7f9' : '#0f1220');
+}
+
+let autoTimer = null;
+
+function submitAnswer(forceWrong){
   if(!cur || answered) return;
   const val = $('#ans').value.trim();
-  if(!val){ $('#ans').focus(); return; }
+  if(!forceWrong && !val){ $('#ans').focus(); return; }
   answered = true;
   $('#ans').disabled = true;
+  $('#ans').blur();
   if('speechSynthesis' in window) speechSynthesis.cancel();
+  stopAudio();
 
   const w = cur.word;
-  const ok = checkAnswer(val, w.w);
+  const ok = forceWrong ? false : checkAnswer(val, w.w);
   gradeWord(w, ok);
+  if(!ok){
+    // 答错的词先退到后面 3~7 张卡之后，然后插回来再考一次
+    w.gap = 3 + Math.floor(Math.random() * 5);
+    w.retry = 1;
+  }
   DB.logs.push({ id: w.id, ok: ok ? 1 : 0, ans: val, ts: nowStamp(0) });
   if(DB.logs.length > 8000) DB.logs = DB.logs.slice(-6000);
   saveDB();
+
+  const card = $('#card');
+  card.classList.remove('ok', 'no', 'flip');
+  $('#submit').classList.remove('ready');
+
+  if(isLight()){
+    // 浅色模式：照视频来，卡片整块变色 + 直接把答案顶上来，然后自动下一张
+    card.classList.add(ok ? 'ok' : 'no');
+    $('#tag').textContent = ok ? '✔ 正确' : '正确答案';
+    $('#tag').className = 'tag';
+    $('#meaning').textContent = w.w;
+    $('#hint').textContent = w.m + (w.ex ? ' · ' + w.ex : '');
+    $('#fb').classList.remove('on');
+    speak(w.w);
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(() => { if(answered) loadNext(); }, ok ? 1500 : 2800);
+    renderBar();
+    return;
+  }
+
+  // 深色模式：答对变绿，答错翻牌看背面
+  if(ok){
+    card.classList.add('ok');
+    setTimeout(() => speak(w.w), 120);
+  }else{
+    card.classList.add('no');
+    setTimeout(() => card.classList.add('flip'), 110);
+    setTimeout(() => speak(w.w), 560);          // 翻到背面再说，听着才对得上
+  }
 
   const fb = $('#fb');
   fb.classList.add('on');
@@ -1320,19 +1526,30 @@ function submitAnswer(){
   fb.classList.toggle('no', !ok);
   $('#fbHead').textContent = ok ? '✅ 对了' : '❌ 正确答案';
   $('#fbAns').textContent = w.w;
-  $('#fbMine').textContent = ok ? '' : ('你写的是：' + val);
+  $('#fbMine').textContent = ok ? '' : (forceWrong ? '这个先记下，一会儿再考你' : ('你写的是：' + val));
   $('#fbEx').textContent = w.ex || '';
   $('#explain').classList.remove('on');
   $('#explain').textContent = '';
-  speak(w.w);
   renderBar();
   $('#nextBtn').scrollIntoView({block:'nearest', behavior:'smooth'});
 }
 
-$('#submit').onclick = submitAnswer;
+$('#submit').onclick = () => submitAnswer(false);
+$('#dunno').onclick = () => submitAnswer(true);
+$('#ans').addEventListener('input', () => {
+  $('#submit').classList.toggle('ready', !!$('#ans').value.trim());
+});
+$('#shuffleBtn').onclick = () => {
+  if(answered){ loadNext(); return; }
+  if(DB.words.length <= 1){ toast('就一个词，换不了'); return; }
+  if(cur) cur.word.gap = 2;        // 先把这张压到队列后面，再取下一张
+  loadNext();
+};
+$('#card').onclick = () => { if(answered) loadNext(); };
 $('#ans').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); submitAnswer(); } });
 $('#nextBtn').onclick = () => { loadNext(); };
 $('#playAgain').onclick = () => speak(cur && cur.word ? cur.word.w : '');
+$('#backSpeak').onclick = (e) => { e.stopPropagation(); speak(cur && cur.word ? cur.word.w : ''); };
 
 $('#askLLM').onclick = async () => {
   if(!cur) return;
@@ -1457,6 +1674,170 @@ $$('[data-pack]').forEach(b => b.onclick = () => {
   renderWords(true);
 });
 
+/* ==================== AI 随机出题（每次生成都不一样的词包） ==================== */
+function genStatus(msg, isErr){
+  const box = $('#genOut');
+  box.style.display = 'block';
+  box.style.color = isErr ? '#ff7b7b' : '';
+  box.textContent = msg;
+}
+
+$('#genBtn').onclick = async () => {
+  const theme = ($('#genTheme').value || '').trim();
+  const level = $('#genLevel').value;
+  const want = Number($('#genCount').value) || 20;
+
+  if(!theme){ toast('先写一个主题'); $('#genTheme').focus(); return; }
+  if(!(DB.conf.llmKey || '').trim()){
+    toast('还没填大模型 Key，先去设置');
+    genStatus('没有 API Key。去「设置 → 大模型讲解」填一个（DeepSeek 的就行），回来再点。', true);
+    return;
+  }
+
+  const btn = $('#genBtn');
+  const old = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '生成中…';
+  genStatus('正在让大模型围绕「' + theme + '」出 ' + want + ' 个 ' + level + ' 词…');
+
+  const exist = DB.words.slice(-80).map(w => w.w).join('、') || '（暂无）';
+  const prompt =
+    '给一个中国英语学习者出一批单词卡，主题是「' + theme + '」，难度定位「' + level + '」，数量 ' + want + ' 个。\n'
+    + '要求：\n'
+    + '1. 只出真实常用、这个主题下用得上的英文单词或 2-3 词的固定搭配，不要生僻到没用的词；\n'
+    + '2. 不要和这些已经有的词重复：' + exist + '；\n'
+    + '3. 中文释义简短，一个词 4-12 个字，多个义项用分号；\n'
+    + '4. 只输出一个 JSON 数组，不要任何解释、不要 markdown、不要代码块标记。\n'
+    + '格式必须是：[{"w":"airport shuttle","m":"机场摆渡车"},{"w":"boarding pass","m":"登机牌"}]';
+
+  try{
+    const base = (DB.conf.llmBase || DEFAULT_CONF.llmBase).replace(/\/+$/, '');
+    const res = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (DB.conf.llmKey || '').trim() },
+      body: JSON.stringify({
+        model: DB.conf.llmModel || 'deepseek-chat',
+        messages: [
+          { role: 'system', content: '你是英语词汇老师，只输出合法 JSON 数组，不写任何多余文字。' },
+          { role: 'user', content: prompt }
+        ],
+        temperature: 1.15,
+        max_tokens: 2000
+      })
+    });
+    if(!res.ok){
+      const t = await res.text().catch(() => '');
+      throw new Error('HTTP ' + res.status + (t ? ' · ' + t.slice(0, 120) : ''));
+    }
+    const data = await res.json();
+    const content = ((data.choices || [])[0] || {}).message
+      ? data.choices[0].message.content || '' : '';
+    if(!content) throw new Error('接口没返回内容：' + JSON.stringify(data).slice(0, 140));
+
+    let rows = [];
+    const cleaned = content.replace(/```json|```/g, '').trim();
+    const start = cleaned.indexOf('[');
+    const end = cleaned.lastIndexOf(']');
+    if(start >= 0 && end > start){
+      try{
+        const arr = JSON.parse(cleaned.slice(start, end + 1));
+        rows = arr.map(o => [String(o.w || o.word || '').trim(), String(o.m || o.mean || o.meaning || '').trim()])
+                  .filter(a => a[0] && a[1]);
+      }catch(e){}
+    }
+    if(!rows.length){   // 模型没按 JSON 来时，退回按行解析
+      rows = parseRows(cleaned.replace(/[{}"\[\]]/g, '').replace(/,\s*$|^\s*,/gm, ''));
+    }
+    if(!rows.length) throw new Error('模型返回的格式认不出来，再点一次试试');
+
+    const r = addRows(rows, 'merge');
+    saveDB();
+    renderWords(true);
+    if(currentView === 'words') window.scrollTo(0, 0);
+    const preview = rows.slice(0, 6).map(a => a[0] + '（' + a[1] + '）').join('、');
+    genStatus('✅ 已加入 ' + r.added + ' 个' + (r.skipped ? '（跳过重复 ' + r.skipped + ' 个）' : '')
+      + '\n' + preview + (rows.length > 6 ? ' …' : ''));
+    toast('新词包 +' + r.added + '，点「背单词」就能刷');
+  }catch(err){
+    genStatus('❌ 生成失败：' + err.message + '\n（Key 错 / 欠费 / 断网 / 模型不支持 JSON 都可能这样）', true);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+};
+
+/* ==================== 在线词库（联网下载，用于不重新打包就更新词包） ==================== */
+function packUrl(file){
+  if(/^https?:/i.test(file)) return file;
+  const base = (DB.conf.packBase || '').trim().replace(/\/+$/, '');
+  return base + '/' + file;
+}
+
+function onlineBox(){
+  const box = $('#onlineList');
+  box.style.display = 'block';
+  return box;
+}
+
+async function openOnlinePacks(){
+  const raw = ($('#packBase').value || DB.conf.packBase || '').trim();
+  DB.conf.packBase = raw;
+  saveDB();
+
+  if(!raw){
+    const box = onlineBox();
+    box.innerHTML = '<div class="empty">先在上面填词库地址。<br>格式：https://cdn.jsdelivr.net/gh/用户名/仓库名@main/packs</div>';
+    return;
+  }
+  const box = onlineBox();
+  box.innerHTML = '<div class="empty">正在拉词库列表…</div>';
+  const btn = $('#onlineBtn');
+  btn.disabled = true;
+  try{
+    const r = await fetch(packUrl('index.json'), { cache: 'no-store' });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    const list = (data && data.packs) || [];
+    if(!list.length) throw new Error('index.json 里没有 packs');
+    box.innerHTML = list.map(p => {
+      const sub = [p.count ? p.count + ' 词' : '', p.note || ''].filter(Boolean).join(' · ');
+      return '<div class="orow"><div class="oinfo"><b>' + esc(p.name || p.file) + '</b>'
+        + (sub ? '<span>' + esc(sub) + '</span>' : '')
+        + '</div><button class="btn" data-ofile="' + esc(p.file) + '" data-oname="' + esc(p.name || p.file) + '">下载</button></div>';
+    }).join('');
+    $$('[data-ofile]').forEach(b => b.onclick = () => downloadPack(b));
+  }catch(err){
+    box.innerHTML = '<div class="empty">拉取失败：' + esc(err.message)
+      + '<br>先确认地址在手机浏览器里能直接打开，再试一次</div>';
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+async function downloadPack(btn){
+  const file = btn.dataset.ofile;
+  const name = btn.dataset.oname;
+  btn.disabled = true;
+  btn.textContent = '下载中';
+  try{
+    const r = await fetch(packUrl(file), { cache: 'no-store' });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const rows = parseRows(await r.text());
+    if(!rows.length) throw new Error('文件里没解析出单词');
+    const res = addRows(rows, 'merge');
+    saveDB();
+    renderWords(true);
+    btn.textContent = '已导入';
+    toast('「' + name + '」新增 ' + res.added + ' 个' + (res.skipped ? '，跳过重复 ' + res.skipped + ' 个' : ''));
+  }catch(err){
+    btn.disabled = false;
+    btn.textContent = '重试';
+    toast('下载失败：' + err.message);
+  }
+}
+
+$('#onlineBtn').onclick = openOnlinePacks;
+
 $('#addWord').onclick = () => {
   const word = $('#nwWord').value.trim();
   const mean = $('#nwMean').value.trim();
@@ -1514,7 +1895,7 @@ $('#backupFile').onchange = async (e) => {
 };
 $('#resetBtn').onclick = () => {
   if(!confirm('只清空学习进度（box / 打卡记录），单词保留？')) return;
-  DB.words.forEach(w => { w.box = null; w.due = null; w.ok = 0; w.bad = 0; w.seen = null; });
+  DB.words.forEach(w => { w.box = null; w.due = null; w.ok = 0; w.bad = 0; w.seen = null; w.gap = 0; });
   DB.logs = [];
   saveDB();
   toast('进度已清零');
@@ -1546,9 +1927,17 @@ function renderSettings(){
   $('#ttsKey').value = DB.conf.ttsKey || '';
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
-  $('#aboutBox').textContent = '单词卡 · 离线版 v3.4（AI 语音合成）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
+  $('#themeSel').value = DB.conf.theme || 'light';
+  $('#aboutBox').textContent = '单词卡 · 离线版 v4.0（浅色极简 + 卡片堆叠）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那个单词会发到语音接口。';
 }
+$('#themeSel').onchange = () => {
+  DB.conf.theme = $('#themeSel').value;
+  saveDB();
+  applyTheme();
+  loadNext();
+  toast(DB.conf.theme === 'light' ? '已切到浅色（视频同款）' : '已切到深色翻牌');
+};
 $('#rate').oninput = e => { $('#rateVal').textContent = e.target.value + '%'; };
 $('#testVoice').onclick = () => {
   DB.conf.voice = $('#voice').value;
@@ -1610,9 +1999,11 @@ $('#saveLLM').onclick = () => {
 
 /* ==================== 启动 ==================== */
 loadDB();
+applyTheme();
 renderVoiceSelect();
 loadNext();
 renderBar();
+if($('#packBase')) $('#packBase').value = DB.conf.packBase || '';
 
 // 键盘弹出时把输入框顶上来
 if(window.visualViewport){
@@ -1630,3 +2021,6 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 </script>
 </body>
 </html>
+
+
+
