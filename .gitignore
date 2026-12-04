@@ -1,0 +1,6 @@
+node_modules/
+www/
+ios/
+*.ipa
+.DS_Store
+_selftest.js

@@ -1,0 +1,10 @@
+{
+  "appId": "com.tongjunsheng.dancika",
+  "appName": "单词卡",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0f1220",
+    "scrollEnabled": false
+  }
+}

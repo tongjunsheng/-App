@@ -1,0 +1,78 @@
+name: 打包 iOS ipa
+
+# 手动点一下运行，或每次推代码自动跑
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-ipa:
+    # macos-latest 自带 Xcode 和 CocoaPods，不用自己装
+    runs-on: macos-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安装依赖
+        run: npm install --no-audit --no-fund
+
+      - name: 把网页拷进 www
+        run: npm run copy-web
+
+      - name: 生成 iOS 工程
+        run: npx cap add ios
+
+      - name: 同步网页资源和原生插件
+        run: npx cap sync ios
+
+      - name: 编译（不签名）
+        working-directory: ios/App
+        run: |
+          set -o pipefail
+          if [ -d App.xcworkspace ]; then
+            echo "用 CocoaPods workspace 编译"
+            TARGET="-workspace App.xcworkspace"
+          else
+            echo "用 Xcode project 编译"
+            TARGET="-project App.xcodeproj"
+          fi
+          xcodebuild $TARGET \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            archive -archivePath build/App.xcarchive
+
+      - name: 打成 ipa
+        working-directory: ios/App
+        run: |
+          set -e
+          APP_PATH=$(find build/App.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -n 1)
+          echo "找到 App: $APP_PATH"
+          rm -rf build/Payload
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          cd build
+          zip -qry dancika-unsigned.ipa Payload
+          ls -lh dancika-unsigned.ipa
+          unzip -l dancika-unsigned.ipa | head -n 20
+
+      - name: 上传 ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: dancika-ipa
+          path: ios/App/build/dancika-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 90
