@@ -1,0 +1,31 @@
+{
+  "goal": "握手、让座、小费、告别祝福，别在礼数上出岔子。",
+  "core": ["shake hands", "It's polite to…", "Tipping is not common", "Have a safe trip", "Keep in touch"],
+  "sents": [
+    ["In China, we usually shake hands when we meet.", "在中国，见面一般握手。"],
+    ["It's polite to give your seat to the elderly.", "给老人让座是礼貌的。"],
+    ["Tipping is not common in China.", "中国一般不给小费。"],
+    ["Please don't talk loudly in the museum.", "在博物馆里请不要大声说话。"],
+    ["Thank you for joining the tour.", "谢谢大家参加这次行程。"],
+    ["I hope you enjoyed your stay in Beijing.", "希望您在北京过得愉快。"],
+    ["Have a safe trip home.", "一路平安。"],
+    ["Here is my WeChat. Feel free to ask me anything.", "这是我的微信，有事随时问我。"],
+    ["It was nice meeting you.", "很高兴认识您。"],
+    ["Please say hello to your family for me.", "代我向您家人问好。"]
+  ],
+  "words": [
+    ["shake hands", "握手"], ["polite", "有礼貌的"], ["elderly", "年长的"],
+    ["tipping", "给小费"], ["loudly", "大声地"], ["join", "参加"],
+    ["safe trip", "一路平安"], ["keep in touch", "保持联系"], ["custom", "习俗"], ["gift", "礼物"]
+  ],
+  "quiz": [
+    { "type": "choice", "q": "In China, we usually shake hands when we meet.", "say": "In China, we usually shake hands when we meet.", "a": 0,
+      "opts": ["在中国，见面一般握手。", "在中国，见面一般拥抱。", "在中国，见面一般点头。"] },
+    { "type": "fill", "q": "中国一般不给小费。", "a": "Tipping is not common in China|We don't tip in China", "say": "Tipping is not common in China." },
+    { "type": "choice", "q": "It's polite to give your seat to the elderly.", "say": "It's polite to give your seat to the elderly.", "a": 2,
+      "opts": ["给老人让座是不礼貌的。", "老人不能坐这个位子。", "给老人让座是礼貌的。"] },
+    { "type": "fill", "q": "一路平安。", "a": "Have a safe trip home|Have a safe trip|Safe trip home", "say": "Have a safe trip home." },
+    { "type": "choice", "q": "I hope you enjoyed your stay in Beijing.", "say": "I hope you enjoyed your stay in Beijing.", "a": 1,
+      "opts": ["希望您下次还来北京。", "希望您在北京过得愉快。", "希望您喜欢这个礼物。"] }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "goal": "带团讲故宫这类景点时，开场、提醒、断点、收尾的固定说法。",
+  "core": ["This is… 介绍", "was built in… 年代", "Please follow me", "no flash 禁止闪光", "take a break"],
+  "sents": [
+    ["This is the Meridian Gate, the main entrance of the Forbidden City.", "这是午门，故宫的正门。"],
+    ["It was built in 1420.", "它建于 1420 年。"],
+    ["Please follow me and stay together.", "请跟我走，别走散。"],
+    ["You can take photos here, but no flash.", "这里可以拍照，但不要开闪光灯。"],
+    ["This hall was used for important ceremonies.", "这座大殿当年用于重要典礼。"],
+    ["The tour will take about three hours.", "参观大约三个小时。"],
+    ["Let's take a ten-minute break.", "我们休息十分钟。"],
+    ["Any questions before we move on?", "走之前大家有什么问题吗？"],
+    ["Please don't touch the exhibits.", "请不要触摸展品。"],
+    ["We'll meet back here at four.", "我们四点在这里集合。"]
+  ],
+  "words": [
+    ["entrance", "入口"], ["ceremony", "典礼"], ["dynasty", "朝代"],
+    ["hall", "大殿"], ["courtyard", "庭院"], ["roof", "屋顶"],
+    ["exhibit", "展品"], ["break", "休息"], ["flash", "闪光灯"], ["guide", "讲解；导游"]
+  ],
+  "quiz": [
+    { "type": "choice", "q": "This is the Meridian Gate, the main entrance of the Forbidden City.", "say": "This is the Meridian Gate, the main entrance of the Forbidden City.", "a": 1,
+      "opts": ["这是故宫的后门。", "这是午门，故宫的正门。", "这是故宫的出口。"] },
+    { "type": "fill", "q": "它建于 1420 年。", "a": "It was built in 1420|It was built in fourteen twenty", "say": "It was built in fourteen twenty." },
+    { "type": "choice", "q": "Please follow me and stay together.", "say": "Please follow me and stay together.", "a": 0,
+      "opts": ["请跟我走，别走散。", "请在这里等我。", "请自己参观。"] },
+    { "type": "fill", "q": "参观大约三个小时。", "a": "The tour will take about three hours|The tour takes about three hours", "say": "The tour will take about three hours." },
+    { "type": "choice", "q": "You can take photos here, but no flash.", "say": "You can take photos here, but no flash.", "a": 2,
+      "opts": ["这里不能拍照。", "这里可以拍视频。", "这里可以拍照，但不要开闪光灯。"] },
+    { "type": "fill", "q": "请不要触摸展品。", "a": "Please don't touch the exhibits|Do not touch the exhibits", "say": "Please don't touch the exhibits." }
+  ]
+}

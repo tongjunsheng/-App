@@ -1,0 +1,32 @@
+{
+  "goal": "靠窗位、推荐菜、要不要辣、分开结账，点餐不求人。",
+  "core": ["What do you recommend?", "Is this dish spicy?", "separate bills", "No MSG", "takeaway"],
+  "sents": [
+    ["Do you have a table by the window?", "有靠窗的位子吗？"],
+    ["What do you recommend?", "你推荐什么？"],
+    ["Is this dish spicy?", "这道菜辣吗？"],
+    ["Could we have two of these?", "这个来两份。"],
+    ["No MSG, please.", "请不要放味精。"],
+    ["Could you heat it up?", "能帮我热一下吗？"],
+    ["We'd like separate bills.", "我们分开结账。"],
+    ["Could we have some more rice?", "能再来点米饭吗？"],
+    ["Could we have this to take away?", "这个可以打包吗？"],
+    ["Could I have a fork?", "能给我一把叉子吗？"]
+  ],
+  "words": [
+    ["recommend", "推荐"], ["dish", "菜；一道菜"], ["spicy", "辣的"],
+    ["portion", "份；份量"], ["MSG", "味精"], ["separate bills", "分开结账"],
+    ["takeaway", "打包；外带"], ["fork", "叉子"], ["window seat", "靠窗座位"], ["well done", "全熟"]
+  ],
+  "quiz": [
+    { "type": "choice", "q": "Do you have a table by the window?", "say": "Do you have a table by the window?", "a": 2,
+      "opts": ["有位子吗？", "有包间吗？", "有靠窗的位子吗？"] },
+    { "type": "fill", "q": "你推荐什么？", "a": "What do you recommend|What would you recommend", "say": "What do you recommend?" },
+    { "type": "choice", "q": "We'd like separate bills.", "say": "We'd like separate bills.", "a": 0,
+      "opts": ["我们分开结账。", "我们一起结账。", "我们要发票。"] },
+    { "type": "fill", "q": "请不要放味精。", "a": "No MSG, please|No MSG", "say": "No MSG, please." },
+    { "type": "choice", "q": "Is this dish spicy?", "say": "Is this dish spicy?", "a": 1,
+      "opts": ["这道菜甜吗？", "这道菜辣吗？", "这道菜是凉的吗？"] },
+    { "type": "fill", "q": "这个可以打包吗？", "a": "Could we have this to take away|Can I have this to take away|Can I take this away", "say": "Could we have this to take away?" }
+  ]
+}

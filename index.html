@@ -202,6 +202,64 @@
   .orow .oinfo b{display:block;font-size:14.5px;font-weight:600}
   .orow .oinfo span{display:block;font-size:12px;color:var(--dim);margin-top:2px}
   .orow .btn{flex:0 0 auto;padding:8px 14px;font-size:13px}
+
+  /* ---------- 生存英语 · 课程 ---------- */
+  .stageCard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .stageCard .stitle{font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .stageCard .stitle em{font-style:normal;font-size:11.5px;color:var(--dim);font-weight:400}
+  .stageCard .sdesc{font-size:12.5px;color:var(--dim);line-height:1.7;margin:7px 0 0}
+  .stageHead{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;
+    padding:0;color:var(--txt);font-family:inherit;text-align:left;cursor:pointer}
+  .stageHead .st{flex:1;font-size:15px;font-weight:600;line-height:1.4}
+  .stageHead .st em{font-style:normal;font-size:11.5px;color:var(--dim);font-weight:400;margin-left:6px}
+  .stageHead .cnt{font-size:11.5px;color:var(--dim);flex:0 0 auto}
+  .stageHead .chev{font-size:12px;color:var(--dim);transition:transform .2s;flex:0 0 auto}
+  .stageHead.open .chev{transform:rotate(180deg)}
+  .unitbox{margin-top:2px}
+  .adv{margin-top:12px;font-size:12.5px;color:var(--dim)}
+  .adv summary{cursor:pointer;padding:2px 0;list-style:none;color:var(--dim)}
+  .adv summary::-webkit-details-marker{display:none}
+  .adv summary::before{content:"▸ ";color:var(--dim)}
+  .adv[open] summary::before{content:"▾ "}
+  .adv .inp{margin:8px 0}
+  .unit.ai .ut::after{content:"AI";font-size:10px;font-weight:600;color:#fff;background:var(--blue);
+    border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+  .unit{display:block;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);
+    border-radius:14px;padding:13px 14px;margin-top:10px;color:var(--txt);font-family:inherit;cursor:pointer}
+  .unit .uh{display:flex;align-items:center;gap:9px}
+  .unit .uno{width:22px;height:22px;border-radius:7px;background:rgba(91,140,255,.15);color:var(--blue);
+    font-size:12px;display:flex;align-items:center;justify-content:center;flex:0 0 22px;font-weight:700}
+  .unit .ut{font-size:14.5px;font-weight:600;flex:1;line-height:1.4}
+  .unit .uc{font-size:11.5px;color:var(--dim);flex:0 0 auto}
+  .unit .ug{font-size:12px;color:var(--dim);line-height:1.6;margin-top:7px;padding-left:31px}
+  .unit .up{height:5px;border-radius:6px;background:var(--line);margin-top:9px;overflow:hidden}
+  .unit .up i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--green));width:0}
+  .unit.done .uno{background:rgba(37,208,122,.16);color:var(--green)}
+  .back{background:transparent;border:0;color:var(--blue);font-size:13.5px;padding:2px 0 12px;cursor:pointer;font-family:inherit}
+  .core{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .core span{font-size:11.5px;background:rgba(91,140,255,.12);color:var(--blue);padding:3px 9px;border-radius:8px;line-height:1.5}
+  .sent{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+  .sent:last-of-type{border-bottom:0}
+  .sent .st{flex:1;min-width:0}
+  .sent .se{font-size:15px;font-weight:600;line-height:1.45;word-break:break-word}
+  .sent .sc{font-size:12.5px;color:var(--dim);margin-top:3px;line-height:1.5}
+  .sent .sp{background:rgba(91,140,255,.13);border:0;color:var(--blue);width:32px;height:32px;
+    border-radius:10px;flex:0 0 32px;cursor:pointer;font-size:14px}
+  .wordgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .wchip{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:9px 10px;
+    text-align:left;color:var(--txt);font-family:inherit;cursor:pointer;min-width:0}
+  .wchip b{display:block;font-size:13.5px;word-break:break-word}
+  .wchip span{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
+  .qnum{font-size:12px;color:var(--dim);display:flex;justify-content:space-between}
+  .qtxt{font-size:19px;font-weight:700;line-height:1.5;margin:10px 0 2px;word-break:break-word}
+  .qhint{font-size:12.5px;color:var(--dim);margin-top:4px}
+  .opt{display:block;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);
+    color:var(--txt);font-size:14.5px;padding:13px 14px;border-radius:12px;margin-top:9px;
+    font-family:inherit;cursor:pointer;line-height:1.45}
+  .opt.ok{background:rgba(34,197,94,.16);border-color:var(--green);color:var(--green);font-weight:600}
+  .opt.no{background:rgba(239,68,68,.12);border-color:var(--red);color:var(--red)}
+  .qres{font-size:13.5px;line-height:1.75;margin-top:12px}
+  .qres b{color:var(--green)}
 </style>
 </head>
 <body>
@@ -264,6 +322,11 @@
       <div style="font-size:34px;margin-bottom:10px">🎉</div>
       这个词库今天刷完了<br><span style="font-size:12.5px">去「词库」导入更多，或明天再来</span>
     </div>
+  </section>
+
+  <!-- 生存英语 -->
+  <section class="view" id="v-course">
+    <div id="courseBox"></div>
   </section>
 
   <!-- 词库 -->
@@ -443,6 +506,10 @@
     <button data-v="study" class="on">
       <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5"/></svg>
       背单词
+    </button>
+    <button data-v="course">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V17c0 1.2 2.2 2.5 5 2.5s5-1.3 5-2.5v-5.5"/></svg>
+      生存英语
     </button>
     <button data-v="words">
       <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
@@ -920,7 +987,18 @@ const DEFAULT_CONF = {
   // 在线词库目录（指向仓库里 packs 文件夹的公开地址，结尾不要带斜杠）
   packBase: '',
   // 外观：light = 浅色极简（视频同款，宽卡 + 堆叠），dark = 深色翻牌
-  theme: 'light'
+  theme: 'light',
+  // 生存英语各单元练习成绩
+  course: {},
+  // 在线课程：目录地址 / 拉到的阶段 / 已下载的单元内容 / 上次结果提示
+  courseBase: '',
+  onlineStages: [],
+  courseCache: {},
+  courseTip: '',
+  // 阶段折叠状态：{ s1:true, s2:false … }
+  stageOpen: {},
+  // AI 生成的单元（按阶段分组，内容在 courseCache 里）
+  aiUnits: {}
 };
 let DB = { words: [], logs: [], conf: Object.assign({}, DEFAULT_CONF), seq: 1 };
 
@@ -1159,6 +1237,7 @@ function webSpeak(text, v, rate){
 /* ---------- AI 语音合成（大模型 TTS，OpenAI 兼容 /audio/speech） ---------- */
 const ttsCache = new Map();      // key -> objectURL，同一句只合成一次
 let curAudio = null;
+let curAudioSrc = '';
 
 function aiReady(){
   return DB.conf.ttsEngine === 'ai' && !!(DB.conf.ttsKey || '').trim();
@@ -1179,8 +1258,16 @@ function stopAudio(){
 function playBlobUrl(url, label){
   stopAudio();
   const a = new Audio(url);
+  a.preload = 'auto';
   curAudio = a;
-  a.onended = () => { lastSpeakResult = '✅ ' + label; renderAudioStatus(); };
+  curAudioSrc = url;
+  a.onloadedmetadata = () => {
+    if(isFinite(a.duration) && a.duration > 0 && a.duration < 0.28){
+      lastSpeakResult = '⚠️ 这段音频只有 ' + a.duration.toFixed(2) + ' 秒，合成被截断了（换个音色或再点一次）';
+      renderAudioStatus();
+    }
+  };
+  a.onended = () => { lastSpeakResult = '✅ ' + label + (isFinite(a.duration) ? '（' + a.duration.toFixed(1) + 's）' : ''); renderAudioStatus(); };
   a.onerror = () => { lastSpeakResult = '❌ 音频播放失败（blob 解不出来）'; renderAudioStatus(); };
   a.play().then(() => {
     lastSpeakResult = '▶ ' + label;
@@ -1191,8 +1278,17 @@ function playBlobUrl(url, label){
   });
 }
 
+// 送给 TTS 的文本：去多余空白、补结尾标点（短词没标点容易被截断）
+function ttsNorm(text){
+  let t = String(text || '').replace(/\s+/g, ' ').trim();
+  if(!t) return '';
+  if(t.length > 280) t = t.slice(0, 280);
+  if(!/[.!?。！？,，;；:：]$/.test(t)) t += '.';
+  return t;
+}
+
 function ttsKeyOf(text){
-  return [DB.conf.ttsModel, DB.conf.ttsVoice, DB.conf.rate, text].join('|');
+  return [DB.conf.ttsModel, DB.conf.ttsVoice, DB.conf.rate, ttsNorm(text)].join('|');
 }
 
 // 拿音频：命中缓存直接给，否则请求大模型
@@ -1202,8 +1298,11 @@ function fetchTTS(text){
 
   const model = (DB.conf.ttsModel || DEFAULT_CONF.ttsModel).trim();
   const voice = (DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice).trim();
-  const speed = clamp(1 + (Number(DB.conf.rate) || 0) / 100, 0.5, 1.6);
-  const body = { model: model, input: text, voice: voice, response_format: 'mp3', speed: speed };
+  const input = ttsNorm(text);
+  if(!input) return Promise.reject(new Error('没有要念的文本'));
+  const body = { model: model, input: input, voice: voice, response_format: 'mp3' };
+  // 只有用户真的调过语速才传 speed，免得 time-stretch 把声音拉出机械感
+  if(Number(DB.conf.rate)) body.speed = clamp(1 + (Number(DB.conf.rate) || 0) / 100, 0.5, 1.6);
 
   return fetch(aiUrl(), {
     method: 'POST',
@@ -1226,10 +1325,15 @@ function fetchTTS(text){
     const blob = await r.blob();
     if(blob.size < 500) throw new Error('音频只有 ' + blob.size + ' 字节，参数可能不对');
     const url = URL.createObjectURL(blob);
-    if(ttsCache.size > 80){
-      const first = ttsCache.keys().next().value;
-      try{ URL.revokeObjectURL(ttsCache.get(first)); }catch(e){}
-      ttsCache.delete(first);
+    // 清缓存：绝不回收正在播的那个，否则声音会在半句被掐断
+    if(ttsCache.size > 120){
+      for(const k of ttsCache.keys()){
+        const u = ttsCache.get(k);
+        if(u === curAudioSrc) continue;
+        ttsCache.delete(k);
+        try{ URL.revokeObjectURL(u); }catch(e){}
+        break;
+      }
     }
     ttsCache.set(k, url);
     return url;
@@ -1385,6 +1489,7 @@ function switchView(v){
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   window.scrollTo(0, 0);
   if(v === 'words') renderWords(true);
+  if(v === 'course') renderCourse();
   if(v === 'stats') renderStats();
   if(v === 'settings') renderSettings();
   if(v === 'study'){
@@ -1393,6 +1498,1302 @@ function switchView(v){
     // 切到背单词不抢焦点，避免键盘自己弹出来
   }
 }
+
+/* ==================== 生存英语 · 阶段一 ==================== */
+const COURSE = [
+  {
+    id: 'u1', no: 1, title: '自我介绍与问候',
+    goal: '导游自我介绍、认识客人、说出名字和国籍、听懂最基础的提问。',
+    core: ['be 动词 am / is / are', 'I\'m… / This is… 句型', '数字 1–100', '国籍与国家', '名字与称呼'],
+    sents: [
+      ["Hello, nice to meet you.", "你好，很高兴见到你。"],
+      ["I'm your tour guide. My name is Tong.", "我是你们的导游，我姓仝。"],
+      ["Welcome to Beijing!", "欢迎来到北京！"],
+      ["I'm from China. I'm Chinese.", "我来自中国，我是中国人。"],
+      ["Are you Mr. Smith?", "您是史密斯先生吗？"],
+      ["This is my colleague, Wang.", "这是我的同事，小王。"],
+      ["May I have your name, please?", "请问您贵姓？"],
+      ["This is my first time in Beijing.", "这是我第一次来北京。"],
+      ["How do you do?", "您好。（初次见面）"],
+      ["You can call me Tong.", "你叫我小仝就行。"],
+      ["This is my business card.", "这是我的名片。"],
+      ["I work for a travel agency.", "我在一家旅行社工作。"],
+      ["How many people are in your group?", "你们团里有多少人？"],
+      ["Sorry, could you repeat your name?", "抱歉，能再说一遍您的名字吗？"],
+      ["Where are you staying?", "您住在哪家酒店？"],
+      ["Nice to meet you all.", "很高兴认识大家。"]
+    ],
+    words: [
+      ["tour guide", "导游"], ["welcome", "欢迎"], ["colleague", "同事"],
+      ["introduce", "介绍"], ["name", "名字"], ["country", "国家"],
+      ["Chinese", "中国人；中文"], ["first time", "第一次"], ["meet", "见到"],
+      ["call", "称呼；打电话"], ["business card", "名片"], ["travel agency", "旅行社"],
+      ["group", "团；一组"], ["surname", "姓"], ["driver", "司机"], ["interpreter", "翻译"]
+    ],
+    quiz: [
+      { type: 'choice', q: "I'm your tour guide.", say: "I'm your tour guide.", a: 1,
+        opts: ["我是你的司机", "我是你们的导游", "我是这里的游客"] },
+      { type: 'fill', q: "很高兴见到你。", a: "Nice to meet you|Nice to see you", say: "Nice to meet you." },
+      { type: 'choice', q: "Where are you from?", say: "Where are you from?", a: 2,
+        opts: ["你要去哪里？", "你今年多大？", "你来自哪里？"] },
+      { type: 'fill', q: "我叫李明。", a: "My name is Li Ming|I'm Li Ming|I am Li Ming", say: "My name is Li Ming." },
+      { type: 'choice', q: "Welcome to Beijing!", say: "Welcome to Beijing!", a: 0,
+        opts: ["欢迎来到北京！", "北京天气不错。", "我要去北京。"] },
+      { type: 'fill', q: "我是中国人。", a: "I'm Chinese|I am Chinese", say: "I'm Chinese." },
+      { type: 'choice', q: "Are you Mr. Smith?", say: "Are you Mr. Smith?", a: 1,
+        opts: ["史密斯先生在哪里？", "您是史密斯先生吗？", "史密斯先生来了。"] },
+      { type: 'fill', q: "这是我的同事。", a: "This is my colleague", say: "This is my colleague." },
+      { type: 'choice', q: "This is my business card.", say: "This is my business card.", a: 2,
+        opts: ["这是我的护照。", "这是我的房间号。", "这是我的名片。"] },
+      { type: 'fill', q: "你们团里有多少人？", a: "How many people are in your group", say: "How many people are in your group?" }
+    ]
+  },
+  {
+    id: 'u2', no: 2, title: '时间、日期、日程',
+    goal: '说清几点集合、行程哪天开始、要花多久，听懂客人问时间。',
+    core: ['o\'clock / half past / a quarter', 'in / on / at 时间介词', 'It takes… 时长', '星期与日期', '集合与出发'],
+    sents: [
+      ["We meet at eight thirty in the lobby.", "我们八点半在大堂集合。"],
+      ["The tour starts at nine o'clock.", "行程九点开始。"],
+      ["Please be on time.", "请准时。"],
+      ["It takes about two hours.", "大概要两个小时。"],
+      ["We'll be back at five in the afternoon.", "我们下午五点回来。"],
+      ["Today is Monday, the fifth of May.", "今天是五月五日，星期一。"],
+      ["Tomorrow morning we visit the Palace Museum.", "明天上午我们参观故宫。"],
+      ["How long is the drive?", "车程要多久？"],
+      ["Free time until three.", "自由活动到三点。"],
+      ["The show begins in ten minutes.", "演出十分钟后开始。"],
+      ["The museum opens at nine and closes at five.", "博物馆九点开门，五点关门。"],
+      ["Let's meet at the north gate.", "我们在北门集合。"],
+      ["We have forty minutes here.", "我们在这里有四十分钟。"],
+      ["The traffic is heavy, so we may be late.", "路上堵，我们可能晚到。"],
+      ["We'll have lunch at half past twelve.", "我们十二点半吃午饭。"],
+      ["Please come back by four o'clock.", "请在四点前回来。"]
+    ],
+    words: [
+      ["o'clock", "……点钟"], ["half past", "……点半"], ["a quarter", "一刻钟"],
+      ["morning", "上午"], ["afternoon", "下午"], ["tomorrow", "明天"],
+      ["schedule", "日程"], ["on time", "准时"], ["minute", "分钟"],
+      ["hour", "小时"], ["Monday", "星期一"], ["collect", "集合；收取"],
+      ["museum", "博物馆"], ["north gate", "北门"], ["traffic", "交通；车流"], ["lunch", "午饭"]
+    ],
+    quiz: [
+      { type: 'choice', q: "We meet at eight thirty in the lobby.", say: "We meet at eight thirty in the lobby.", a: 0,
+        opts: ["我们八点半在大堂集合。", "我们九点在大堂吃饭。", "我们八点半在门口等。"] },
+      { type: 'fill', q: "大概要两个小时。", a: "It takes about two hours", say: "It takes about two hours." },
+      { type: 'choice', q: "Please be on time.", say: "Please be on time.", a: 2,
+        opts: ["请带好证件。", "请慢一点。", "请准时。"] },
+      { type: 'fill', q: "演出十分钟后开始。", a: "The show begins in ten minutes|The show starts in ten minutes", say: "The show begins in ten minutes." },
+      { type: 'choice', q: "How long is the drive?", say: "How long is the drive?", a: 1,
+        opts: ["开车怎么走？", "车程要多久？", "谁来开车？"] },
+      { type: 'choice', q: "Free time until three.", say: "Free time until three.", a: 0,
+        opts: ["自由活动到三点。", "三点集合。", "三点以后收费。"] },
+      { type: 'fill', q: "明天上午我们参观故宫。", a: "Tomorrow morning we visit the Palace Museum", say: "Tomorrow morning we visit the Palace Museum." },
+      { type: 'choice', q: "Today is Monday, the fifth of May.", say: "Today is Monday, the fifth of May.", a: 2,
+        opts: ["今天是三月五日，周二。", "今天是五月十五日，周一。", "今天是五月五日，星期一。"] },
+      { type: 'choice', q: "We have forty minutes here.", say: "We have forty minutes here.", a: 1,
+        opts: ["我们在这里住四天。", "我们在这里有四十分钟。", "我们四点在这里集合。"] },
+      { type: 'fill', q: "请在四点前回来。", a: "Please come back by four o'clock|Please be back by four", say: "Please come back by four o'clock." }
+    ]
+  },
+  {
+    id: 'u3', no: 3, title: '地点、方向、方位',
+    goal: '给客人指路：左右、直走、旁边、对面、前面后面，问多远。',
+    core: ['left / right / straight', 'next to / in front of / behind', 'across from 对面', 'Turn… / Go… 祈使句', 'How far… 距离'],
+    sents: [
+      ["Turn left at the traffic light.", "在红绿灯处左转。"],
+      ["Go straight ahead for about 100 meters.", "一直往前走大约一百米。"],
+      ["It's on your right.", "在你右手边。"],
+      ["It's next to the bank.", "在银行旁边。"],
+      ["It's in front of the hotel.", "在酒店前面。"],
+      ["It's behind the souvenir shop.", "在纪念品店后面。"],
+      ["Take the subway Line 1.", "坐地铁一号线。"],
+      ["The restroom is at the end of the corridor.", "洗手间在走廊尽头。"],
+      ["Cross the street and you'll see it.", "过马路就能看到。"],
+      ["How far is it from here?", "离这里有多远？"],
+      ["Go upstairs to the second floor.", "上到二楼。"],
+      ["The elevator is over there.", "电梯在那边。"],
+      ["You'll see a big fountain.", "你会看到一个喷泉。"],
+      ["It's about a ten-minute walk.", "走路大概十分钟。"],
+      ["Follow me, please.", "请跟我走。"],
+      ["The exit is on the other side.", "出口在另一边。"]
+    ],
+    words: [
+      ["left", "左边"], ["right", "右边"], ["straight", "直走"],
+      ["traffic light", "红绿灯"], ["next to", "在……旁边"], ["in front of", "在……前面"],
+      ["behind", "在……后面"], ["across from", "在……对面"], ["corner", "拐角"],
+      ["subway", "地铁"], ["entrance", "入口"], ["exit", "出口"],
+      ["upstairs", "楼上"], ["elevator", "电梯"], ["fountain", "喷泉"], ["follow", "跟着走"]
+    ],
+    quiz: [
+      { type: 'choice', q: "Turn left at the traffic light.", say: "Turn left at the traffic light.", a: 0,
+        opts: ["在红绿灯处左转。", "在路口右转。", "一直往前走到红绿灯。"] },
+      { type: 'fill', q: "一直往前走大约一百米。", a: "Go straight ahead for about 100 meters|Go straight for about 100 meters", say: "Go straight ahead for about one hundred meters." },
+      { type: 'choice', q: "It's next to the bank.", say: "It's next to the bank.", a: 1,
+        opts: ["在银行对面。", "在银行旁边。", "在银行里面。"] },
+      { type: 'choice', q: "It's in front of the hotel.", say: "It's in front of the hotel.", a: 0,
+        opts: ["在酒店前面。", "在酒店后面。", "在酒店隔壁。"] },
+      { type: 'fill', q: "洗手间在走廊尽头。", a: "The restroom is at the end of the corridor", say: "The restroom is at the end of the corridor." },
+      { type: 'choice', q: "How far is it from here?", say: "How far is it from here?", a: 2,
+        opts: ["从这里怎么走？", "这里几点关门？", "离这里有多远？"] },
+      { type: 'choice', q: "Take the subway Line 1.", say: "Take the subway Line 1.", a: 1,
+        opts: ["坐一号公交。", "坐地铁一号线。", "打车走一号路。"] },
+      { type: 'fill', q: "过马路就能看到。", a: "Cross the street and you'll see it|Cross the street and you will see it", say: "Cross the street and you'll see it." },
+      { type: 'choice', q: "It's about a ten-minute walk.", say: "It's about a ten-minute walk.", a: 2,
+        opts: ["要开十分钟车。", "十点开门。", "走路大概十分钟。"] },
+      { type: 'fill', q: "请跟我走。", a: "Follow me, please|Follow me", say: "Follow me, please." }
+    ]
+  },
+  {
+    id: 'u4', no: 4, title: '食物、住宿、卫生间、交通',
+    goal: '游客最常问的刚需词：吃饭、住店、找厕所、坐车买票。',
+    core: ['I\'d like… 我想要', 'Is… included? 含不含', '房间与设施', '点餐与结账', '买票与换乘'],
+    sents: [
+      ["Where is the restroom?", "洗手间在哪里？"],
+      ["Is breakfast included?", "含早餐吗？"],
+      ["I'd like a table for two.", "我要一张两人的桌子。"],
+      ["Could I have the menu, please?", "请给我菜单。"],
+      ["I'm allergic to peanuts.", "我对花生过敏。"],
+      ["I'd like to check in.", "我要办理入住。"],
+      ["The air conditioner doesn't work.", "空调坏了。"],
+      ["How much is a ticket to the airport?", "去机场的票多少钱？"],
+      ["Which line goes to the railway station?", "哪条线到火车站？"],
+      ["A bottle of water, please.", "请给我一瓶水。"],
+      ["Do you have a room with two beds?", "有两张床的房间吗？"],
+      ["Could I have the Wi-Fi password?", "能给我 Wi-Fi 密码吗？"],
+      ["There is no hot water in my room.", "我房间没有热水。"],
+      ["Can I have the bill, please?", "请结账。"],
+      ["Is there a supermarket nearby?", "附近有超市吗？"],
+      ["Where can I get a taxi?", "在哪里能打到车？"]
+    ],
+    words: [
+      ["restroom", "洗手间"], ["breakfast", "早餐"], ["menu", "菜单"],
+      ["bill", "账单"], ["check in", "办理入住"], ["room key", "房卡"],
+      ["elevator", "电梯"], ["ticket", "票"], ["taxi", "出租车"],
+      ["platform", "站台"], ["allergic", "过敏的"], ["spicy", "辣的"],
+      ["hot water", "热水"], ["supermarket", "超市"], ["nearby", "附近"], ["single room", "单人间"]
+    ],
+    quiz: [
+      { type: 'choice', q: "Where is the restroom?", say: "Where is the restroom?", a: 0,
+        opts: ["洗手间在哪里？", "餐厅在哪里？", "出口在哪里？"] },
+      { type: 'fill', q: "含早餐吗？", a: "Is breakfast included|Does it include breakfast", say: "Is breakfast included?" },
+      { type: 'choice', q: "I'd like a table for two.", say: "I'd like a table for two.", a: 1,
+        opts: ["我要两份套餐。", "我要一张两人的桌子。", "我要两个房间。"] },
+      { type: 'fill', q: "我要办理入住。", a: "I'd like to check in|I would like to check in", say: "I'd like to check in." },
+      { type: 'choice', q: "I'm allergic to peanuts.", say: "I'm allergic to peanuts.", a: 2,
+        opts: ["我喜欢吃花生。", "我对花生过敏吗？", "我对花生过敏。"] },
+      { type: 'fill', q: "去机场的票多少钱？", a: "How much is a ticket to the airport", say: "How much is a ticket to the airport?" },
+      { type: 'choice', q: "The air conditioner doesn't work.", say: "The air conditioner doesn't work.", a: 0,
+        opts: ["空调坏了。", "空调太冷了。", "空调关不掉。"] },
+      { type: 'choice', q: "Could I have the menu, please?", say: "Could I have the menu, please?", a: 1,
+        opts: ["可以结账吗？", "请给我菜单。", "有推荐的菜吗？"] },
+      { type: 'choice', q: "Do you have a room with two beds?", say: "Do you have a room with two beds?", a: 1,
+        opts: ["有两间空房吗？", "有两张床的房间吗？", "房间在二楼吗？"] },
+      { type: 'fill', q: "请结账。", a: "Can I have the bill, please|Could I have the bill|The bill, please", say: "Can I have the bill, please?" }
+    ]
+  },
+  {
+    id: 'u5', no: 5, title: '确认信息：yes / no、选择问句',
+    goal: '听懂一般疑问句和 A or B 的选择问句，会用一句话确认客人要什么。',
+    core: ['Do you…? / Is it…? 一般疑问句', 'Yes, I do. / No, I don\'t. 答法', 'A or B? 选择问句', '回问：再说一遍', '复述确认'],
+    sents: [
+      ["Do you have a reservation?", "您有预订吗？"],
+      ["Is this your first visit to China?", "这是您第一次来中国吗？"],
+      ["Would you like tea or coffee?", "您要茶还是咖啡？"],
+      ["Yes, please. / No, thank you.", "好的，麻烦了。/ 不用，谢谢。"],
+      ["Are you ready to order?", "可以点餐了吗？"],
+      ["Do you need a receipt?", "需要发票吗？"],
+      ["Is it cash or card?", "现金还是刷卡？"],
+      ["Could you say that again, please?", "能再说一遍吗？"],
+      ["Sorry, I didn't catch that.", "抱歉，我没听清。"],
+      ["Let me confirm: two adults and one child, right?", "我确认一下：两位成人一个小孩，对吗？"],
+      ["Is the museum open on Monday?", "博物馆周一开门吗？"],
+      ["Do you want to go now or after lunch?", "您想现在去还是午饭以后？"],
+      ["Would you like a bottle of water?", "要一瓶水吗？"],
+      ["Can I pay by card?", "可以刷卡吗？"],
+      ["Sorry, could you speak more slowly?", "抱歉，能说慢一点吗？"],
+      ["So that's two tickets for tomorrow, correct?", "那就是明天的两张票，对吗？"]
+    ],
+    words: [
+      ["reservation", "预订"], ["receipt", "发票；收据"], ["cash", "现金"],
+      ["card", "银行卡"], ["confirm", "确认"], ["ready", "准备好的"],
+      ["prefer", "更喜欢"], ["either", "两者中的任一个"], ["adult", "成人"],
+      ["child", "儿童"], ["repeat", "重复"], ["catch", "听清；听懂"],
+      ["slowly", "慢慢地"], ["pay", "付款"], ["closed", "关着的"], ["correct", "正确的"]
+    ],
+    quiz: [
+      { type: 'choice', q: "Do you have a reservation?", say: "Do you have a reservation?", a: 0,
+        opts: ["您有预订吗？", "您要住几晚？", "您带护照了吗？"] },
+      { type: 'fill', q: "您要茶还是咖啡？", a: "Would you like tea or coffee|Tea or coffee", say: "Would you like tea or coffee?" },
+      { type: 'choice', q: "对 “Do you need a receipt?” 最自然的肯定回答是：", say: "Do you need a receipt?", a: 1,
+        opts: ["Yes, I am.", "Yes, I do.", "Yes, it is."] },
+      { type: 'fill', q: "能再说一遍吗？", a: "Could you say that again, please|Could you say that again|Can you say that again", say: "Could you say that again, please?" },
+      { type: 'choice', q: "Is it cash or card?", say: "Is it cash or card?", a: 2,
+        opts: ["有折扣吗？", "要发票吗？", "现金还是刷卡？"] },
+      { type: 'choice', q: "对 “Is this your first visit to China?” 的正确回答是：", say: "Is this your first visit to China?", a: 0,
+        opts: ["Yes, it is.", "Yes, I do.", "Yes, I have."] },
+      { type: 'fill', q: "我确认一下：两位成人一个小孩，对吗？", a: "Let me confirm: two adults and one child, right|Two adults and one child, right", say: "Let me confirm: two adults and one child, right?" },
+      { type: 'choice', q: "Are you ready to order?", say: "Are you ready to order?", a: 1,
+        opts: ["您吃好了吗？", "可以点餐了吗？", "您要买单吗？"] },
+      { type: 'choice', q: "Do you want to go now or after lunch?", say: "Do you want to go now or after lunch?", a: 2,
+        opts: ["您午饭吃什么？", "您现在饿吗？", "您想现在去还是午饭以后？"] },
+      { type: 'fill', q: "可以刷卡吗？", a: "Can I pay by card|Could I pay by card|Do you take cards", say: "Can I pay by card?" }
+    ]
+  }
+];
+
+let cuDetail = null, cQuiz = null;
+// AI 更新课程的进行态（放在内存里，切 tab 不丢）
+let aiJob = { busy: false, i: 0, total: 0, label: '', made: 0, fails: [] };
+
+/* ===== 阶段 2：出行实务 ===== */
+/* ===== 阶段 2：导游通用业务流程 ===== */
+const STAGE2 = [
+  {
+    id: 's2u1', no: 1, title: '机场接团与欢迎致辞',
+    goal: '接到团的第一分钟：打招呼、介绍自己和司机、预告行程、提醒行李。',
+    core: ['Welcome to…', 'May I have your attention?', 'Let me introduce…', 'This is our driver', '提醒行李与护照'],
+    sents: [
+      ["Welcome to Beijing! I'm your tour guide, Tong.", "欢迎来到北京！我是你们的导游，小仝。"],
+      ["May I have your attention, please?", "请大家注意一下。"],
+      ["Let me introduce myself and our driver.", "我来介绍一下我自己和我们的司机。"],
+      ["Our driver is Mr. Li. He has twenty years of experience.", "司机是李师傅，有二十年经验。"],
+      ["Please check that you have all your luggage.", "请检查一下行李是否带齐。"],
+      ["The bus is number 12, parked outside gate 3.", "车号 12，停在三号门外。"],
+      ["Here is our schedule for the next three days.", "这是接下来三天的行程安排。"],
+      ["We'll go to the hotel first and then have dinner.", "我们先去酒店，然后吃晚饭。"],
+      ["It takes about one hour to get to the hotel.", "到酒店大约一个小时。"],
+      ["If you need anything, please come to me.", "有任何需要，随时找我。"],
+      ["Please keep your passport with you at all times.", "护照请随身携带。"],
+      ["Let's go. Please follow me.", "我们走吧，请跟我来。"]
+    ],
+    words: [
+      ["luggage", "行李"], ["schedule", "行程；日程"], ["driver", "司机"],
+      ["experience", "经验"], ["attention", "注意"], ["introduce", "介绍"],
+      ["gate", "大门；登机口"], ["follow", "跟着走"], ["passport", "护照"],
+      ["at all times", "随时；一直"], ["park", "停放"], ["group", "团队"]
+    ],
+    quiz: [
+      { type: 'choice', q: "Welcome to Beijing! I'm your tour guide.", say: "Welcome to Beijing! I'm your tour guide.", a: 0,
+        opts: ["欢迎来到北京，我是你们的导游。", "我要去北京当导游。", "北京欢迎你吗？"] },
+      { type: 'fill', q: "请大家注意一下。", a: "May I have your attention, please|Can I have your attention, please", say: "May I have your attention, please?" },
+      { type: 'choice', q: "Please check that you have all your luggage.", say: "Please check that you have all your luggage.", a: 1,
+        opts: ["请把行李放上车。", "请检查行李是否带齐。", "请问行李超重了吗？"] },
+      { type: 'fill', q: "我们先去酒店。", a: "We'll go to the hotel first|We go to the hotel first", say: "We'll go to the hotel first." },
+      { type: 'choice', q: "The bus is number 12, parked outside gate 3.", say: "The bus is number 12, parked outside gate 3.", a: 2,
+        opts: ["12 点在三号门发车。", "三号车停在 12 号门外。", "12 号车停在三号门外。"] },
+      { type: 'fill', q: "请跟我来。", a: "Please follow me|Follow me, please", say: "Please follow me." },
+      { type: 'choice', q: "哪一句是在介绍司机？", say: "This is our driver, Mr. Li.", a: 0,
+        opts: ["This is our driver, Mr. Li.", "I am the driver.", "The driver is late."] },
+      { type: 'fill', q: "有需要随时找我。", a: "If you need anything, please come to me|If you need anything, come to me", say: "If you need anything, please come to me." }
+    ]
+  },
+  {
+    id: 's2u2', no: 2, title: '行程通知与集合提醒',
+    goal: '说清几点、在哪、多久、别迟到，还能应对临时变动。',
+    core: ['We leave at…', 'Please be early', '集合地点', 'stay for… 停留时长', '临时变动'],
+    sents: [
+      ["Tomorrow we leave the hotel at seven thirty.", "明天我们七点半从酒店出发。"],
+      ["Please be in the lobby ten minutes early.", "请提前十分钟到酒店大堂。"],
+      ["We'll meet at the north gate at four.", "我们四点在北门集合。"],
+      ["Please don't be late, or we'll miss the show.", "请不要迟到，否则会错过演出。"],
+      ["The bus leaves at eight sharp.", "车八点整发车。"],
+      ["We'll stay here for forty minutes.", "我们在这里停留四十分钟。"],
+      ["Lunch is at twelve thirty at this restaurant.", "午饭十二点半在这家餐厅。"],
+      ["I'll send the plan to our WeChat group tonight.", "我今晚把安排发到微信群。"],
+      ["If you get lost, call me at this number.", "如果走散了，打这个电话。"],
+      ["Please remember your bus number.", "请记住车号。"],
+      ["The plan may change if the traffic is bad.", "如果堵车，行程可能会调整。"],
+      ["I'll tell you the exact time tonight.", "今晚我会告诉大家准确时间。"]
+    ],
+    words: [
+      ["lobby", "大堂"], ["sharp", "整（几点整）"], ["stay", "停留"],
+      ["miss", "错过"], ["plan", "计划；安排"], ["remember", "记住"],
+      ["early", "提前；早"], ["restaurant", "餐厅"], ["traffic", "交通；车流"],
+      ["exact", "准确的"], ["change", "改变"], ["get lost", "走散；迷路"]
+    ],
+    quiz: [
+      { type: 'choice', q: "Please be in the lobby ten minutes early.", say: "Please be in the lobby ten minutes early.", a: 1,
+        opts: ["请在大堂等十分钟。", "请提前十分钟到大堂。", "请在十分钟后到大堂。"] },
+      { type: 'fill', q: "我们四点在北门集合。", a: "We'll meet at the north gate at four|We meet at the north gate at four", say: "We'll meet at the north gate at four." },
+      { type: 'choice', q: "The bus leaves at eight sharp.", say: "The bus leaves at eight sharp.", a: 2,
+        opts: ["车八点以后走。", "车八点左右走。", "车八点整发车。"] },
+      { type: 'fill', q: "请不要迟到。", a: "Please don't be late|Don't be late", say: "Please don't be late." },
+      { type: 'choice', q: "We'll stay here for forty minutes.", say: "We'll stay here for forty minutes.", a: 0,
+        opts: ["我们在这里停留四十分钟。", "我们四点在这里集合。", "我们在这里住四天。"] },
+      { type: 'fill', q: "请记住车号。", a: "Please remember your bus number|Remember your bus number", say: "Please remember your bus number." },
+      { type: 'choice', q: "If you get lost, call me at this number.", say: "If you get lost, call me at this number.", a: 1,
+        opts: ["如果累了，给我打电话。", "如果走散了，打这个电话。", "如果迟到了，打这个电话。"] },
+      { type: 'fill', q: "我今晚把安排发到微信群。", a: "I'll send the plan to our WeChat group tonight|I will send the plan to our WeChat group tonight", say: "I'll send the plan to our WeChat group tonight." }
+    ]
+  },
+  {
+    id: 's2u3', no: 3, title: '安全提醒与禁止事项',
+    goal: '祈使句、警告、建议三类句子：该拦的拦住，该劝的劝到。',
+    core: ['Please watch your step', 'No smoking / not allowed', 'Don\'t… 禁止', 'It\'s dangerous to…', 'If you feel unwell'],
+    sents: [
+      ["Please watch your step. The floor is wet.", "请小心脚下，地面是湿的。"],
+      ["Please keep your seat belt on.", "请系好安全带。"],
+      ["No smoking in the museum.", "博物馆内禁止吸烟。"],
+      ["Please don't touch the exhibits.", "请不要触摸展品。"],
+      ["Flash photography is not allowed here.", "这里不允许使用闪光灯拍照。"],
+      ["Please stay on the path. Don't climb the wall.", "请走步道，不要攀爬城墙。"],
+      ["Keep your passport and wallet with you.", "护照和钱包请随身带好。"],
+      ["Please don't feed the animals.", "请不要投喂动物。"],
+      ["It's dangerous to swim here.", "在这里游泳很危险。"],
+      ["If you feel unwell, tell me right away.", "如果身体不舒服，请马上告诉我。"],
+      ["Please hold the handrail on the stairs.", "上下楼梯请扶好扶手。"],
+      ["Don't leave your bags unattended.", "行李请不要离身。"]
+    ],
+    words: [
+      ["seat belt", "安全带"], ["wet", "湿的"], ["allowed", "被允许的"],
+      ["exhibit", "展品"], ["path", "步道；小路"], ["climb", "攀爬"],
+      ["dangerous", "危险的"], ["feed", "喂养"], ["unwell", "不舒服的"],
+      ["right away", "马上"], ["handrail", "扶手"], ["unattended", "无人看管的"]
+    ],
+    quiz: [
+      { type: 'choice', q: "Please watch your step. The floor is wet.", say: "Please watch your step. The floor is wet.", a: 0,
+        opts: ["请小心脚下，地面是湿的。", "请把地面擦干。", "请在这里等一会儿。"] },
+      { type: 'fill', q: "请系好安全带。", a: "Please keep your seat belt on|Please fasten your seat belt", say: "Please keep your seat belt on." },
+      { type: 'choice', q: "Flash photography is not allowed here.", say: "Flash photography is not allowed here.", a: 2,
+        opts: ["这里可以随便拍照。", "这里只能拍视频。", "这里不允许使用闪光灯拍照。"] },
+      { type: 'fill', q: "请不要触摸展品。", a: "Please don't touch the exhibits|Do not touch the exhibits", say: "Please don't touch the exhibits." },
+      { type: 'choice', q: "It's dangerous to swim here.", say: "It's dangerous to swim here.", a: 1,
+        opts: ["这里可以游泳。", "在这里游泳很危险。", "这里的水很深但安全。"] },
+      { type: 'fill', q: "如果身体不舒服，请马上告诉我。", a: "If you feel unwell, tell me right away|If you feel sick, tell me right away", say: "If you feel unwell, tell me right away." },
+      { type: 'choice', q: "Please stay on the path. Don't climb the wall.", say: "Please stay on the path. Don't climb the wall.", a: 0,
+        opts: ["请走步道，不要攀爬城墙。", "请沿着城墙走。", "请不要走小路。"] },
+      { type: 'fill', q: "行李请不要离身。", a: "Don't leave your bags unattended|Please don't leave your bags unattended", say: "Don't leave your bags unattended." }
+    ]
+  },
+  {
+    id: 's2u4', no: 4, title: '大巴讲解与城市概况',
+    goal: '车上的十几分钟：介绍城市历史、人口、特色，顺手回答提问。',
+    core: ['It has a history of…', 'About … million people', 'On your left is…', 'is famous for…', 'We\'ll arrive in…'],
+    sents: [
+      ["Beijing is the capital of China.", "北京是中国的首都。"],
+      ["It has a history of more than three thousand years.", "它有三千多年的历史。"],
+      ["About twenty-two million people live here.", "大约有两千两百万人住在这里。"],
+      ["On your left is the CBD, the business area.", "您左手边是中央商务区。"],
+      ["This street is famous for its snacks.", "这条街以小吃出名。"],
+      ["The building over there is the National Stadium.", "那边那栋建筑是国家体育场。"],
+      ["Beijing has four seasons, and autumn is the best.", "北京四季分明，秋天最好。"],
+      ["Traffic is heavy in the morning, so we leave early.", "早上车多，所以我们早点出发。"],
+      ["Do you have any questions about the city?", "关于这座城市，大家有什么问题吗？"],
+      ["We'll arrive in about fifteen minutes.", "我们大约十五分钟后到达。"],
+      ["The old city was built in the Ming Dynasty.", "这座老城建于明朝。"],
+      ["You can see the Bell Tower from here.", "从这里可以看到钟楼。"]
+    ],
+    words: [
+      ["capital", "首都"], ["history", "历史"], ["million", "百万"],
+      ["business area", "商务区"], ["famous", "著名的"], ["stadium", "体育场"],
+      ["season", "季节"], ["arrive", "到达"], ["snack", "小吃"],
+      ["dynasty", "朝代"], ["traffic", "交通"], ["building", "建筑"]
+    ],
+    quiz: [
+      { type: 'choice', q: "Beijing is the capital of China.", say: "Beijing is the capital of China.", a: 1,
+        opts: ["北京是中国最大的城市。", "北京是中国的首都。", "北京是中国的东边。"] },
+      { type: 'fill', q: "它有三千多年的历史。", a: "It has a history of more than three thousand years|It has over three thousand years of history", say: "It has a history of more than three thousand years." },
+      { type: 'choice', q: "On your left is the CBD, the business area.", say: "On your left is the CBD, the business area.", a: 0,
+        opts: ["您左手边是中央商务区。", "您右手边是商业街。", "前面就是市中心。"] },
+      { type: 'fill', q: "这条街以小吃出名。", a: "This street is famous for its snacks", say: "This street is famous for its snacks." },
+      { type: 'choice', q: "We'll arrive in about fifteen minutes.", say: "We'll arrive in about fifteen minutes.", a: 2,
+        opts: ["我们十五分钟前到了。", "我们在这里停十五分钟。", "我们大约十五分钟后到达。"] },
+      { type: 'fill', q: "北京四季分明，秋天最好。", a: "Beijing has four seasons, and autumn is the best|Beijing has four seasons and autumn is the best", say: "Beijing has four seasons, and autumn is the best." },
+      { type: 'choice', q: "Do you have any questions about the city?", say: "Do you have any questions about the city?", a: 1,
+        opts: ["这座城市大吗？", "关于这座城市，大家有什么问题吗？", "你们喜欢这座城市吗？"] },
+      { type: 'fill', q: "大约有两千两百万人住在这里。", a: "About twenty-two million people live here|About 22 million people live here", say: "About twenty-two million people live here." }
+    ]
+  },
+  {
+    id: 's2u5', no: 5, title: '就餐安排与餐厅沟通',
+    goal: '安排桌位、问忌口和过敏、加饭加汤、说清含不含、谁付钱。',
+    core: ['is included 含', 'vegetarian / allergic', 'a little spicy', 'Could we have…?', 'extra 另付'],
+    sents: [
+      ["Breakfast is included in your room price.", "早餐含在房费里。"],
+      ["Lunch is Chinese food, eight dishes and one soup.", "午饭是中餐，八菜一汤。"],
+      ["Please tell me if you are vegetarian.", "如果您吃素，请告诉我。"],
+      ["Are you allergic to anything?", "您对什么过敏吗？"],
+      ["This dish is a little spicy. Is that OK?", "这道菜有点辣，可以吗？"],
+      ["We have two tables. Please sit with your group.", "我们有两桌，请按团坐。"],
+      ["Could we have some more rice, please?", "能再来点米饭吗？"],
+      ["Please keep the receipt for the drinks.", "饮料的单据请留好。"],
+      ["Dinner is at seven at the hotel restaurant.", "晚饭七点在酒店餐厅。"],
+      ["Water and tea are free; drinks are extra.", "水和茶免费，饮料另付。"],
+      ["Please tell me one day before if you need a special meal.", "需要特殊餐请提前一天告诉我。"],
+      ["The restaurant is across from the hotel.", "餐厅在酒店对面。"]
+    ],
+    words: [
+      ["included", "包含在内"], ["vegetarian", "素食者"], ["allergic", "过敏的"],
+      ["dish", "一道菜"], ["spicy", "辣的"], ["extra", "额外的；另付"],
+      ["soup", "汤"], ["receipt", "单据；发票"], ["special meal", "特殊餐"],
+      ["across from", "在……对面"], ["free", "免费的"], ["order", "点餐"]
+    ],
+    quiz: [
+      { type: 'choice', q: "Breakfast is included in your room price.", say: "Breakfast is included in your room price.", a: 0,
+        opts: ["早餐含在房费里。", "早餐要另外付钱。", "早餐在房间里吃。"] },
+      { type: 'fill', q: "您对什么过敏吗？", a: "Are you allergic to anything|Do you have any allergies", say: "Are you allergic to anything?" },
+      { type: 'choice', q: "This dish is a little spicy. Is that OK?", say: "This dish is a little spicy. Is that OK?", a: 2,
+        opts: ["这道菜很甜，可以吗？", "这道菜是凉的，可以吗？", "这道菜有点辣，可以吗？"] },
+      { type: 'fill', q: "如果您吃素，请告诉我。", a: "Please tell me if you are vegetarian|Please tell me if you're vegetarian", say: "Please tell me if you are vegetarian." },
+      { type: 'choice', q: "Water and tea are free; drinks are extra.", say: "Water and tea are free; drinks are extra.", a: 1,
+        opts: ["水和茶都要钱。", "水和茶免费，饮料另付。", "所有饮料都免费。"] },
+      { type: 'fill', q: "能再来点米饭吗？", a: "Could we have some more rice, please|Can we have some more rice, please", say: "Could we have some more rice, please?" },
+      { type: 'choice', q: "We have two tables. Please sit with your group.", say: "We have two tables. Please sit with your group.", a: 0,
+        opts: ["我们有两桌，请按团坐。", "我们两桌都坐满了。", "请两个人坐一桌。"] },
+      { type: 'fill', q: "晚饭七点在酒店餐厅。", a: "Dinner is at seven at the hotel restaurant", say: "Dinner is at seven at the hotel restaurant." }
+    ]
+  },
+  {
+    id: 's2u6', no: 6, title: '酒店入住安排',
+    goal: '发房卡、填表、说清早餐和退房时间、房间有问题找谁。',
+    core: ['hand out 分发', 'fill in the form', 'on the fifth floor', 'Check-out time is…', 'call the front desk'],
+    sents: [
+      ["I'll hand out your room keys in the lobby.", "我在大堂给大家发房卡。"],
+      ["Please fill in this registration form.", "请填一下这张登记表。"],
+      ["Your room is on the fifth floor.", "您的房间在五楼。"],
+      ["Breakfast is from seven to ten on the second floor.", "早餐七点到十点，在二楼。"],
+      ["Check-out time is twelve o'clock.", "退房时间是十二点。"],
+      ["The Wi-Fi password is on the key card.", "Wi-Fi 密码在房卡上。"],
+      ["If the room is too noisy, call the front desk.", "房间太吵就打前台。"],
+      ["Please keep your valuables in the safe.", "贵重物品请放在保险箱里。"],
+      ["I'll wait here until everyone is checked in.", "我在这里等大家办完入住。"],
+      ["Let's meet here at six for dinner.", "六点在这里集合去吃晚饭。"],
+      ["Please remember your room number.", "请记住您的房间号。"],
+      ["If you need an extra bed, tell the front desk.", "需要加床请跟前台说。"]
+    ],
+    words: [
+      ["room key", "房卡"], ["registration form", "登记表"], ["floor", "楼层"],
+      ["check-out", "退房"], ["front desk", "前台"], ["safe", "保险箱"],
+      ["valuables", "贵重物品"], ["password", "密码"], ["lobby", "大堂"],
+      ["extra bed", "加床"], ["noisy", "吵的"], ["hand out", "分发"]
+    ],
+    quiz: [
+      { type: 'choice', q: "I'll hand out your room keys in the lobby.", say: "I'll hand out your room keys in the lobby.", a: 1,
+        opts: ["请到大堂取行李。", "我在大堂给大家发房卡。", "房卡在前台自己拿。"] },
+      { type: 'fill', q: "请填一下这张登记表。", a: "Please fill in this registration form|Please fill out this registration form", say: "Please fill in this registration form." },
+      { type: 'choice', q: "Check-out time is twelve o'clock.", say: "Check-out time is twelve o'clock.", a: 2,
+        opts: ["入住时间是十二点。", "早餐到十二点。", "退房时间是十二点。"] },
+      { type: 'fill', q: "Wi-Fi 密码在房卡上。", a: "The Wi-Fi password is on the key card", say: "The Wi-Fi password is on the key card." },
+      { type: 'choice', q: "If the room is too noisy, call the front desk.", say: "If the room is too noisy, call the front desk.", a: 0,
+        opts: ["房间太吵就打前台。", "房间太小就换房。", "房间太冷就加被子。"] },
+      { type: 'fill', q: "贵重物品请放在保险箱里。", a: "Please keep your valuables in the safe|Keep your valuables in the safe", say: "Please keep your valuables in the safe." },
+      { type: 'choice', q: "Your room is on the fifth floor.", say: "Your room is on the fifth floor.", a: 1,
+        opts: ["您的房间在四楼。", "您的房间在五楼。", "您的房间在十五楼。"] },
+      { type: 'fill', q: "请记住您的房间号。", a: "Please remember your room number|Remember your room number", say: "Please remember your room number." }
+    ]
+  },
+  {
+    id: 's2u7', no: 7, title: '费用、门票与自费项目',
+    goal: '把「含什么、不含什么、多少钱、怎么付」一次讲明白，不落纠纷。',
+    core: ['is included / not included', 'per person 每人', 'children are free', 'optional 自费', 'pay in cash or by…'],
+    sents: [
+      ["This tour includes the tickets and the bus.", "这个团费含门票和车费。"],
+      ["Lunch is not included.", "午餐不含在内。"],
+      ["The ticket is sixty yuan per person.", "门票每人六十元。"],
+      ["Children under 1.2 meters are free.", "一米二以下儿童免票。"],
+      ["This show is optional. It costs two hundred yuan.", "这个演出是自费项目，两百元。"],
+      ["Please pay in cash or by WeChat.", "请用现金或微信付款。"],
+      ["I'll give you the tickets before we enter.", "进园之前我把票发给大家。"],
+      ["Keep your ticket until you leave.", "票请保留到出园。"],
+      ["The price includes a guide and insurance.", "价格包含导游和保险。"],
+      ["If you don't join, you can wait in the coffee shop.", "不参加的话可以在咖啡厅等。"],
+      ["Please keep the receipt for any extra items.", "额外消费请留好单据。"],
+      ["The total for the optional show is two hundred yuan.", "自费演出每人两百元。"]
+    ],
+    words: [
+      ["include", "包含"], ["ticket", "门票"], ["per person", "每人"],
+      ["free", "免费的"], ["optional", "自费的；可选的"], ["cost", "花费"],
+      ["insurance", "保险"], ["price", "价格"], ["cash", "现金"],
+      ["total", "总额"], ["extra", "额外的"], ["receipt", "单据"]
+    ],
+    quiz: [
+      { type: 'choice', q: "Lunch is not included.", say: "Lunch is not included.", a: 1,
+        opts: ["午餐已包含。", "午餐不含在内。", "午餐可以打包。"] },
+      { type: 'fill', q: "门票每人六十元。", a: "The ticket is sixty yuan per person|The ticket is 60 yuan per person", say: "The ticket is sixty yuan per person." },
+      { type: 'choice', q: "Children under 1.2 meters are free.", say: "Children under 1.2 meters are free.", a: 0,
+        opts: ["一米二以下儿童免票。", "儿童票一米二。", "儿童必须买票。"] },
+      { type: 'fill', q: "这个演出是自费项目。", a: "This show is optional|The show is optional", say: "This show is optional." },
+      { type: 'choice', q: "The price includes a guide and insurance.", say: "The price includes a guide and insurance.", a: 2,
+        opts: ["价格含餐和车。", "价格只含门票。", "价格包含导游和保险。"] },
+      { type: 'fill', q: "请用现金或微信付款。", a: "Please pay in cash or by WeChat|Please pay by cash or WeChat", say: "Please pay in cash or by WeChat." },
+      { type: 'choice', q: "Keep your ticket until you leave.", say: "Keep your ticket until you leave.", a: 1,
+        opts: ["出园时买票。", "票请保留到出园。", "票进门就收走。"] },
+      { type: 'fill', q: "进园之前我把票发给大家。", a: "I'll give you the tickets before we enter|I will give you the tickets before we enter", say: "I'll give you the tickets before we enter." }
+    ]
+  },
+  {
+    id: 's2u8', no: 8, title: '道别与欢送致辞',
+    goal: '收尾的话：感谢、提醒检查、送小礼物、留联系方式、祝福。',
+    core: ['Thank you for…', 'I hope you enjoyed…', 'Don\'t forget…', 'Keep in touch', 'Have a safe trip'],
+    sents: [
+      ["Time flies. Tomorrow you'll fly home.", "时间过得真快，明天你们就要回国了。"],
+      ["Thank you for traveling with us.", "谢谢大家参加我们的行程。"],
+      ["I hope you enjoyed your stay in Beijing.", "希望大家在北京过得愉快。"],
+      ["Thank you for your patience and understanding.", "谢谢大家的耐心和理解。"],
+      ["Please check your room before you leave.", "离开前请检查一下房间。"],
+      ["Don't forget your passport and charger.", "别忘了护照和充电器。"],
+      ["Here is a small gift from our company.", "这是我们公司的一点小礼物。"],
+      ["Please keep in touch. This is my WeChat.", "保持联系，这是我的微信。"],
+      ["Have a safe trip home.", "一路平安。"],
+      ["I hope to see you again in China.", "希望在中国再见到大家。"],
+      ["I'll miss you all.", "我会想念大家的。"],
+      ["Please write to me if you come back.", "如果再来，一定联系我。"]
+    ],
+    words: [
+      ["patience", "耐心"], ["understanding", "理解"], ["charger", "充电器"],
+      ["gift", "礼物"], ["company", "公司"], ["keep in touch", "保持联系"],
+      ["safe trip", "一路平安"], ["miss", "想念"], ["write", "写信；联系"],
+      ["fly home", "乘飞机回国"], ["memory", "回忆"], ["farewell", "告别"]
+    ],
+    quiz: [
+      { type: 'choice', q: "Thank you for traveling with us.", say: "Thank you for traveling with us.", a: 0,
+        opts: ["谢谢大家参加我们的行程。", "谢谢大家给我们小费。", "谢谢大家帮忙搬行李。"] },
+      { type: 'fill', q: "希望大家在北京过得愉快。", a: "I hope you enjoyed your stay in Beijing|I hope you enjoy your stay in Beijing", say: "I hope you enjoyed your stay in Beijing." },
+      { type: 'choice', q: "Please check your room before you leave.", say: "Please check your room before you leave.", a: 2,
+        opts: ["离开前请退房。", "离开前请交房卡。", "离开前请检查一下房间。"] },
+      { type: 'fill', q: "别忘了护照和充电器。", a: "Don't forget your passport and charger|Do not forget your passport and charger", say: "Don't forget your passport and charger." },
+      { type: 'choice', q: "Please keep in touch. This is my WeChat.", say: "Please keep in touch. This is my WeChat.", a: 1,
+        opts: ["请加我微信付款。", "保持联系，这是我的微信。", "请把微信发给我。"] },
+      { type: 'fill', q: "一路平安。", a: "Have a safe trip home|Have a safe trip|Safe trip home", say: "Have a safe trip home." },
+      { type: 'choice', q: "Here is a small gift from our company.", say: "Here is a small gift from our company.", a: 0,
+        opts: ["这是我们公司的一点小礼物。", "这是您买的小礼物。", "这是酒店送的礼物。"] },
+      { type: 'fill', q: "希望在中国再见到大家。", a: "I hope to see you again in China|I hope I can see you again in China", say: "I hope to see you again in China." }
+    ]
+  }
+];
+
+const STAGE3 = [
+  {
+    id: 's3u1', no: 1, title: '机场与出入境',
+    goal: '值机、安检、行李、海关，机场里最常被问到的几句。',
+    core: ['May I…? 礼貌请求', 'Where is…? 问位置', 'delay 延误', '行李与申报', '登机口与航班'],
+    sents: [
+      ["May I see your passport, please?", "请出示您的护照。"],
+      ["Here is my boarding pass.", "这是我的登机牌。"],
+      ["Which gate is it?", "在哪个登机口？"],
+      ["The flight is delayed by one hour.", "航班延误一小时。"],
+      ["Where is the baggage claim?", "行李提取处在哪里？"],
+      ["I have one suitcase and one carry-on.", "我有一件托运行李和一个随身包。"],
+      ["Do I need to fill in this form?", "这张表要填吗？"],
+      ["Nothing to declare.", "没有需要申报的东西。"],
+      ["Please put your laptop in the tray.", "请把笔记本电脑放进托盘。"],
+      ["My luggage hasn't come out yet.", "我的行李还没出来。"]
+    ],
+    words: [
+      ["passport", "护照"], ["boarding pass", "登机牌"], ["gate", "登机口"],
+      ["flight", "航班"], ["delayed", "延误的"], ["baggage claim", "行李提取处"],
+      ["suitcase", "行李箱"], ["declare", "申报"], ["tray", "托盘"], ["customs", "海关"]
+    ],
+    quiz: [
+      { type: 'choice', q: "May I see your passport, please?", say: "May I see your passport, please?", a: 1,
+        opts: ["请出示您的机票。", "请出示您的护照。", "请出示您的签证。"] },
+      { type: 'fill', q: "在哪个登机口？", a: "Which gate is it|Which gate", say: "Which gate is it?" },
+      { type: 'choice', q: "The flight is delayed by one hour.", say: "The flight is delayed by one hour.", a: 2,
+        opts: ["航班取消了。", "航班提前一小时。", "航班延误一小时。"] },
+      { type: 'fill', q: "行李提取处在哪里？", a: "Where is the baggage claim|Where is baggage claim", say: "Where is the baggage claim?" },
+      { type: 'choice', q: "Nothing to declare.", say: "Nothing to declare.", a: 0,
+        opts: ["没有需要申报的东西。", "我没有行李。", "我不需要发票。"] },
+      { type: 'fill', q: "我的行李还没出来。", a: "My luggage hasn't come out yet|My luggage has not come out yet", say: "My luggage hasn't come out yet." },
+      { type: 'choice', q: "Please put your laptop in the tray.", say: "Please put your laptop in the tray.", a: 1,
+        opts: ["请把电脑关机。", "请把笔记本电脑放进托盘。", "请把电脑拿出来。"] },
+      { type: 'fill', q: "这张表要填吗？", a: "Do I need to fill in this form|Do I have to fill in this form", say: "Do I need to fill in this form?" }
+    ]
+  },
+  {
+    id: 's3u2', no: 2, title: '酒店入住与退房',
+    goal: '办入住、问早餐和 Wi-Fi、换房、退房寄存，住店全流程。',
+    core: ['I have a reservation under…', 'Could I…? 请求', '时间与楼层', '换房与报修', '退房与寄存'],
+    sents: [
+      ["I have a reservation under the name Wang.", "我用王的名字订了房。"],
+      ["Could I see your passport, please?", "可以看一下您的护照吗？"],
+      ["Breakfast is from seven to ten on the second floor.", "早餐七点到十点，在二楼。"],
+      ["What's the Wi-Fi password?", "Wi-Fi 密码是多少？"],
+      ["Could I have a wake-up call at six?", "能六点叫醒我吗？"],
+      ["The room is too noisy. Can I change rooms?", "房间太吵了，能换一间吗？"],
+      ["I'd like to check out now.", "我现在要退房。"],
+      ["Could you keep my luggage until this afternoon?", "能帮我寄存行李到下午吗？"],
+      ["Is there a shuttle to the airport?", "有去机场的班车吗？"],
+      ["Everything was fine, thank you.", "一切都好，谢谢。"]
+    ],
+    words: [
+      ["reservation", "预订"], ["front desk", "前台"], ["wake-up call", "叫醒服务"],
+      ["noisy", "吵的"], ["change rooms", "换房间"], ["check out", "退房"],
+      ["keep", "保管"], ["shuttle", "班车"], ["floor", "楼层"], ["key card", "房卡"]
+    ],
+    quiz: [
+      { type: 'choice', q: "I have a reservation under the name Wang.", say: "I have a reservation under the name Wang.", a: 2,
+        opts: ["我姓王。", "我要订一间房。", "我用王的名字订了房。"] },
+      { type: 'fill', q: "Wi-Fi 密码是多少？", a: "What's the Wi-Fi password|What is the Wi-Fi password", say: "What's the Wi-Fi password?" },
+      { type: 'choice', q: "Breakfast is from seven to ten on the second floor.", say: "Breakfast is from seven to ten on the second floor.", a: 0,
+        opts: ["早餐七点到十点，在二楼。", "早餐十点开始，在七楼。", "早餐在二楼，七点结束。"] },
+      { type: 'fill', q: "我现在要退房。", a: "I'd like to check out now|I would like to check out now|I want to check out now", say: "I'd like to check out now." },
+      { type: 'choice', q: "Can I change rooms?", say: "Can I change rooms?", a: 1,
+        opts: ["可以加一张床吗？", "能换一间房吗？", "房间可以延迟退房吗？"] },
+      { type: 'fill', q: "能六点叫醒我吗？", a: "Could I have a wake-up call at six|Can I have a wake-up call at six", say: "Could I have a wake-up call at six?" },
+      { type: 'choice', q: "Could you keep my luggage until this afternoon?", say: "Could you keep my luggage until this afternoon?", a: 0,
+        opts: ["能帮我寄存行李到下午吗？", "能把行李送到房间吗？", "能帮我叫辆车吗？"] },
+      { type: 'fill', q: "有去机场的班车吗？", a: "Is there a shuttle to the airport", say: "Is there a shuttle to the airport?" }
+    ]
+  },
+  {
+    id: 's3u3', no: 3, title: '交通与购票',
+    goal: '买票、问换乘、问几站、打车报地址、要发票。',
+    core: ['One ticket to…', 'Does this bus go to…?', 'Where do I change lines?', 'How many stops?', '打车常用句'],
+    sents: [
+      ["One ticket to the Summer Palace, please.", "一张去颐和园的票。"],
+      ["Does this bus go to the railway station?", "这趟车到火车站吗？"],
+      ["Where do I change lines?", "在哪里换乘？"],
+      ["How many stops is it?", "有几站？"],
+      ["Please swipe your card here.", "请在这里刷卡。"],
+      ["Is this seat taken?", "这个位子有人吗？"],
+      ["Could you take me to this address?", "能送我去这个地址吗？"],
+      ["How much is the fare?", "车费多少钱？"],
+      ["Please stop at the next corner.", "请在下一个路口停。"],
+      ["I need a receipt, please.", "我要一张发票。"]
+    ],
+    words: [
+      ["ticket", "票"], ["one-way", "单程"], ["stop", "车站；停"],
+      ["change lines", "换乘"], ["swipe", "刷卡"], ["seat", "座位"],
+      ["address", "地址"], ["fare", "车费"], ["corner", "路口"], ["receipt", "发票"]
+    ],
+    quiz: [
+      { type: 'choice', q: "Does this bus go to the railway station?", say: "Does this bus go to the railway station?", a: 1,
+        opts: ["这趟车几点发车？", "这趟车到火车站吗？", "这是去火车站的车吗？"] },
+      { type: 'fill', q: "在哪里换乘？", a: "Where do I change lines|Where can I change lines", say: "Where do I change lines?" },
+      { type: 'choice', q: "How many stops is it?", say: "How many stops is it?", a: 2,
+        opts: ["要坐多久？", "车费多少？", "有几站？"] },
+      { type: 'fill', q: "能送我去这个地址吗？", a: "Could you take me to this address|Can you take me to this address", say: "Could you take me to this address?" },
+      { type: 'choice', q: "Please stop at the next corner.", say: "Please stop at the next corner.", a: 0,
+        opts: ["请在下一个路口停。", "请在这里等我。", "请开快一点。"] },
+      { type: 'fill', q: "这个位子有人吗？", a: "Is this seat taken|Is this seat free", say: "Is this seat taken?" },
+      { type: 'choice', q: "I need a receipt, please.", say: "I need a receipt, please.", a: 1,
+        opts: ["我要一张票。", "我要一张发票。", "我要找零。"] },
+      { type: 'fill', q: "车费多少钱？", a: "How much is the fare|What's the fare", say: "How much is the fare?" }
+    ]
+  },
+  {
+    id: 's3u4', no: 4, title: '购物与付款',
+    goal: '问价、试穿、砍价、退税、退货，买东西不慌。',
+    core: ['How much…? 问价', '比较级 bigger / cheaper', 'try on / try it', 'card / Alipay 付款', 'tax refund 退税'],
+    sents: [
+      ["How much is this?", "这个多少钱？"],
+      ["Do you have a bigger size?", "有大一号的吗？"],
+      ["Can I try it on?", "可以试穿吗？"],
+      ["It's too expensive. Can you make it cheaper?", "太贵了，能便宜一点吗？"],
+      ["I'll take it.", "我买了。"],
+      ["Do you accept Alipay?", "可以用支付宝吗？"],
+      ["Could I have a tax refund form?", "能给我一张退税单吗？"],
+      ["Is there a discount?", "有折扣吗？"],
+      ["I'd like to return this.", "我想退这个。"],
+      ["Please give me a bag.", "请给我一个袋子。"]
+    ],
+    words: [
+      ["size", "尺寸；尺码"], ["try on", "试穿"], ["expensive", "贵的"],
+      ["cheap", "便宜的"], ["discount", "折扣"], ["tax refund", "退税"],
+      ["accept", "接受"], ["return", "退货；返回"], ["change", "零钱；找零"], ["cashier", "收银台"]
+    ],
+    quiz: [
+      { type: 'choice', q: "Do you have a bigger size?", say: "Do you have a bigger size?", a: 1,
+        opts: ["有别的颜色吗？", "有大一号的吗？", "有便宜一点的吗？"] },
+      { type: 'fill', q: "可以试穿吗？", a: "Can I try it on|May I try it on", say: "Can I try it on?" },
+      { type: 'choice', q: "It's too expensive. Can you make it cheaper?", say: "It's too expensive. Can you make it cheaper?", a: 0,
+        opts: ["太贵了，能便宜一点吗？", "太贵了，我不要了。", "这个多少钱？"] },
+      { type: 'fill', q: "可以用支付宝吗？", a: "Do you accept Alipay|Can I pay with Alipay", say: "Do you accept Alipay?" },
+      { type: 'choice', q: "Could I have a tax refund form?", say: "Could I have a tax refund form?", a: 2,
+        opts: ["能给我一张发票吗？", "可以刷卡吗？", "能给我一张退税单吗？"] },
+      { type: 'fill', q: "有折扣吗？", a: "Is there a discount|Any discount", say: "Is there a discount?" },
+      { type: 'choice', q: "I'd like to return this.", say: "I'd like to return this.", a: 1,
+        opts: ["我想换这个。", "我想退这个。", "我想买这个。"] },
+      { type: 'fill', q: "我买了。", a: "I'll take it|I will take it|I'll take this", say: "I'll take it." }
+    ]
+  },
+  {
+    id: 's3u5', no: 5, title: '突发状况与求助',
+    goal: '迷路、丢东西、身体不舒服、报警，最要紧的时候说得清。',
+    core: ['I think I\'m lost', 'My… was stolen', 'I don\'t feel well', 'Call the police / a doctor', 'Could you write it down?'],
+    sents: [
+      ["I think I'm lost.", "我好像迷路了。"],
+      ["My wallet was stolen.", "我的钱包被偷了。"],
+      ["I left my phone in the taxi.", "我把手机落在出租车上了。"],
+      ["Could you call a doctor?", "能叫医生吗？"],
+      ["I don't feel well. I have a headache.", "我不舒服，头疼。"],
+      ["Where is the nearest hospital?", "最近的医院在哪里？"],
+      ["Please call the police.", "请报警。"],
+      ["I need help, please.", "请帮帮我。"],
+      ["My friend is missing.", "我的朋友走丢了。"],
+      ["Could you write it down?", "能写下来吗？"]
+    ],
+    words: [
+      ["lost", "迷路的；丢失的"], ["wallet", "钱包"], ["stolen", "被偷的"],
+      ["leave", "落下；离开"], ["doctor", "医生"], ["headache", "头疼"],
+      ["hospital", "医院"], ["police", "警察"], ["missing", "走失的"], ["help", "帮助"]
+    ],
+    quiz: [
+      { type: 'choice', q: "I think I'm lost.", say: "I think I'm lost.", a: 0,
+        opts: ["我好像迷路了。", "我钥匙丢了。", "我想回去。"] },
+      { type: 'fill', q: "我的钱包被偷了。", a: "My wallet was stolen|My wallet has been stolen", say: "My wallet was stolen." },
+      { type: 'choice', q: "I left my phone in the taxi.", say: "I left my phone in the taxi.", a: 2,
+        opts: ["我把手机忘在家里了。", "我的手机没电了。", "我把手机落在出租车上了。"] },
+      { type: 'fill', q: "最近的医院在哪里？", a: "Where is the nearest hospital", say: "Where is the nearest hospital?" },
+      { type: 'choice', q: "I don't feel well. I have a headache.", say: "I don't feel well. I have a headache.", a: 1,
+        opts: ["我睡不着。", "我不舒服，头疼。", "我吃坏肚子了。"] },
+      { type: 'fill', q: "请报警。", a: "Please call the police|Call the police", say: "Please call the police." },
+      { type: 'choice', q: "My friend is missing.", say: "My friend is missing.", a: 0,
+        opts: ["我的朋友走丢了。", "我的朋友迟到了。", "我的朋友病了。"] },
+      { type: 'fill', q: "能写下来吗？", a: "Could you write it down|Can you write it down", say: "Could you write it down?" }
+    ]
+  }
+];
+
+const STAGES = [
+  { id: 's1', no: 1, title: '基础生存英语', lvl: 'A1–A2 · 打地基',
+    desc: '问候、介绍自己、时间数字、方向、基础问答，听懂简单提问。', units: COURSE },
+  { id: 's2', no: 2, title: '导游通用业务流程', lvl: 'A2–B1 · 带团主线',
+    desc: '接团、行程通知、安全提醒、车上讲解、吃饭、住店、费用、道别——走完一趟标准带团流程的全部话术。', units: STAGE2 },
+  { id: 's3', no: 3, title: '出行实务英语', lvl: 'A2 · 走得住',
+    desc: '机场、酒店、交通、购物、突发求助——游客真正会遇到的五件事。', units: STAGE3 }
+];
+
+function onlineStages(){ return Array.isArray(DB.conf.onlineStages) ? DB.conf.onlineStages : []; }
+function aiUnits(){ return (DB.conf.aiUnits && typeof DB.conf.aiUnits === 'object') ? DB.conf.aiUnits : {}; }
+function allStages(){
+  const list = STAGES.map(s => Object.assign({}, s, { units: (s.units || []).slice() }))
+    .concat(onlineStages().map(s => Object.assign({}, s, { units: (s.units || []).slice() })));
+  const ai = aiUnits();
+  list.forEach(s => {
+    const extra = ai[s.id];
+    if(Array.isArray(extra) && extra.length) s.units = s.units.concat(extra);
+  });
+  return list;
+}
+function findUnit(id){
+  for(const s of allStages()){
+    const u = (s.units || []).find(x => x.id === id);
+    if(u) return u;
+  }
+  return null;
+}
+function unitById(id){
+  const u = findUnit(id);
+  if(!u) return null;
+  const c = (DB.conf.courseCache || {})[id];
+  return c ? Object.assign({}, u, c) : u;
+}
+
+function courseRec(id){
+  DB.conf.course = DB.conf.course || {};
+  return DB.conf.course[id] || {};
+}
+
+function renderCourse(){
+  const box = $('#courseBox');
+  if(cQuiz){ renderQuiz(); return; }
+  if(cuDetail){ renderUnit(cuDetail); return; }
+
+  const stages = allStages();
+  const units = stages.reduce((a, s) => a.concat(s.units || []), []);
+  const doneCount = units.filter(u => courseRec(u.id).best >= 0).length;
+  const pct = Math.round(doneCount / Math.max(units.length, 1) * 100);
+
+  let html = '<div class="stageCard">'
+    + '<div class="stitle">生存英语 · 全部课程 <em>' + units.length + ' 个单元</em></div>'
+    + '<p class="sdesc">点阶段标题折叠／展开；点下面「AI 更新课程」，会按你的错词给每个阶段补新单元。</p>'
+    + '<div class="prog"><i style="width:' + pct + '%"></i></div>'
+    + '<p class="sdesc" style="margin-top:8px">已学完 ' + doneCount + ' / ' + units.length + ' 个单元</p>'
+    + '</div>';
+
+  stages.forEach((s, si) => {
+    const su = s.units || [];
+    const sid = s.id || ('st' + si);
+    const stDone = su.filter(u => courseRec(u.id).best >= 0).length;
+    const open = !!(DB.conf.stageOpen || {})[sid];
+    html += '<div class="stageCard">'
+      + '<button class="stageHead' + (open ? ' open' : '') + '" data-act="toggle" data-id="' + sid + '">'
+      + '<span class="st">阶段 ' + (s.no || si + 1) + ' · ' + s.title
+      + '<em>' + (s.online ? '☁️ 在线 · ' : '') + (s.lvl || '') + '</em></span>'
+      + '<span class="cnt">' + su.length + ' 课 · 已练 ' + stDone + '</span>'
+      + '<span class="chev">▾</span>'
+      + '</button>'
+      + (open ? ((s.desc ? '<p class="sdesc">' + s.desc + '</p>' : '') + '<div class="unitbox">') : '');
+    if(open){
+      for(const meta of su){
+        const u = unitById(meta.id) || meta;
+        const rec = courseRec(u.id);
+        const done = rec.best >= 0;
+        const loaded = Array.isArray(u.sents) && u.sents.length;
+        const total = (u.quiz && u.quiz.length) || (u.quizCount || 0);
+        const w = done && total ? Math.round(rec.best / total * 100) : 0;
+        const right = done ? ('最好 ' + rec.best + '/' + total)
+          : (loaded ? (u.sents.length + ' 句 · ' + total + ' 题') : '☁️ 点开下载');
+        html += '<button class="unit' + (done ? ' done' : '') + (u.ai ? ' ai' : '') + '" data-act="open" data-id="' + u.id + '">'
+          + '<div class="uh"><span class="uno">' + (u.no || '') + '</span>'
+          + '<span class="ut">' + u.title + '</span>'
+          + '<span class="uc">' + right + '</span></div>'
+          + (u.core && u.core.length ? '<div class="ug">核心：' + u.core.join('、') + '</div>' : '')
+          + '<div class="up"><i style="width:' + w + '%"></i></div>'
+          + '</button>';
+      }
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+
+  html += '<div class="panel"><h3>课程更新 <span class="badge gray">联网 · AI</span></h3>'
+    + '<p class="sub">点下面的按钮，按你的练习成绩和最常错的词，让大模型给<b>每个阶段各补 2 个新单元</b>（标「AI」的课）。内置课不会动，重生成会替换上一批 AI 课。</p>'
+    + '<button class="btn primary" id="aiPullBtn" data-act="aipull" style="width:100%"' + (aiJob.busy ? ' disabled' : '') + '>'
+    + (aiJob.busy ? '⏳ 生成中 ' + aiJob.i + ' / ' + aiJob.total : '🤖 AI 更新课程（按我的进度）') + '</button>'
+    + (aiJob.busy ? '<p class="sub" id="courseTip" style="margin:10px 0 0">' + esc(aiJob.label) + '（可以切到别的页面，回来还在这儿，别关 App）</p>'
+      : '<p class="sub" id="courseTip" style="margin:10px 0 0">' + esc(DB.conf.courseTip || '还没更新过。用之前先去「设置 → 大模型讲解」填 Key。') + '</p>')
+    + '<details class="adv"><summary>仓库目录更新（可选）</summary>'
+    + '<p class="sub">课程放在你仓库的 course 目录：index.json 列目录，每个单元一个 json。</p>'
+    + '<input class="inp" id="courseBase" placeholder="https://cdn.jsdelivr.net/gh/用户名/仓库@main/course" value="' + esc(DB.conf.courseBase || '') + '" autocapitalize="none" autocorrect="off" spellcheck="false">'
+    + '<button class="btn ghost" data-act="pull" style="width:100%">☁️ 只拉仓库目录</button>'
+    + '</details>'
+    + '</div>';
+
+  html += '<p class="sdesc" style="text-align:center;margin:14px 0 0;font-size:12px;color:var(--dim)">'
+    + '学完一课，点「把这课的词加进词库」，就能在「背单词」里继续刷。</p>';
+  box.innerHTML = html;
+}
+
+function baseCourseUrl(){
+  const raw = ((($('#courseBase') || {}).value) || DB.conf.courseBase || '').trim();
+  DB.conf.courseBase = raw.replace(/\/+$/, '');
+  return DB.conf.courseBase;
+}
+
+async function pullCourses(){
+  const base = baseCourseUrl();
+  saveDB();
+  if(!base){ toast('先填课程地址'); return; }
+  DB.conf.courseTip = '正在拉取课程列表…';
+  renderCourse();
+  try{
+    const r = await fetch(base + '/index.json?t=' + Date.now(), { cache: 'no-store' });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    const list = (data && data.stages) || [];
+    if(!list.length) throw new Error('index.json 里没有 stages');
+    DB.conf.onlineStages = list.map((s, i) => Object.assign({}, s, {
+      no: s.no || (STAGES.length + i + 1),
+      online: 1,
+      units: (s.units || []).map(u => Object.assign({}, u, { online: 1 }))
+    }));
+    const n = list.reduce((a, s) => a + (s.units || []).length, 0);
+    DB.conf.courseTip = '已更新：' + list.length + ' 个阶段、' + n + ' 个单元（' + new Date().toLocaleString() + '）';
+    saveDB();
+    toast('拿到 ' + n + ' 个在线单元');
+  }catch(err){
+    DB.conf.courseTip = '拉取失败：' + err.message + '（地址要在手机浏览器里能直接打开）';
+    saveDB();
+  }
+  renderCourse();
+}
+
+function weakWords(n){
+  return (DB.words || []).filter(w => (w.bad || 0) > 0)
+    .sort((a, b) => (b.bad || 0) - (a.bad || 0))
+    .slice(0, n || 24)
+    .map(w => w.w + ((w.bad || 0) > 1 ? '×' + w.bad : ''));
+}
+
+function courseProfile(){
+  const lines = [];
+  allStages().forEach(s => {
+    const parts = (s.units || []).map(u => {
+      const r = courseRec(u.id);
+      return u.title + (r.best >= 0 ? ('，' + r.best + ' 分') : '，还没练');
+    });
+    if(parts.length) lines.push('阶段 ' + (s.no || '') + ' ' + s.title + '：' + parts.join('；'));
+  });
+  const logs = DB.logs || [];
+  const ok = logs.filter(l => l.ok).length;
+  const acc = logs.length ? Math.round(ok / logs.length * 100) : 0;
+  const weak = weakWords(24);
+  return '已练情况：\n' + (lines.join('\n') || '（还没开始练课程）')
+    + '\n最常错的词：' + (weak.join('、') || '（暂无）')
+    + '\n累计答题 ' + logs.length + ' 次，正确率 ' + acc + '%；词库共 ' + (DB.words || []).length + ' 个词';
+}
+
+function aiUnitPrompt(stage, prof, count){
+  const exist = (stage.units || []).map(u => u.title).join('、') || '（暂无）';
+  return '你在为中国导游编写「生存英语」课程。现在是给「阶段 ' + (stage.no || '') + ' · ' + stage.title
+    + '（' + (stage.lvl || '') + '）」补 ' + count + ' 个新单元。\n'
+    + '这一阶段的定位：' + (stage.desc || stage.title) + '\n\n'
+    + '学员当前的实际情况：\n' + prof + '\n\n'
+    + '这一阶段已有的单元（主题绝对不要重复）：' + exist + '\n\n'
+    + '要求：\n'
+    + '1. 主题优先补学员最常错的词所对应的场景，也要覆盖这一阶段里还没讲到的实用场景；\n'
+    + '2. 句子必须是真实带团或游客会说的口语，英文自然、难度贴合阶段，中文翻译准确；\n'
+    + '3. 每个单元：10 句英文（配中文）、10 个词或固定搭配（配简洁中文释义）、6 道题；\n'
+    + '4. 6 道题里 4 道 choice（英译中）：q 是英文句子，say 同 q，opts 是 3 个中文翻译，a 是正确项下标 0/1/2；\n'
+    + '5. 2 道 fill（中译英）：q 是中文句子，a 是英文答案，多个可接受写法用 | 分隔；\n'
+    + '6. 只输出一个 JSON 数组，不要解释、不要 markdown 代码块、不要注释。\n'
+    + '格式：[{"title":"中文标题，不超过10个字","goal":"一句话目标","core":["要点1","要点2","要点3","要点4"],'
+    + '"sents":[["English sentence.","中文翻译。"],...],'
+    + '"words":[["word","中文释义"],...],'
+    + '"quiz":[{"type":"choice","q":"English.","say":"English.","opts":["中文1","中文2","中文3"],"a":0},'
+    + '{"type":"fill","q":"中文。","a":"English.|English"}]}]';
+}
+
+async function llmJSON(sys, user, temp){
+  const base = (DB.conf.llmBase || DEFAULT_CONF.llmBase).replace(/\/+$/, '');
+  const res = await fetch(base + '/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (DB.conf.llmKey || '').trim() },
+    body: JSON.stringify({
+      model: DB.conf.llmModel || 'deepseek-chat',
+      messages: [{ role: 'system', content: sys }, { role: 'user', content: user }],
+      temperature: temp == null ? 1.0 : temp,
+      max_tokens: 4000
+    })
+  });
+  if(!res.ok){
+    const t = await res.text().catch(() => '');
+    throw new Error('HTTP ' + res.status + (t ? ' · ' + t.slice(0, 100) : ''));
+  }
+  const data = await res.json();
+  const content = (((data.choices || [])[0] || {}).message || {}).content || '';
+  if(!content) throw new Error('接口没返回内容');
+  const s2 = content.replace(/```json|```/g, '');
+  const a = s2.indexOf('['), b = s2.lastIndexOf(']');
+  if(a < 0 || b <= a) throw new Error('模型没按 JSON 数组返回');
+  return JSON.parse(s2.slice(a, b + 1));
+}
+
+function normAiUnits(arr, sid, startNo){
+  const out = [];
+  (Array.isArray(arr) ? arr : []).forEach((o, i) => {
+    if(!o || !o.title) return;
+    const sents = (o.sents || [])
+      .map(p => Array.isArray(p) ? [String(p[0] || '').trim(), String(p[1] || '').trim()] : null)
+      .filter(p => p && p[0] && p[1]).slice(0, 12);
+    const words = (o.words || [])
+      .map(p => Array.isArray(p) ? [String(p[0] || '').trim(), String(p[1] || '').trim()] : null)
+      .filter(p => p && p[0] && p[1]).slice(0, 14);
+    const quiz = (o.quiz || []).map(q => {
+      if(!q) return null;
+      if(q.type === 'choice'){
+        const opts = (q.opts || []).map(x => String(x).trim()).filter(Boolean);
+        if(opts.length < 2) return null;
+        let ai = Number(q.a);
+        if(!(ai >= 0 && ai < opts.length)) ai = 0;
+        return { type: 'choice', q: String(q.q || '').trim(), say: String(q.say || q.q || '').trim(), opts: opts, a: ai };
+      }
+      const ans = Array.isArray(q.a) ? q.a.join('|') : String(q.a || '').trim();
+      if(!String(q.q || '').trim() || !ans) return null;
+      return { type: 'fill', q: String(q.q).trim(), a: ans, say: ans.split('|')[0] };
+    }).filter(Boolean).slice(0, 8);
+    if(sents.length < 6 || words.length < 6 || quiz.length < 4) return;
+    out.push({
+      id: sid + 'ai' + (i + 1), no: startNo + i, ai: 1,
+      title: String(o.title).trim().slice(0, 24),
+      goal: String(o.goal || '').trim(),
+      core: (o.core || []).map(x => String(x).trim()).filter(Boolean).slice(0, 6),
+      sents: sents, words: words, quiz: quiz
+    });
+  });
+  return out;
+}
+
+// 只更新进度文案，不重建整页（切 tab 后元素可能已重建，所以每次重新取）
+function syncAiProgress(){
+  const btn = $('#aiPullBtn');
+  const tip = $('#courseTip');
+  if(btn){
+    btn.disabled = aiJob.busy;
+    btn.textContent = aiJob.busy ? ('⏳ 生成中 ' + aiJob.i + ' / ' + aiJob.total)
+      : '🤖 AI 更新课程（按我的进度）';
+  }
+  if(tip && aiJob.busy) tip.textContent = aiJob.label + '（可以切到别的页面，回来还在这儿，别关 App）';
+}
+
+async function aiUpdateCourses(){
+  if(aiJob.busy){ toast('正在生成中，等它跑完（可以切页面）'); return; }
+  if(!(DB.conf.llmKey || '').trim()){
+    DB.conf.courseTip = '没有 API Key。去「设置 → 大模型讲解」填一个（DeepSeek 的就行），回来再点。';
+    saveDB(); renderCourse(); toast('先去设置里填大模型 Key');
+    return;
+  }
+  const stages = allStages().filter(s => !s.online);
+  const prof = courseProfile();
+  DB.conf.aiUnits = DB.conf.aiUnits || {};
+  aiJob = { busy: true, i: 0, total: stages.length, label: '准备中…', made: 0, fails: [] };
+  syncAiProgress();
+  const money = new Date().toLocaleTimeString().slice(0, 5);
+
+  for(let i = 0; i < stages.length; i++){
+    const st = stages[i];
+    aiJob.i = i + 1;
+    aiJob.label = '🤖 第 ' + (i + 1) + '/' + stages.length + ' 阶段 · ' + st.title + ' 生成中，约 30~60 秒…';
+    syncAiProgress();
+    try{
+      const arr = await llmJSON(
+        '你是资深导游英语培训师，熟悉欧洲、东南亚、日本带团场景。你只输出合法 JSON 数组，不写任何多余文字。',
+        aiUnitPrompt(st, prof, 2), 1.0);
+      const base = (STAGES.find(x => x.id === st.id) || st).units.length;
+      const units = normAiUnits(arr, st.id, base + 1);
+      if(!units.length) throw new Error('返回内容不合格（句/词/题太少）');
+      DB.conf.courseCache = DB.conf.courseCache || {};
+      DB.conf.aiUnits[st.id] = units.map(u => {
+        DB.conf.courseCache[u.id] = u;
+        return { id: u.id, no: u.no, title: u.title, ai: 1 };
+      });
+      aiJob.made += units.length;
+      saveDB();
+      aiJob.label = '✅ 阶段 ' + (i + 1) + ' 好了（+' + units.length + ' 课），接着第 ' + (i + 2) + '/' + stages.length + ' 阶段…';
+      syncAiProgress();
+    }catch(err){
+      aiJob.fails.push(st.title + '（' + err.message + '）');
+      aiJob.label = '⚠️ 阶段 ' + (i + 1) + ' 失败：' + err.message + '，继续下一个…';
+      syncAiProgress();
+    }
+  }
+
+  const total = stages.length * 2;
+  const made = aiJob.made, fails = aiJob.fails;
+  aiJob.busy = false;
+  DB.conf.courseTip = made
+    ? ('✅ ' + money + ' 更新完成：新增 ' + made + ' 个 AI 单元' + (fails.length ? '；失败 ' + fails.length + ' 个阶段：' + fails.join('，') : '') + '。点阶段标题展开就能看到标「AI」的课。')
+    : ('❌ 全部失败：' + (fails.join('，') || '未知原因') + '（Key 错 / 欠费 / 断网 都可能这样）');
+  saveDB();
+  if(!cQuiz && !cuDetail) renderCourse();
+  if(made) toast('AI 新课 +' + made + ' 个（共 ' + total + '）');
+  else toast('没生成出来，看看下方提示');
+}
+
+async function openUnitById(id){
+  const u = unitById(id);
+  if(!u){ toast('这一课不见了，回列表重试'); return; }
+  if(Array.isArray(u.sents) && u.sents.length){
+    cuDetail = id;
+    renderCourse();
+    window.scrollTo(0, 0);
+    return;
+  }
+  // 在线单元：先下载内容再进
+  const base = (DB.conf.courseBase || '').trim().replace(/\/+$/, '');
+  cuDetail = id;
+  $('#courseBox').innerHTML = '<div class="empty">正在下载「' + u.title + '」…</div>';
+  try{
+    if(!base) throw new Error('没填课程地址');
+    const r = await fetch(base + '/' + (u.file || (id + '.json')), { cache: 'no-store' });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    if(!Array.isArray(data.sents) || !Array.isArray(data.quiz)) throw new Error('json 里缺 sents / quiz');
+    DB.conf.courseCache = DB.conf.courseCache || {};
+    DB.conf.courseCache[id] = { sents: data.sents, words: data.words || [], quiz: data.quiz, goal: data.goal || u.goal, core: data.core || u.core };
+    saveDB();
+    renderCourse();
+  }catch(err){
+    cuDetail = null;
+    $('#courseBox').innerHTML = '<div class="empty">「' + u.title + '」下载失败：' + esc(err.message)
+      + '<br>检查课程地址、网络，再回列表点一次</div>';
+  }
+}
+
+function renderUnit(id){
+  const u = unitById(id);
+  const box = $('#courseBox');
+  if(!u){ cuDetail = null; renderCourse(); return; }
+  if(!Array.isArray(u.sents) || !u.sents.length){ openUnitById(id); return; }
+  const rec = courseRec(u.id);
+
+  let html = '<button class="back" data-act="back">‹ 返回阶段</button>'
+    + '<div class="panel"><h3>第 ' + u.no + ' 课 · ' + u.title
+    + '<span class="badge' + (rec.best >= 0 ? '' : ' gray') + '">'
+    + (rec.best >= 0 ? ('最好 ' + rec.best + '/' + u.quiz.length) : '未练习') + '</span></h3>'
+    + '<p class="sub" style="margin:0">' + u.goal + '</p>'
+    + '<div class="core">' + u.core.map(c => '<span>' + c + '</span>').join('') + '</div></div>';
+
+  html += '<div class="panel"><h3>核心句型 <span class="badge gray">点 🔊 听</span></h3>';
+  html += u.sents.map(([en, zh], i) =>
+    '<div class="sent"><div class="st"><div class="se">' + esc(en) + '</div><div class="sc">' + zh + '</div></div>'
+    + '<button class="sp" data-act="say" data-text="' + esc(en) + '">🔊</button></div>').join('');
+  html += '</div>';
+
+  html += '<div class="panel"><h3>关键词汇 <span class="badge gray">点一下听发音</span></h3>'
+    + '<div class="wordgrid">'
+    + u.words.map(([w, m]) => '<button class="wchip" data-act="say" data-text="' + esc(w) + '"><b>' + esc(w) + '</b><span>' + m + '</span></button>').join('')
+    + '</div>'
+    + '<button class="btn" data-act="import" style="width:100%;margin-top:12px">➕ 把这课的词加进词库</button>'
+    + '</div>';
+
+  html += '<div class="panel"><h3>小测 <span class="badge gray">' + u.quiz.length + ' 题</span></h3>'
+    + '<p class="sub">选择题选中文，填空题写英文。答错的题下次会先出现。</p>'
+    + '<button class="btn primary" data-act="quiz" style="width:100%">开始练习</button></div>';
+
+  box.innerHTML = html;
+}
+
+function startQuiz(){
+  const u = unitById(cuDetail);
+  if(!u || !Array.isArray(u.quiz) || !u.quiz.length){ toast('这一课还没加载，回列表点开一次'); return; }
+  const wrongSet = new Set(courseRec(u.id).wrong || []);
+  const items = u.quiz.map((q, i) => Object.assign({ k: i }, q));
+  items.sort((a, b) => (wrongSet.has(b.k) ? 1 : 0) - (wrongSet.has(a.k) ? 1 : 0));
+  cQuiz = { unit: u, items: items, idx: 0, ok: 0, wrong: [], locked: false, picked: null, input: '', correct: false };
+  renderQuiz();
+  window.scrollTo(0, 0);
+}
+
+function renderQuiz(){
+  const Q = cQuiz, box = $('#courseBox');
+  const u = Q.unit;
+  if(Q.idx >= Q.items.length){ renderQuizEnd(); return; }
+  const it = Q.items[Q.idx];
+
+  let html = '<button class="back" data-act="quit">‹ 退出练习</button>'
+    + '<div class="panel">'
+    + '<div class="qnum"><span>第 ' + (Q.idx + 1) + ' / ' + Q.items.length + ' 题 · ' + u.title + '</span><span>答对 ' + Q.ok + '</span></div>';
+
+  if(it.type === 'choice'){
+    html += '<div class="qtxt">' + esc(it.q) + '</div>';
+    html += it.opts.map((o, i) => {
+      let cls = 'opt';
+      if(Q.locked){
+        if(i === it.a) cls += ' ok';
+        else if(i === Q.picked) cls += ' no';
+      }
+      return '<button class="' + cls + '" data-act="pick" data-i="' + i + '">' + esc(o) + '</button>';
+    }).join('');
+  }else{
+    html += '<div class="qtxt">' + esc(it.q) + '</div>'
+      + '<div class="qhint">写出英文整句，大小写和句号不严格</div>'
+      + '<input class="inp" id="qIn" style="margin-top:14px" placeholder="输入英文" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"'
+      + (Q.locked ? (' value="' + esc(Q.input) + '" disabled') : '') + '>';
+    if(!Q.locked){
+      html += '<button class="btn primary" data-act="qcheck" style="width:100%">检查</button>';
+    }
+  }
+
+  if(Q.locked){
+    const ansText = (it.type === 'choice') ? it.opts[it.a] : String(it.a).split('|')[0];
+    html += '<div class="qres">'
+      + (Q.correct ? '✅ 对了' : '❌ 正确答案：<b>' + esc(ansText) + '</b>')
+      + '</div>'
+      + '<div class="split" style="margin-top:12px">'
+      + '<button class="btn ghost" data-act="qsound" style="flex:0 0 58px">🔊</button>'
+      + '<button class="btn primary" data-act="qnext">' + (Q.idx === Q.items.length - 1 ? '看结果' : '下一题') + '</button>'
+      + '</div>';
+  }
+
+  html += '</div>';
+  box.innerHTML = html;
+  if(it.type === 'fill' && !Q.locked){
+    const inp = $('#qIn');
+    if(inp) inp.addEventListener('keydown', e => { if(e.key === 'Enter') checkFill(); });
+  }
+}
+
+function pickOption(i){
+  const Q = cQuiz;
+  if(!Q || Q.locked) return;
+  const it = Q.items[Q.idx];
+  Q.picked = i;
+  Q.correct = (i === it.a);
+  Q.locked = true;
+  if(Q.correct) Q.ok++; else Q.wrong.push(it.k);
+  renderQuiz();
+  speak(it.say || it.a);
+}
+
+function checkFill(){
+  const Q = cQuiz;
+  if(!Q || Q.locked) return;
+  const it = Q.items[Q.idx];
+  const inp = $('#qIn');
+  Q.input = inp ? inp.value : '';
+  if(!Q.input.trim()){ toast('先写一句英文'); return; }
+  Q.correct = checkAnswer(Q.input, it.a);
+  Q.locked = true;
+  if(Q.correct) Q.ok++; else Q.wrong.push(it.k);
+  renderQuiz();
+  speak(it.say || it.a);
+}
+
+function nextQuestion(){
+  const Q = cQuiz;
+  if(!Q) return;
+  Q.idx++;
+  Q.locked = false; Q.picked = null; Q.input = ''; Q.correct = false;
+  renderQuiz();
+  window.scrollTo(0, 0);
+}
+
+function quitQuiz(){
+  cQuiz = null;
+  renderCourse();
+  window.scrollTo(0, 0);
+}
+
+function renderQuizEnd(){
+  const Q = cQuiz, u = Q.unit;
+  const total = Q.items.length, ok = Q.ok;
+  const pct = Math.round(ok / total * 100);
+
+  DB.conf.course = DB.conf.course || {};
+  const rec = DB.conf.course[u.id] || {};
+  rec.best = Math.max(rec.best === undefined ? -1 : rec.best, ok);
+  rec.total = total;
+  rec.wrong = Q.wrong.slice();
+  rec.ts = todayStr();
+  DB.conf.course[u.id] = rec;
+  saveDB();
+
+  const face = pct >= 90 ? '🎉' : (pct >= 60 ? '👍' : '💪');
+  const msg = pct >= 90 ? '这课基本拿下了，去背单词里刷这批词吧。'
+    : (pct >= 60 ? '大半对了，错的那几个下次会先出现。' : '别急，先把核心句型读两遍再来一遍。');
+
+  $('#courseBox').innerHTML =
+    '<div class="panel" style="text-align:center">'
+    + '<div style="font-size:40px;margin-bottom:6px">' + face + '</div>'
+    + '<div style="font-size:30px;font-weight:700">' + ok + ' / ' + total + '</div>'
+    + '<div class="sdesc" style="margin-top:8px">' + msg + '</div>'
+    + '<div class="prog" style="margin-top:14px"><i style="width:' + pct + '%"></i></div>'
+    + '</div>'
+    + '<div class="split" style="margin-bottom:12px">'
+    + '<button class="btn ghost" data-act="again">再做一遍</button>'
+    + '<button class="btn primary" data-act="quit">回这一课</button>'
+    + '</div>'
+    + '<button class="btn" data-act="import" style="width:100%">➕ 把这课的词加进词库</button>';
+  window.scrollTo(0, 0);
+}
+
+$('#courseBox').addEventListener('click', function(e){
+  const b = e.target.closest('[data-act]');
+  if(!b) return;
+  const act = b.dataset.act;
+  if(act === 'open'){ openUnitById(b.dataset.id); }
+  else if(act === 'toggle'){
+    DB.conf.stageOpen = DB.conf.stageOpen || {};
+    const sid = b.dataset.id;
+    DB.conf.stageOpen[sid] = !DB.conf.stageOpen[sid];
+    saveDB();
+    renderCourse();
+  }
+  else if(act === 'back'){ cuDetail = null; cQuiz = null; renderCourse(); window.scrollTo(0, 0); }
+  else if(act === 'pull'){ pullCourses(); }
+  else if(act === 'aipull'){ aiUpdateCourses(); }
+  else if(act === 'say'){ speak(b.dataset.text); }
+  else if(act === 'quiz'){ startQuiz(); }
+  else if(act === 'import'){
+    const u = unitById(cuDetail || (cQuiz && cQuiz.unit.id));
+    if(!u || !u.words) return;
+    const r = addRows(u.words.map(([w, m]) => [w, m]), 'merge');
+    toast('已加入 ' + r.added + ' 个新词' + (r.skipped ? '，跳过 ' + r.skipped + ' 个已有的' : ''));
+  }
+  else if(act === 'pick'){ pickOption(Number(b.dataset.i)); }
+  else if(act === 'qcheck'){ checkFill(); }
+  else if(act === 'qnext'){ nextQuestion(); }
+  else if(act === 'qsound'){
+    const it = cQuiz && cQuiz.items[cQuiz.idx];
+    if(it) speak(it.say || (it.type === 'choice' ? it.q : String(it.a).split('|')[0]));
+  }
+  else if(act === 'quit'){ quitQuiz(); }
+  else if(act === 'again'){ startQuiz(); }
+});
 
 /* ==================== 背单词 ==================== */
 let cur = null, answered = false;
@@ -1928,7 +3329,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = DB.conf.theme || 'light';
-  $('#aboutBox').textContent = '单词卡 · 离线版 v4.0（浅色极简 + 卡片堆叠）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
+  $('#aboutBox').textContent = '单词卡 · v4.7（语音不截断）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那个单词会发到语音接口。';
 }
 $('#themeSel').onchange = () => {
@@ -2021,6 +3422,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 </script>
 </body>
 </html>
+
 
 
 

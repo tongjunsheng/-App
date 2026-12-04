@@ -1,0 +1,42 @@
+{
+  "name": "生存英语 · 在线课程",
+  "note": "改这个文件就能加阶段；每个单元一个 json，App 里点开才下载。",
+  "stages": [
+    {
+      "id": "s4",
+      "no": 4,
+      "title": "讲解与服务进阶",
+      "lvl": "A2–B1 · 说得像样",
+      "desc": "景点讲解、餐厅点单、文化礼仪——从「能应付」到「说得体面」。",
+      "units": [
+        {
+          "id": "s4u1",
+          "no": 1,
+          "title": "景点讲解常用句",
+          "goal": "带团讲故宫这类景点时，开场、提醒、断点、收尾的固定说法。",
+          "core": ["This is… 介绍", "was built in… 年代", "Please follow me", "no flash 禁止闪光", "take a break"],
+          "file": "s4/u1.json",
+          "quizCount": 6
+        },
+        {
+          "id": "s4u2",
+          "no": 2,
+          "title": "餐厅点单进阶",
+          "goal": "靠窗位、推荐菜、要不要辣、分开结账，点餐不求人。",
+          "core": ["What do you recommend?", "Is this dish spicy?", "separate bills", "No MSG", "takeaway"],
+          "file": "s4/u2.json",
+          "quizCount": 5
+        },
+        {
+          "id": "s4u3",
+          "no": 3,
+          "title": "文化礼仪与告别",
+          "goal": "握手、让座、小费、告别祝福，别在礼数上出岔子。",
+          "core": ["shake hands", "It's polite to…", "Tipping is not common", "Have a safe trip", "Keep in touch"],
+          "file": "s4/u3.json",
+          "quizCount": 4
+        }
+      ]
+    }
+  ]
+}
