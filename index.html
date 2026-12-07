@@ -231,6 +231,11 @@
   #pMatchBtn,#pSentBtn{font-size:14.5px;padding:13px 8px;white-space:nowrap}
   .pDone{text-align:center;padding:30px 0}
   .pDone .big{font-size:34px;margin-bottom:10px}
+  .sentEn{font-size:16px;font-weight:600;margin:6px 0 12px;line-height:1.5}
+  .wordList{display:flex;flex-direction:column;gap:8px}
+  .wrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:9px 11px;background:var(--card2);border-radius:10px}
+  .wrow span{color:var(--dim);text-align:right}
+  .errList{margin:8px 0;padding-left:18px;line-height:1.9;font-size:14px}
 
   /* ---------- 生存英语 · 课程 ---------- */
   .stageCard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
@@ -1704,13 +1709,36 @@ function drawSent(body, en, zh){
   body.querySelectorAll('.chip').forEach(btn => {
     btn.onclick = () => {
       const uid = btn.dataset.uid;
+      const chip = pChips.find(c => c.uid === uid);
+      if(chip) speak(chip.text);
       const inOrder = pOrder.find(o => o.uid === uid);
       if(inOrder){ pOrder = pOrder.filter(o => o.uid !== uid); }
-      else{ pOrder.push(pChips.find(c => c.uid === uid)); }
+      else{ pOrder.push(chip); }
       drawSent(body, en, zh);
     };
   });
   $('#pCheck').onclick = () => checkSent(body, en, zh);
+}
+
+let courseWordMapCache = null;
+function courseWordMap(){
+  if(courseWordMapCache) return courseWordMapCache;
+  const map = {};
+  allStages().forEach(s => (s.units || []).forEach(u => {
+    const uu = unitById(u.id);
+    (uu.words || []).forEach(p => {
+      if(Array.isArray(p) && p[0]) map[String(p[0]).toLowerCase().replace(/[^\w']/g, '')] = p[1];
+    });
+  }));
+  courseWordMapCache = map;
+  return map;
+}
+function wordMeaning(w){
+  const n = String(w || '').toLowerCase().replace(/[^\w']/g, '');
+  if(!n) return '';
+  const hit = DB.words.find(x => x.w && String(x.w).toLowerCase().replace(/[^\w']/g, '') === n);
+  if(hit) return hit.m;
+  return courseWordMap()[n] || '';
 }
 
 function checkSent(body, en, zh){
@@ -1718,17 +1746,50 @@ function checkSent(body, en, zh){
   const norm = s => s.toLowerCase().replace(/[^\w']/g, '');
   const ok = pOrder.length === targets.length &&
     pOrder.every((c, i) => c.idx === i && norm(c.text) === norm(targets[i]));
+  if(ok){ playFeedback(true); speak(en); } else { playFeedback(false); }
+  renderSentResult(ok, en, zh, targets);
+}
+
+function renderSentResult(ok, en, zh, targets){
+  const body = $('#pBody');
+  let html;
   if(ok){
-    playFeedback(true);
-    speak(en);
-    pDonePanel('好棒！句子拼对了');
+    const rows = targets.map(t => {
+      const m = wordMeaning(t);
+      return '<div class="wrow"><b>' + escapeHtml(t) + '</b><span>' + (m ? escapeHtml(m) : '—') + '</span>';
+    }).join('');
+    html = '<div class="panel"><h3>✅ 好棒！句子拼对了</h3>'
+      + '<div class="pTip">中文：' + escapeHtml(zh) + '</div>'
+      + '<div class="sentEn">' + escapeHtml(en) + '</div>'
+      + '<div class="wordList">' + rows + '</div></div>'
+      + '<div class="row"><button class="btn primary" id="pNext">下一题</button></div>';
   }else{
-    playFeedback(false);
-    const strip = body.querySelector('.ansStrip');
-    strip.style.borderColor = 'var(--red)';
-    setTimeout(() => strip.style.borderColor = '', 500);
-    toast('顺序或词不对，再调一调');
+    const norm = s => s.toLowerCase().replace(/[^\w']/g, '');
+    const lines = [];
+    targets.forEach((t, i) => {
+      const cur = pOrder[i];
+      if(cur && norm(cur.text) !== norm(t)){
+        lines.push('第 ' + (i + 1) + ' 个词应为「' + escapeHtml(t) + '」，你选了「' + escapeHtml(cur.text) + '」');
+      }
+    });
+    if(pOrder.length < targets.length){
+      const missing = targets.filter((t, i) => !(pOrder[i] && norm(pOrder[i].text) === norm(t)));
+      lines.push('少了 ' + (targets.length - pOrder.length) + ' 个词：' + escapeHtml(missing.join('、')));
+    }
+    if(pOrder.length > targets.length){
+      const extra = pOrder.filter(c => c.idx === -1);
+      lines.push('多了 ' + (pOrder.length - targets.length) + ' 个干扰词：' + escapeHtml(extra.map(c => c.text).join('、')));
+    }
+    if(!lines.length) lines.push('顺序或词和正确句子不一致，对照下面的句子再看一看。');
+    const err = lines.map(l => '<li>' + l + '</li>').join('');
+    html = '<div class="panel"><h3>❌ 还不对，我们一起看看</h3>'
+      + '<div class="pTip">中文：' + escapeHtml(zh) + '</div>'
+      + '<ul class="errList">' + err + '</ul>'
+      + '<div class="pTip">正确句子：<b>' + escapeHtml(en) + '</b></div></div>'
+      + '<div class="row"><button class="btn primary" id="pNext">下一题</button></div>';
   }
+  body.innerHTML = html;
+  $('#pNext').onclick = startRound;
 }
 
 function pDonePanel(msg){
