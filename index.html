@@ -203,6 +203,33 @@
   .orow .oinfo span{display:block;font-size:12px;color:var(--dim);margin-top:2px}
   .orow .btn{flex:0 0 auto;padding:8px 14px;font-size:13px}
 
+  /* ---------- 练习：连连看 / 拼句 ---------- */
+  .practice{position:fixed;inset:0;z-index:80;background:var(--bg);
+    padding:calc(14px + var(--safe-t)) 18px calc(110px + var(--safe-b));overflow-y:auto}
+  .pHead{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .pHead b{font-size:17px;flex:1}
+  .matchGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mcard{background:var(--card2);border:1.5px solid var(--line);border-radius:15px;
+    padding:15px 12px;text-align:center;cursor:pointer;font-family:inherit;color:var(--txt);
+    font-size:15px;line-height:1.4;min-height:58px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .mcard.sel{border-color:var(--blue);background:rgba(91,140,255,.14)}
+  .mcard.ok{border-color:var(--green);background:rgba(37,208,122,.13);opacity:.65;cursor:default}
+  .mcard.bad{border-color:var(--red);background:rgba(255,95,109,.12)}
+  .mcard .spk{color:var(--blue);font-size:15px}
+  .ansStrip{background:var(--card2);border:1.5px dashed var(--line);border-radius:15px;
+    min-height:62px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+  .ansStrip .ph{color:var(--dim);font-size:13px}
+  .chip{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;
+    font-size:14.5px;cursor:pointer;font-family:inherit;color:var(--txt);white-space:nowrap;flex:0 1 auto;min-width:0;max-width:100%}
+  .chip.on{border-color:var(--blue);background:rgba(91,140,255,.14)}
+  .chipPool{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;width:100%}
+  .pTip{font-size:13px;color:var(--dim);line-height:1.7;margin:2px 0 12px}
+  #practiceRow{display:flex;flex-direction:column;gap:10px}
+  #practiceRow .btn{width:100%;min-width:0}
+  #pMatchBtn,#pSentBtn{font-size:14.5px;padding:13px 8px;white-space:nowrap}
+  .pDone{text-align:center;padding:30px 0}
+  .pDone .big{font-size:34px;margin-bottom:10px}
+
   /* ---------- 生存英语 · 课程 ---------- */
   .stageCard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
   .stageCard .stitle{font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -274,6 +301,11 @@
     <div class="bar"><span id="todayBar">今日 0 / 20</span><span id="queueBar"></span></div>
     <div class="prog" style="margin-bottom:14px"><i id="dayProg"></i></div>
 
+    <div class="row" id="practiceRow" style="margin-bottom:14px">
+      <button class="btn ghost" id="pMatchBtn">🎧 听音配对</button>
+      <button class="btn ghost" id="pSentBtn">🧩 选词拼句</button>
+    </div>
+
     <div class="cardWrap">
       <div class="stackB"></div>
       <div class="stackA"></div>
@@ -322,6 +354,16 @@
       <div style="font-size:34px;margin-bottom:10px">🎉</div>
       这个词库今天刷完了<br><span style="font-size:12.5px">去「词库」导入更多，或明天再来</span>
     </div>
+  </section>
+
+  <!-- 练习：听音配对 / 选词拼句 -->
+  <section id="practice" class="practice" style="display:none">
+    <div class="pHead">
+      <button class="btn ghost" id="pBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
+      <b id="pTitle">练习</b>
+      <span id="pProg" class="badge gray"></span>
+    </div>
+    <div id="pBody"></div>
   </section>
 
   <!-- 生存英语 -->
@@ -967,6 +1009,9 @@ function nowStamp(offsetSec){
   return dstr(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
 }
 function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function escapeHtml(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
 function toast(msg){
   const t = $('#toast'); t.textContent = msg; t.classList.add('on');
@@ -1469,6 +1514,206 @@ function sysSpeak(text){
   }
   webSpeak(text, v, rate);
 }
+
+/* ==================== 练习：听音配对 / 选词拼句 ==================== */
+let pMode = '', pWords = [], pLeftSel = null, pMatched = 0;
+let pCurSent = null, pChips = [], pOrder = [], pRound = 0, pLastSent = -1;
+
+function pShuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pPick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+function sentencePool(){
+  const pool = [];
+  allStages().forEach(s => (s.units || []).forEach(u => {
+    const uu = unitById(u.id);
+    (uu.sents || []).forEach(([en, zh]) => { if(en && zh) pool.push([en, zh]); });
+  }));
+  return [...new Map(pool.map(x => [x[0], x])).values()];
+}
+function tokenizeEn(en){
+  return String(en).trim().split(/\s+/)
+    .map(t => t.replace(/^[^\w']+|[^\w']+$/g, '').replace(/[’]/g, "'"))
+    .filter(Boolean);
+}
+
+function openPractice(mode){
+  pMode = mode;
+  pRound = 0;
+  $('#practice').style.display = 'block';
+  $('#pTitle').textContent = mode === 'match' ? '听音配对' : '选词拼句';
+  startRound();
+}
+function closePractice(){
+  stopAudio();
+  $('#practice').style.display = 'none';
+}
+
+function startRound(){
+  pRound++;
+  $('#pProg').textContent = '第 ' + pRound + ' 组';
+  if(pMode === 'match') renderMatch(); else renderSent();
+}
+
+/* ---------- 连连看：听音 ↔ 中文释义 ---------- */
+function renderMatch(){
+  const body = $('#pBody');
+  const pool = DB.words.slice();
+  if(pool.length < 2){ toast('词库至少要有 2 个词才能配对'); closePractice(); return; }
+  pWords = pShuffle(pool).slice(0, Math.min(4, pool.length));
+  pLeftSel = null; pMatched = 0;
+
+  const right = pShuffle(pWords);
+  let html = '<div class="pTip">先点左边喇叭听发音，再点右边对应的中文释义。</div><div class="matchGrid">';
+  pWords.forEach(w => {
+    html += '<button class="mcard" data-side="l" data-id="' + w.id + '"><span class="spk">🔊</span><span>词 ' + (pWords.indexOf(w) + 1) + '</span></button>';
+  });
+  right.forEach(w => {
+    html += '<button class="mcard" data-side="r" data-id="' + w.id + '">' + escapeHtml(w.m) + '</button>';
+  });
+  html += '</div>';
+  body.innerHTML = html;
+
+  body.querySelectorAll('[data-side="l"]').forEach(btn => {
+    btn.onclick = () => {
+      const w = pWords.find(x => x.id === Number(btn.dataset.id));
+      if(!w) return;
+      speak(w.w);
+      pLeftSel = w.id;
+      body.querySelectorAll('.mcard').forEach(c => c.classList.remove('sel'));
+      btn.classList.add('sel');
+    };
+  });
+  body.querySelectorAll('[data-side="r"]').forEach(btn => {
+    btn.onclick = () => {
+      if(pLeftSel == null){ toast('先点左边的喇叭'); return; }
+      const id = Number(btn.dataset.id);
+      const lBtn = body.querySelector('[data-side="l"][data-id="' + pLeftSel + '"]');
+      if(id === pLeftSel){
+        btn.classList.remove('sel'); btn.classList.add('ok');
+        if(lBtn){ lBtn.classList.remove('sel'); lBtn.classList.add('ok'); }
+        pMatched++; pLeftSel = null;
+        if(pMatched === pWords.length) setTimeout(() => pDonePanel('好棒！配对全部正确'), 450);
+      }else{
+        btn.classList.add('bad');
+        if(lBtn) lBtn.classList.add('bad');
+        setTimeout(() => {
+          btn.classList.remove('bad');
+          if(lBtn) lBtn.classList.remove('bad');
+        }, 420);
+        pLeftSel = null;
+        body.querySelectorAll('.mcard').forEach(c => c.classList.remove('sel'));
+      }
+    };
+  });
+}
+
+/* ---------- 选词拼句 ---------- */
+function renderSent(){
+  const body = $('#pBody');
+  let pool = sentencePool().filter(x => {
+    const n = tokenizeEn(x[0]).length;
+    return n >= 3 && n <= 8;
+  });
+  if(!pool.length){ toast('还没有可用的句子，先去生存英语加载一课'); closePractice(); return; }
+  let idx = Math.floor(Math.random() * pool.length);
+  if(pool.length > 1){ while(idx === pLastSent) idx = Math.floor(Math.random() * pool.length); }
+  pLastSent = idx;
+  pCurSent = pool[idx];
+  const [en, zh] = pCurSent;
+  const targets = tokenizeEn(en);
+  if(targets.length < 3){ renderSent(); return; }
+
+  // 正确词块
+  pChips = targets.map((t, i) => ({ uid: 'c' + i, text: t, idx: i }));
+  // 干扰词块：优先词库里的词，其次其他句子的词
+  const dist = [];
+  const cand = pShuffle(DB.words.map(w => w.w).filter(Boolean))
+    .concat(pShuffle(pool.flatMap(x => tokenizeEn(x[0]))));
+  const norm = s => s.toLowerCase().replace(/[^\w']/g, '');
+  const used = new Set(targets.map(norm));
+  for(const c of cand){
+    const ct = tokenizeEn(c);
+    ct.forEach(t => {
+      const n = norm(t);
+      if(n && !used.has(n) && dist.length < 3){ dist.push(t); used.add(n); }
+    });
+    if(dist.length >= 3) break;
+  }
+  dist.forEach((t, i) => pChips.push({ uid: 'd' + i, text: t, idx: -1 }));
+  pChips = pShuffle(pChips);
+  pOrder = [];
+  drawSent(body, en, zh);
+}
+
+function drawSent(body, en, zh){
+  const strip = pOrder.map(c =>
+    '<button class="chip on" data-uid="' + c.uid + '">' + escapeHtml(c.text) + '</button>').join('');
+  const poolHtml = pChips.filter(c => !pOrder.find(o => o.uid === c.uid)).map(c =>
+    '<button class="chip" data-uid="' + c.uid + '">' + escapeHtml(c.text) + '</button>').join('');
+  body.innerHTML =
+    '<div class="panel"><h3>翻译这句话 <button class="mini" id="pSentSpeak" style="background:rgba(91,140,255,.15);border:0;color:var(--blue);border-radius:10px;padding:7px 12px;font-family:inherit;cursor:pointer">🔊 听句子</button></h3>'
+    + '<div class="pTip" style="margin:0">' + escapeHtml(zh) + '</div></div>'
+    + '<div class="ansStrip">' + (strip || '<span class="ph">点下面的词，按顺序拼成英文句子</span>') + '</div>'
+    + '<div class="chipPool">' + poolHtml + '</div>'
+    + '<div class="row"><button class="btn ghost" id="pClear">清空</button>'
+    + '<button class="btn primary" id="pCheck" ' + (pOrder.length ? '' : 'disabled') + '>检查</button></div>';
+
+  $('#pSentSpeak').onclick = () => speak(en);
+  $('#pClear').onclick = () => { pOrder = []; drawSent(body, en, zh); };
+  body.querySelectorAll('.chip').forEach(btn => {
+    btn.onclick = () => {
+      const uid = btn.dataset.uid;
+      const inOrder = pOrder.find(o => o.uid === uid);
+      if(inOrder){ pOrder = pOrder.filter(o => o.uid !== uid); }
+      else{ pOrder.push(pChips.find(c => c.uid === uid)); }
+      drawSent(body, en, zh);
+    };
+  });
+  $('#pCheck').onclick = () => checkSent(body, en, zh);
+}
+
+function checkSent(body, en, zh){
+  const targets = tokenizeEn(en);
+  const norm = s => s.toLowerCase().replace(/[^\w']/g, '');
+  const ok = pOrder.length === targets.length &&
+    pOrder.every((c, i) => c.idx === i && norm(c.text) === norm(targets[i]));
+  if(ok){
+    speak(en);
+    pDonePanel('好棒！句子拼对了');
+  }else{
+    const strip = body.querySelector('.ansStrip');
+    strip.style.borderColor = 'var(--red)';
+    setTimeout(() => strip.style.borderColor = '', 500);
+    toast('顺序或词不对，再调一调');
+  }
+}
+
+function pDonePanel(msg){
+  $('#pBody').innerHTML =
+    '<div class="pDone"><div class="big">🎉</div><div style="font-size:17px;font-weight:600;margin-bottom:16px">' + escapeHtml(msg) + '</div>'
+    + '<div class="row"><button class="btn primary" id="pNext">继续下一组</button></div></div>';
+  $('#pNext').onclick = startRound;
+}
+
+function bindPractice(){
+  $('#pMatchBtn').onclick = () => openPractice('match');
+  $('#pSentBtn').onclick = () => openPractice('sent');
+  $('#pBack').onclick = closePractice;
+  window.addEventListener('load', () => {
+    try {
+      if(location.hash === '#pmatch') openPractice('match');
+      if(location.hash === '#psent') openPractice('sent');
+    } catch(e){ $('#pBody').textContent = 'ERR: ' + (e && e.message); }
+  });
+}
+bindPractice();
 
 let audioProbe = 0;
 function initAudio(){
@@ -3397,7 +3642,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = DB.conf.theme || 'light';
-  $('#aboutBox').textContent = '单词卡 · v4.9.5（客户端 Web Audio 放大）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
+  $('#aboutBox').textContent = '单词卡 · v4.10.0（听音配对 + 选词拼句）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那个单词会发到语音接口。';
 }
 $('#themeSel').onchange = () => {
