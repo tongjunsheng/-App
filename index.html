@@ -1196,10 +1196,12 @@ function renderAudioStatus(){
   badge.className = 'badge' + (useAI || nativeTTS ? '' : ' gray');
   let head;
   if(useAI){
+    const k = (DB.conf.ttsKey || '').trim();
+    const km = k ? (' · Key ' + k.slice(0, 4) + '…' + k.length + ' 位') : ' · Key 空！';
     head = '当前走 AI 语音合成：' + (DB.conf.ttsModel || '')
       + '\n音色 ' + (DB.conf.ttsVoice || '').split(':').pop()
       + ' · 已缓存 ' + ttsCache.size + ' 句'
-      + '\n接口 ' + aiUrl();
+      + '\n接口 ' + aiUrl() + km;
   }else{
     head = audioNote + '\n英文音色：' + voiceList.length + ' 个' + (voiceList[0] ? '（' + voiceList[0].name + '）' : '');
   }
@@ -1306,11 +1308,13 @@ function fetchTTS(text){
   // 只有用户真的调过语速才传 speed，免得 time-stretch 把声音拉出机械感
   if(Number(DB.conf.rate)) body.speed = clamp(1 + (Number(DB.conf.rate) || 0) / 100, 0.5, 1.6);
   const reqBody = JSON.stringify(body);
+  const keyRaw = (DB.conf.ttsKey || '').trim();
+  const keyMask = keyRaw ? (keyRaw.slice(0, 4) + '…' + keyRaw.length + ' 位') : '空';
 
-  return fetch(aiUrl(), {
+  const once = () => fetch(aiUrl(), {
     method: 'POST',
     headers: {
-      'Authorization': 'Bearer ' + (DB.conf.ttsKey || '').trim(),
+      'Authorization': 'Bearer ' + keyRaw,
       'Content-Type': 'application/json'
     },
     body: reqBody
@@ -1320,38 +1324,50 @@ function fetchTTS(text){
     const bytes = buf ? buf.byteLength : 0;
     const ct = r.headers.get('content-type') || '';
     const decode = () => bytes ? new TextDecoder().decode(buf).slice(0, 180) : '';
-
     const firstCh = decode().charAt(0);
+    const head = 'HTTP ' + r.status + ' · CT=' + (ct || '无') + ' · key ' + keyMask;
+
     if(/json/i.test(ct) || (bytes && (firstCh === '{' || firstCh === '['))){
       let j = {};
       try{ j = JSON.parse(decode()); }catch(e){}
       const msg = j.message || (j.error && (j.error.message || j.error)) || decode();
-      throw new Error('HTTP ' + r.status + ' · ' + (msg || 'JSON 错误') + '（模型 ' + model + ' / 音色 ' + voice + '）');
+      throw new Error(head + ' · ' + (msg || 'JSON 错误') + '（模型 ' + model + ' / 音色 ' + voice + '）');
     }
     if(!r.ok){
-      throw new Error('HTTP ' + r.status + (bytes ? ' · ' + decode() : '') + '（模型 ' + model + ' / 音色 ' + voice + '）');
+      throw new Error(head + (bytes ? ' · ' + decode() : '') + '（模型 ' + model + ' / 音色 ' + voice + '）');
     }
     if(bytes < 200){
-      throw new Error('返回空音频（' + bytes + ' 字节）' + (bytes ? '：' + decode() : '') + ' · 模型 ' + model + ' 音色 ' + voice);
+      throw new Error(head + ' · 返回空音频（' + bytes + ' 字节）' + (bytes ? '：' + decode() : '') + ' · 模型 ' + model + ' 音色 ' + voice);
     }
-    lastTtsDebug = 'HTTP ' + r.status + ' · ' + ct + ' · ' + bytes + ' 字节';
     const blob = new Blob([buf], { type: /audio|mpeg|mp3|wav|opus|pcm/i.test(ct) ? ct : 'audio/mpeg' });
-    const url = URL.createObjectURL(blob);
+    lastTtsDebug = head + ' · ' + bytes + ' 字节';
+    return URL.createObjectURL(blob);
+  });
+
+  return once().catch(err => {
+    // 5xx、空音频、网络层错误重试一次，排除偶发抖动
+    const msg = err.message || '';
+    if(/5\d\d|空音频|0 字节|network|Failed|Cannot|load/i.test(msg)){
+      return new Promise(res => setTimeout(res, 350)).then(once).catch(err2 => {
+        lastTtsDebug = '失败（重试后仍失败）：' + err2.message;
+        throw err2;
+      });
+    }
+    lastTtsDebug = '失败：' + msg;
+    throw err;
+  }).then(url => {
     // 清缓存：绝不回收正在播的那个，否则声音会在半句被掐断
     if(ttsCache.size > 120){
-      for(const k of ttsCache.keys()){
-        const u = ttsCache.get(k);
+      for(const ck of ttsCache.keys()){
+        const u = ttsCache.get(ck);
         if(u === curAudioSrc) continue;
-        ttsCache.delete(k);
+        ttsCache.delete(ck);
         try{ URL.revokeObjectURL(u); }catch(e){}
         break;
       }
     }
     ttsCache.set(k, url);
     return url;
-  }).catch(err => {
-    lastTtsDebug = '失败：' + err.message;
-    throw err;
   });
 }
 
@@ -3344,7 +3360,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = DB.conf.theme || 'light';
-  $('#aboutBox').textContent = '单词卡 · v4.8（语音排错增强）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
+  $('#aboutBox').textContent = '单词卡 · v4.9（语音诊断带状态码）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那个单词会发到语音接口。';
 }
 $('#themeSel').onchange = () => {
