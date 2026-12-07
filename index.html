@@ -208,10 +208,12 @@
     padding:calc(14px + var(--safe-t)) 18px calc(110px + var(--safe-b));overflow-y:auto}
   .pHead{display:flex;align-items:center;gap:10px;margin-bottom:16px}
   .pHead b{font-size:17px;flex:1}
-  .matchGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .matchCols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .matchCol{display:flex;flex-direction:column;gap:10px;min-width:0}
   .mcard{background:var(--card2);border:1.5px solid var(--line);border-radius:15px;
-    padding:15px 12px;text-align:center;cursor:pointer;font-family:inherit;color:var(--txt);
-    font-size:15px;line-height:1.4;min-height:58px;display:flex;align-items:center;justify-content:center;gap:6px}
+    padding:15px 10px;text-align:center;cursor:pointer;font-family:inherit;color:var(--txt);
+    font-size:15px;line-height:1.4;min-height:58px;min-width:0;max-width:100%;
+    display:flex;align-items:center;justify-content:center;gap:6px;overflow-wrap:break-word}
   .mcard.sel{border-color:var(--blue);background:rgba(91,140,255,.14)}
   .mcard.ok{border-color:var(--green);background:rgba(37,208,122,.13);opacity:.65;cursor:default}
   .mcard.bad{border-color:var(--red);background:rgba(255,95,109,.12)}
@@ -1570,14 +1572,15 @@ function renderMatch(){
   pLeftSel = null; pMatched = 0;
 
   const right = pShuffle(pWords);
-  let html = '<div class="pTip">先点左边喇叭听发音，再点右边对应的中文释义。</div><div class="matchGrid">';
+  let leftHtml = '', rightHtml = '';
   pWords.forEach(w => {
-    html += '<button class="mcard" data-side="l" data-id="' + w.id + '"><span class="spk">🔊</span><span>词 ' + (pWords.indexOf(w) + 1) + '</span></button>';
+    leftHtml += '<button class="mcard" data-side="l" data-id="' + w.id + '"><span class="spk">🔊</span><span>词 ' + (pWords.indexOf(w) + 1) + '</span></button>';
   });
   right.forEach(w => {
-    html += '<button class="mcard" data-side="r" data-id="' + w.id + '">' + escapeHtml(w.m) + '</button>';
+    rightHtml += '<button class="mcard" data-side="r" data-id="' + w.id + '">' + escapeHtml(w.m) + '</button>';
   });
-  html += '</div>';
+  const html = '<div class="pTip">先点左边喇叭听发音，再点右边对应的中文释义。</div>'
+    + '<div class="matchCols"><div class="matchCol">' + leftHtml + '</div><div class="matchCol">' + rightHtml + '</div>';
   body.innerHTML = html;
 
   body.querySelectorAll('[data-side="l"]').forEach(btn => {
