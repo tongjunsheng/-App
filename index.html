@@ -305,6 +305,7 @@
 
     <div class="row" id="practiceRow" style="margin-bottom:14px">
       <button class="btn ghost" id="pMatchBtn">🎧 听音配对</button>
+      <button class="btn ghost" id="pTextMatchBtn">📖 单词配对</button>
       <button class="btn ghost" id="pSentBtn">🧩 选词拼句</button>
     </div>
 
@@ -1335,7 +1336,7 @@ function playFeedback(ok){
     if(!ctx) return;
     const now = ctx.currentTime;
     const master = ctx.createGain();
-    master.gain.value = 0.22;
+    master.gain.value = 0.8;
     master.connect(ctx.destination);
     const notes = ok ? [[659, 0], [784, 0.12]] : [[220, 0], [170, 0.15]];
     notes.forEach(([f, t]) => {
@@ -1344,7 +1345,7 @@ function playFeedback(ok){
       o.type = ok ? 'sine' : 'triangle';
       o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, now + t);
-      g.gain.linearRampToValueAtTime(0.22, now + t + 0.02);
+      g.gain.linearRampToValueAtTime(0.8, now + t + 0.02);
       g.gain.exponentialRampToValueAtTime(0.001, now + t + (ok ? 0.13 : 0.18));
       o.connect(g); g.connect(master);
       o.start(now + t);
@@ -1574,7 +1575,7 @@ function openPractice(mode){
   pMode = mode;
   pRound = 0;
   $('#practice').style.display = 'block';
-  $('#pTitle').textContent = mode === 'match' ? '听音配对' : '选词拼句';
+  $('#pTitle').textContent = mode === 'match' ? '听音配对' : mode === 'textmatch' ? '单词配对' : '选词拼句';
   startRound();
 }
 function closePractice(){
@@ -1585,7 +1586,7 @@ function closePractice(){
 function startRound(){
   pRound++;
   $('#pProg').textContent = '第 ' + pRound + ' 组';
-  if(pMode === 'match') renderMatch(); else renderSent();
+  if(pMode === 'sent') renderSent(); else renderMatch();
 }
 
 /* ---------- 连连看：听音 ↔ 中文释义 ---------- */
@@ -1597,14 +1598,17 @@ function renderMatch(){
   pLeftSel = null; pMatched = 0;
 
   const right = pShuffle(pWords);
+  const showWord = pMode === 'textmatch';
   let leftHtml = '', rightHtml = '';
   pWords.forEach(w => {
-    leftHtml += '<button class="mcard" data-side="l" data-id="' + w.id + '"><span class="spk">🔊</span><span>词 ' + (pWords.indexOf(w) + 1) + '</span></button>';
+    const label = showWord ? escapeHtml(w.w) : '词 ' + (pWords.indexOf(w) + 1);
+    leftHtml += '<button class="mcard" data-side="l" data-id="' + w.id + '"><span class="spk">🔊</span><span>' + label + '</span></button>';
   });
   right.forEach(w => {
     rightHtml += '<button class="mcard" data-side="r" data-id="' + w.id + '">' + escapeHtml(w.m) + '</button>';
   });
-  const html = '<div class="pTip">先点左边喇叭听发音，再点右边对应的中文释义。</div>'
+  const tip = showWord ? '点左边英文单词（会朗读发音），再点右边对应的中文释义。' : '先点左边喇叭听发音，再点右边对应的中文释义。';
+  const html = '<div class="pTip">' + tip + '</div>'
     + '<div class="matchCols"><div class="matchCol">' + leftHtml + '</div><div class="matchCol">' + rightHtml + '</div>';
   body.innerHTML = html;
 
@@ -1736,11 +1740,13 @@ function pDonePanel(msg){
 
 function bindPractice(){
   $('#pMatchBtn').onclick = () => openPractice('match');
+  $('#pTextMatchBtn').onclick = () => openPractice('textmatch');
   $('#pSentBtn').onclick = () => openPractice('sent');
   $('#pBack').onclick = closePractice;
   window.addEventListener('load', () => {
     try {
       if(location.hash === '#pmatch') openPractice('match');
+      if(location.hash === '#ptext') openPractice('textmatch');
       if(location.hash === '#psent') openPractice('sent');
     } catch(e){ $('#pBody').textContent = 'ERR: ' + (e && e.message); }
   });
