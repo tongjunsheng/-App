@@ -221,8 +221,8 @@
   .ansStrip{background:var(--card2);border:1.5px dashed var(--line);border-radius:15px;
     min-height:62px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
   .ansStrip .ph{color:var(--dim);font-size:13px}
-  .chip{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;
-    font-size:14.5px;cursor:pointer;font-family:inherit;color:var(--txt);white-space:nowrap;flex:0 1 auto;min-width:0;max-width:100%}
+  .chip{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 11px;
+    font-size:14px;cursor:pointer;font-family:inherit;color:var(--txt);white-space:nowrap;flex:0 0 auto;min-width:0;max-width:100%}
   .chip.on{border-color:var(--blue);background:rgba(91,140,255,.14)}
   .chipPool{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;width:100%}
   .pTip{font-size:13px;color:var(--dim);line-height:1.7;margin:2px 0 12px}
@@ -231,10 +231,16 @@
   #pMatchBtn,#pSentBtn{font-size:14.5px;padding:13px 8px;white-space:nowrap}
   .pDone{text-align:center;padding:30px 0}
   .pDone .big{font-size:34px;margin-bottom:10px}
-  .sentEn{font-size:16px;font-weight:600;margin:6px 0 12px;line-height:1.5}
-  .wordList{display:flex;flex-direction:column;gap:8px}
-  .wrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:9px 11px;background:var(--card2);border-radius:10px}
-  .wrow span{color:var(--dim);text-align:right}
+  .sentEn{font-size:16px;font-weight:600;margin:6px 0 14px;line-height:1.5;word-break:break-word}
+  .wordFlow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start}
+  .wunit{background:none;border:0;border-bottom:1.5px dashed var(--line);padding:4px 2px 6px;
+    display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;
+    font-family:inherit;max-width:100%}
+  .wunit .ww{font-size:16px;font-weight:600;color:var(--txt);overflow-wrap:break-word}
+  .wunit .wm{font-size:12.5px;color:var(--blue);opacity:0;transition:opacity .15s;max-width:120px;text-align:center;line-height:1.3}
+  .wunit.on .wm{opacity:1}
+  .yourSent{background:var(--card2);border:1px solid var(--line);border-radius:12px;
+    padding:11px 12px;font-size:15px;line-height:1.6;margin:4px 0 12px;word-break:break-word}
   .errList{margin:8px 0;padding-left:18px;line-height:1.9;font-size:14px}
 
   /* ---------- 生存英语 · 课程 ---------- */
@@ -1754,14 +1760,16 @@ function renderSentResult(ok, en, zh, targets){
   const body = $('#pBody');
   let html;
   if(ok){
-    const rows = targets.map(t => {
+    const units = targets.map((t, i) => {
       const m = wordMeaning(t);
-      return '<div class="wrow"><b>' + escapeHtml(t) + '</b><span>' + (m ? escapeHtml(m) : '—') + '</span>';
+      return '<button class="wunit" data-i="' + i + '">'
+        + '<span class="ww">' + escapeHtml(t) + '</span>'
+        + '<span class="wm">' + (m ? escapeHtml(m) : '—') + '</span></button>';
     }).join('');
     html = '<div class="panel"><h3>✅ 好棒！句子拼对了</h3>'
       + '<div class="pTip">中文：' + escapeHtml(zh) + '</div>'
       + '<div class="sentEn">' + escapeHtml(en) + '</div>'
-      + '<div class="wordList">' + rows + '</div></div>'
+      + '<div class="wordFlow">' + units + '</div></div>'
       + '<div class="row"><button class="btn primary" id="pNext">下一题</button></div>';
   }else{
     const norm = s => s.toLowerCase().replace(/[^\w']/g, '');
@@ -1772,23 +1780,34 @@ function renderSentResult(ok, en, zh, targets){
         lines.push('第 ' + (i + 1) + ' 个词应为「' + escapeHtml(t) + '」，你选了「' + escapeHtml(cur.text) + '」');
       }
     });
+    const chosenNorm = pOrder.map(c => norm(c.text));
     if(pOrder.length < targets.length){
-      const missing = targets.filter((t, i) => !(pOrder[i] && norm(pOrder[i].text) === norm(t)));
-      lines.push('少了 ' + (targets.length - pOrder.length) + ' 个词：' + escapeHtml(missing.join('、')));
+      const missing = targets.filter(t => !chosenNorm.includes(norm(t)));
+      if(missing.length) lines.push('少了 ' + (targets.length - pOrder.length) + ' 个词：' + escapeHtml(missing.join('、')));
     }
     if(pOrder.length > targets.length){
       const extra = pOrder.filter(c => c.idx === -1);
-      lines.push('多了 ' + (pOrder.length - targets.length) + ' 个干扰词：' + escapeHtml(extra.map(c => c.text).join('、')));
+      if(extra.length) lines.push('多了 ' + (pOrder.length - targets.length) + ' 个干扰词：' + escapeHtml(extra.map(c => c.text).join('、')));
     }
     if(!lines.length) lines.push('顺序或词和正确句子不一致，对照下面的句子再看一看。');
     const err = lines.map(l => '<li>' + l + '</li>').join('');
+    const your = pOrder.length ? pOrder.map(c => escapeHtml(c.text)).join(' ') : '（还没填词）';
     html = '<div class="panel"><h3>❌ 还不对，我们一起看看</h3>'
-      + '<div class="pTip">中文：' + escapeHtml(zh) + '</div>'
+      + '<div class="pTip">中文题目：' + escapeHtml(zh) + '</div>'
+      + '<div class="pTip" style="margin-bottom:6px">你填的句子：</div>'
+      + '<div class="yourSent">' + your + '</div>'
       + '<ul class="errList">' + err + '</ul>'
       + '<div class="pTip">正确句子：<b>' + escapeHtml(en) + '</b></div></div>'
       + '<div class="row"><button class="btn primary" id="pNext">下一题</button></div>';
   }
   body.innerHTML = html;
+  body.querySelectorAll('.wunit').forEach(btn => {
+    btn.onclick = () => {
+      const i = Number(btn.dataset.i);
+      speak(targets[i]);
+      btn.classList.toggle('on');
+    };
+  });
   $('#pNext').onclick = startRound;
 }
 
