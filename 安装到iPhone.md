@@ -177,9 +177,9 @@ iPhone 侧面静音开关打开时，网页语音也会被静音，拨回来。�
 - 隐私边界：开 AI 语音后，只有被朗读的那一个单词/短语会发到语音接口；词库和进度仍然只在手机本地。
 - 费用：一个单词约十几个字符，按字符计费，几百个词的成本基本可以忽略。
 
-**为什么不会报跨域**
+**关于跨域和原生 HTTP**
 
-原生壳里开了 `CapacitorHttp`（见 `capacitor.config.json`），网络请求由 iOS 原生发出，不走浏览器的 CORS 检查。所以网页版（方案 A）调这个接口大概率会被跨域拦，只有装成 App（方案 B）才稳。
+`capacitor.config.json` 里 `CapacitorHttp.enabled = false`：请求走 WKWebView 自带的 fetch，不再走 iOS 原生 HTTP 通道。原因是原生通道会把音频这种**二进制响应掏空**（网页版正常、打包后 0 字节）。硅基流动、DeepSeek 两个接口都返回了允许跨域的头（`Access-Control-Allow-Origin: *` / 回显 Origin），所以 WebView fetch 可以直接调，不需要原生通道绕 CORS。
 
 **没声音的排查顺序**
 
@@ -514,3 +514,28 @@ v4.8 只看到「0 字节」，还是分不清是 401/403/402 还是真的空响
 - `HTTP 403` → 模型/音色未授权或未实名
 - `HTTP 402` → 余额/语音额度不足
 - `HTTP 200 · 空音频` → 模型或音色 ID 在当前账户不可用，去模型广场「语音」分类核对
+
+---
+
+## v4.9.1：诊断补 Content-Length，区分「服务器空流」和「传输掏空」
+
+实测出现 `HTTP 200 · CT=audio/mpeg · 0 字节`：鉴权已经通过（不是 401），但音频正文没拿到。这版在诊断头里再加 `CL=Content-Length`：
+
+- `CL=0`（或无）且 `字节=0` → 服务器真没发音频，偏向账户侧：未实名、余额/语音额度为 0、模型未开通，或音色在该账户不可用。先去硅基官网模型页用网页试听 `anna`，并核对「实名认证 / 余额充值 / 费用账单」。
+- `CL>0` 但 `字节=0` → 正文在手机网络或浏览器层被掏空：换 Wi-Fi（别走当前热点）再试；若装到手机的 App 里复现、浏览器里正常，再查原生 HTTP 层。
+
+排查顺序：① 官网网页试听同一模型/音色能不能响；② 设置里把音色换成官方示例 `alex`（男声）再试；③ 仍空则换模型 `fishaudio/fish-speech-1.5` 与对应音色 `fishaudio/fish-speech-1.5:anna`。
+
+---
+
+## v4.9.2：关掉 CapacitorHttp，修「网页能听、打包后 0 字节」
+
+实测对照：浏览器网页版能正常出声音，装到手机 App 里报 `HTTP 200 · audio/mpeg · 0 字节`。Key、余额、模型、音色、网络都已排除，根因是壳里开着的 **CapacitorHttp 原生 HTTP 通道**：它把 fetch/XHR 改走 iOS 原生库，对音频这类二进制响应处理不当，响应体到 WebView 时被掏空成空串，于是 arrayBuffer 0 字节；JSON 文本请求不受影响，所以之前聊天、词库都正常。
+
+改动：
+
+- `capacitor.config.json`：`plugins.CapacitorHttp.enabled` 由 `true` 改为 `false`，请求回到 WKWebView 原生 fetch，二进制音频原样保留。
+- 已核对上游 CORS：硅基流动回 `Access-Control-Allow-Origin: *`，DeepSeek 回显当前 Origin，WebView fetch 不会被跨域拦。
+- `服务.py` 补了 `Access-Control-Allow-Origin: *` 和 OPTIONS 预检响应，打包后的 App 跨域访问局域网词库/课程目录也放行。
+
+重新走一遍：推 GitHub → Actions 出 ipa → Sideloadly 覆盖安装（**不要先卸载**，否则本地词库和进度会丢），进设置点「说一个词试试」。若仍 0 字节，再看诊断行的 `CL=` 值。
