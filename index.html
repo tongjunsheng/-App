@@ -1328,6 +1328,31 @@ function ensureAudioCtx(){
   }catch(e){ return null; }
 }
 
+// 练习对错提示音：答对上扬两音，答错低沉短音（独立小音量，不走 TTS 放大链路）
+function playFeedback(ok){
+  try{
+    const ctx = ensureAudioCtx();
+    if(!ctx) return;
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.value = 0.22;
+    master.connect(ctx.destination);
+    const notes = ok ? [[659, 0], [784, 0.12]] : [[220, 0], [170, 0.15]];
+    notes.forEach(([f, t]) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = ok ? 'sine' : 'triangle';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, now + t);
+      g.gain.linearRampToValueAtTime(0.22, now + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + t + (ok ? 0.13 : 0.18));
+      o.connect(g); g.connect(master);
+      o.start(now + t);
+      o.stop(now + t + (ok ? 0.15 : 0.2));
+    });
+  }catch(e){}
+}
+
 function playBlobUrl(url, label){
   stopAudio();
   const a = new Audio(url);
@@ -1599,11 +1624,13 @@ function renderMatch(){
       const id = Number(btn.dataset.id);
       const lBtn = body.querySelector('[data-side="l"][data-id="' + pLeftSel + '"]');
       if(id === pLeftSel){
+        playFeedback(true);
         btn.classList.remove('sel'); btn.classList.add('ok');
         if(lBtn){ lBtn.classList.remove('sel'); lBtn.classList.add('ok'); }
         pMatched++; pLeftSel = null;
         if(pMatched === pWords.length) setTimeout(() => pDonePanel('好棒！配对全部正确'), 450);
       }else{
+        playFeedback(false);
         btn.classList.add('bad');
         if(lBtn) lBtn.classList.add('bad');
         setTimeout(() => {
@@ -1688,9 +1715,11 @@ function checkSent(body, en, zh){
   const ok = pOrder.length === targets.length &&
     pOrder.every((c, i) => c.idx === i && norm(c.text) === norm(targets[i]));
   if(ok){
+    playFeedback(true);
     speak(en);
     pDonePanel('好棒！句子拼对了');
   }else{
+    playFeedback(false);
     const strip = body.querySelector('.ansStrip');
     strip.style.borderColor = 'var(--red)';
     setTimeout(() => strip.style.borderColor = '', 500);
