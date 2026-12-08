@@ -49,13 +49,13 @@
     opacity:var(--bg-op,.6)}
   input,textarea,select{-webkit-user-select:text;user-select:text}
 
-  header{padding:calc(10px + var(--safe-t)) var(--pad-x) 0;max-width:var(--app-w);margin:0 auto;width:100%}
+  header{padding:calc(10px + var(--safe-t)) var(--pad-x) 0;max-width:var(--app-w);margin:0 auto;width:100%;display:none}
   .brand{display:flex;align-items:baseline;gap:9px}
   .brand h1{font-size:19px;margin:0;letter-spacing:.5px}
   .brand span{font-size:11.5px;color:var(--dim)}
 
   main{max-width:var(--app-w);margin:0 auto;width:100%;padding:14px var(--pad-x) 0;
-    padding-bottom:calc(96px + var(--safe-b))}
+    padding-bottom:calc(28px + var(--safe-b))}
   .swipeViewport{position:relative;overflow:hidden}
   .track{display:block;position:relative;transition:transform .38s cubic-bezier(.22,.9,.32,1)}
   .track.dragging{transition:none}
@@ -144,6 +144,20 @@
   .btn:active{transform:scale(.98);opacity:.9}
   .btn:disabled{opacity:.45}
 
+  /* ---------- 主页入口 ---------- */
+  .homeWrap{min-height:calc(100vh - 120px);min-height:calc(100dvh - 120px);display:flex;flex-direction:column;justify-content:center;gap:22px}
+  .homeHero{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:34px 24px;text-align:center;
+    box-shadow:0 16px 38px rgba(0,0,0,.18)}
+  .homeTitle{font-size:30px;font-weight:800;letter-spacing:.5px}
+  .homeSub{margin-top:8px;color:var(--dim);font-size:14px}
+  .homeStart{margin-top:24px;width:100%;padding:16px;font-size:17px;border-radius:18px}
+  .homeGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .homeEntry{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:18px 14px;color:var(--txt);
+    font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:center}
+  .homeEntry:active{transform:scale(.98);opacity:.9}
+  .backLink{background:transparent;border:0;color:var(--blue);font-family:inherit;font-size:15px;cursor:pointer;padding:4px 0}
+  .subHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+
   .fb{border-radius:18px;padding:16px;margin-bottom:14px;display:none}
   .fb.on{display:block}
   .fb.ok{background:rgba(37,208,122,.12);border:1px solid rgba(37,208,122,.4)}
@@ -202,7 +216,7 @@
   .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--green));width:0;transition:.3s}
 
   /* ---------- 底部标签栏 ---------- */
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:50;
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:none!important;
     min-height:66px;padding:6px 4px calc(6px + var(--safe-b));
     background:#101321;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
     border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:center}
@@ -384,9 +398,30 @@
 </header>
 
 <main>
+  <!-- 主页 -->
+  <section class="view on" id="v-home">
+    <div class="homeWrap">
+      <div class="homeHero">
+        <div class="homeTitle">单词卡</div>
+        <div class="homeSub">看中文 · 写英文 · 听发音</div>
+        <button class="btn primary homeStart" id="homeStart">开始背单词</button>
+      </div>
+      <div class="homeGrid">
+        <button class="homeEntry" data-v="course">🗺️ 课程</button>
+        <button class="homeEntry" data-v="practice">🧩 练习</button>
+        <button class="homeEntry" data-v="stats">📊 进度</button>
+        <button class="homeEntry" data-v="settings">⚙️ 设置</button>
+      </div>
+    </div>
+  </section>
+
   <!-- 背单词 -->
-  <section class="view on" id="v-study">
-    <div class="bar"><span id="todayBar">今日 0 / 20</span><span id="queueBar"></span></div>
+  <section class="view" id="v-study">
+    <div class="bar">
+      <button class="backLink" id="studyBack">‹ 返回</button>
+      <span id="todayBar">今日 0 / 20</span>
+      <span id="queueBar"></span>
+    </div>
     <div class="prog" style="margin-bottom:14px"><i id="dayProg"></i></div>
 
     <div class="cardWrap">
@@ -449,11 +484,13 @@
 
   <!-- 生存英语 -->
   <section class="view" id="v-course">
+    <div class="subHead"><button class="backLink" data-back>‹ 返回主页</button></div>
     <div id="courseBox"></div>
   </section>
 
   <!-- 练习 -->
   <section class="view" id="v-practice">
+    <div class="subHead"><button class="backLink" data-back>‹ 返回主页</button></div>
     <div class="panel">
       <h3>练习模式</h3>
       <p class="sub">听发音选释义、看单词选意思、按中文拼句子，三种方式巩固课程和词库。</p>
@@ -541,6 +578,7 @@
 
   <!-- 进度 -->
   <section class="view" id="v-stats">
+    <div class="subHead"><button class="backLink" data-back>‹ 返回主页</button></div>
     <div class="grid">
       <div class="stat"><div class="n" id="sTotal">0</div><div class="l">词库总量</div></div>
       <div class="stat"><div class="n" id="sLearned">0</div><div class="l">已开课</div></div>
@@ -568,6 +606,7 @@
 
   <!-- 设置 -->
   <section class="view" id="v-settings">
+    <div class="subHead"><button class="backLink" data-back>‹ 返回主页</button></div>
     <div class="panel">
       <h3>词库</h3>
       <p class="sub">导入词表、内置词包、AI 生成词、在线词库和管理我的词库。</p>
@@ -2290,11 +2329,15 @@ function addRows(rows, mode){
 }
 
 /* ==================== 视图切换 ==================== */
-let currentView = 'study';
+let currentView = 'home';
 $$('nav button').forEach(b => {
   b.onclick = () => switchView(b.dataset.v);
 });
-const VIEW_ORDER = ['study', 'course', 'practice', 'stats', 'settings'];
+const VIEW_ORDER = ['home', 'study', 'course', 'practice', 'stats', 'settings'];
+$('#homeStart').onclick = () => switchView('study');
+$$('.homeEntry').forEach(b => { b.onclick = () => switchView(b.dataset.v); });
+$('#studyBack').onclick = () => switchView('home');
+$$('[data-back]').forEach(b => { b.onclick = () => switchView('home'); });
 
 // 把五个页面放进横向轨道，做跟手滑动
 const track = document.createElement('div');
@@ -2341,6 +2384,7 @@ function moveNavInd(){
 }
 function switchView(v){
   currentView = v;
+  document.body.classList.toggle('view-home', v === 'home');
   $$('.panelPage').forEach(p => p.style.display = 'none');
   clearNear();
   $$('nav button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
@@ -4348,7 +4392,7 @@ function renderSettings(){
   $('#bgOpVal').textContent = (isNaN(bgOp) ? 60 : bgOp) + '%';
   pendingBg = DB.conf.bgImage || '';
   $('#reviewLoop').checked = !!DB.conf.reviewLoop;
-  $('#aboutBox').textContent = '单词卡 · v4.10.0（听音配对 + 选词拼句）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
+  $('#aboutBox').textContent = '单词卡 · v4.11.0（主页入口 + 全屏背单词）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那个单词会发到语音接口。';
 }
 let pendingBg = '';
@@ -4486,6 +4530,7 @@ applyTheme();
 renderVoiceSelect();
 loadNext();
 renderBar();
+switchView('home');
 window.addEventListener('resize', moveNavInd);
 requestAnimationFrame(moveNavInd);
 setTimeout(moveNavInd, 120);
