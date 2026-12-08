@@ -31,7 +31,7 @@
   body.light nav button{color:#98a0b0}
   body.light .panel{background:#fff;border-color:#ebedf1}
   body.light .btn.ghost{background:#eef0f4;color:#6b7280;border:0}
-  body.light .card .face{background:#fff;border-color:#fff;box-shadow:0 10px 30px rgba(17,24,39,.08)}
+  body.light .card .face{background:#fff;border-color:#fff;box-shadow:0 14px 30px rgba(17,24,39,.12)}
   body.light .meaning{color:#111827;font-weight:700;font-size:36px}
   body.light .hint{color:#9aa3b2;letter-spacing:.5px}
   body.light .tag{background:#eef1f6;color:#5b6478}
@@ -57,10 +57,10 @@
   main{max-width:var(--app-w);margin:0 auto;width:100%;padding:14px var(--pad-x) 0;
     padding-bottom:calc(96px + var(--safe-b))}
   .swipeViewport{position:relative;overflow:hidden}
-  .track{display:block;position:relative;transition:transform .34s cubic-bezier(.32,.72,.28,1)}
+  .track{display:block;position:relative;transition:transform .38s cubic-bezier(.22,.9,.32,1)}
   .track.dragging{transition:none}
   .view{display:none;width:100%;padding:0 10px;position:absolute;left:0;top:0;
-    transition:transform .34s cubic-bezier(.32,.72,.28,1)}
+    transition:transform .38s cubic-bezier(.22,.9,.32,1)}
   .view.on{display:block;position:relative}
   body.dragging .view{transition:none}
   body.dragging .navInd{transition:none}
@@ -70,23 +70,19 @@
   .cardWrap{position:relative;width:100%;max-width:var(--card-w);margin:0 auto;
     transition:max-width .3s cubic-bezier(.32,.72,.28,1),transform .3s cubic-bezier(.32,.72,.28,1),margin .3s cubic-bezier(.32,.72,.28,1)}
   #v-study.on{display:flex;flex-direction:column;min-height:calc(100vh - 160px);min-height:calc(100dvh - 160px)}
-  #v-study.on .cardWrap{flex:0 1 auto;min-height:0;width:100%;max-width:var(--card-w);display:flex;align-items:center;justify-content:center}
+  #v-study.on .cardWrap{flex:1 1 auto;min-height:0;width:100%;max-width:var(--card-w);display:flex;align-items:center;justify-content:center}
   #v-study.on .card{width:var(--card-w);height:var(--card-h);max-width:100%;max-height:100%;margin:auto}
-  #answerBox{flex:0 0 auto;margin-top:auto}
+  #answerBox{flex:0 0 auto;margin-top:16px}
   body.kb-open header{display:none}
   body.kb-open .bar,body.kb-open .prog{display:none}
   body.kb-open main{padding-bottom:0}
-  .stackA,.stackB{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:24px;
-    background:var(--card);border:1px solid var(--line);z-index:0}
-  .stackA{transform:translateY(9px) scale(.963);opacity:.55}
-  .stackB{transform:translateY(17px) scale(.926);opacity:.3}
-  body.light .stackA,body.light .stackB{background:#fff;border-color:#fff;box-shadow:0 8px 22px rgba(17,24,39,.06)}
+  .stackA,.stackB{display:none}
   .card{position:relative;z-index:2;width:100%;max-width:none;margin:0;height:240px;
     perspective:1400px;-webkit-perspective:1400px}
   .meaning,.backWord,.backMean{transition:font-size .3s cubic-bezier(.32,.72,.28,1),margin-top .3s}
   /* 键盘弹起时卡片平滑缩小、伸缩，给输入框留出空间；底部菜单栏保持固定不动 */
   body.kb-open, html.kb-open{overflow:hidden;overscroll-behavior:none}
-  body.kb-open nav{display:none}
+  body.kb-open nav{display:none!important}
   #answerBox{position:relative}
   #answerBox.kb-fixed{position:fixed;left:var(--pad-x);right:var(--pad-x);max-width:var(--app-w);margin:0 auto;
     bottom:0;z-index:40}
@@ -100,6 +96,7 @@
   .card.instant .cardInner{transition:none}
   .face{position:absolute;inset:0;border-radius:24px;border:1px solid var(--line);
     background:var(--card);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    box-shadow:0 16px 38px rgba(0,0,0,.32),0 4px 12px rgba(0,0,0,.18);
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     padding:26px 20px;text-align:center;transition:background .3s,border-color .3s,box-shadow .3s}
   .face.back{display:none;background:linear-gradient(160deg,#1b2138,#141a2c)}
@@ -393,8 +390,6 @@
     <div class="prog" style="margin-bottom:14px"><i id="dayProg"></i></div>
 
     <div class="cardWrap">
-      <div class="stackB"></div>
-      <div class="stackA"></div>
       <div class="card" id="card">
         <div class="cardInner">
           <div class="face front">
@@ -2369,8 +2364,8 @@ function resetSwipeViews(){
     v.style.width=''; v.style.transform=''; v.style.opacity='';
   });
 }
-// 跟手滑动：普通页之间按阻尼跟随，边界回弹；松手按阈值切换或弹回
-let swX = 0, swY = 0, swActive = false, swDragging = false, swIndex = 0;
+// 跟手滑动：普通页之间柔和跟随，边界回弹；轻扫或达到阈值即切换
+let swX = 0, swY = 0, swLastX = 0, swLastT = 0, swActive = false, swDragging = false, swIndex = 0;
 function swipeAllowed(e){
   const t = e.target;
   if(t.closest && t.closest('nav')) return false;
@@ -2384,7 +2379,8 @@ window.addEventListener('touchstart', e => {
   if(pv && getComputedStyle(pv).display !== 'none'){ swActive = false; return; }
   resetSwipeViews();
   swActive = true; swDragging = false;
-  swX = e.touches[0].clientX; swY = e.touches[0].clientY;
+  const st = e.touches[0];
+  swX = st.clientX; swY = st.clientY; swLastX = st.clientX; swLastT = Date.now();
   swIndex = VIEW_ORDER.indexOf(currentView);
   clearNear();
 }, { passive: true });
@@ -2401,11 +2397,12 @@ window.addEventListener('touchmove', e => {
     document.body.classList.add('dragging');
   }
   e.preventDefault();
+  swLastX = t.clientX; swLastT = Date.now();
   const viewW = vp.clientWidth || innerWidth || 1;
   const atStart = swIndex === 0 && dx > 0;
   const atEnd = swIndex === VIEW_ORDER.length - 1 && dx < 0;
   const edge = atStart || atEnd;
-  const k = edge ? 0.34 : 0.72;
+  const k = edge ? 0.42 : 0.85;
   const eff = dx * k;
   const curView = track.querySelector('.view.on');
   if(curView) curView.style.transform = 'translateX(' + eff + 'px)';
@@ -2417,7 +2414,7 @@ window.addEventListener('touchmove', e => {
     n.style.position = 'absolute';
     n.style.top = '0'; n.style.left = '0'; n.style.width = '100%';
     const base = dx < 0 ? viewW : -viewW;
-    n.style.transform = 'translateX(' + (base + eff * 0.72) + 'px)';
+    n.style.transform = 'translateX(' + (base + eff * 0.85) + 'px)';
     n.style.opacity = '1';
   }
 }, { passive: false });
@@ -2431,11 +2428,15 @@ function endSwipe(e){
   swDragging = false;
   const t = e.changedTouches[0];
   const dx = t.clientX - swX;
+  const now = Date.now();
+  const dt = Math.max(1, now - swLastT);
+  const velocity = dx / dt;
   const screenW = innerWidth || vp.clientWidth || 1;
-  const thr = screenW * 0.22;
+  const thr = screenW * 0.12;
+  const flick = Math.abs(velocity) > 0.32 && Math.abs(dx) > 32;
   let target = swIndex;
-  if(dx < -thr && swIndex < VIEW_ORDER.length - 1) target = swIndex + 1;
-  else if(dx > thr && swIndex > 0) target = swIndex - 1;
+  if((dx < -thr || (dx < 0 && flick)) && swIndex < VIEW_ORDER.length - 1) target = swIndex + 1;
+  else if((dx > thr || (dx > 0 && flick)) && swIndex > 0) target = swIndex - 1;
   resetSwipeViews();
   clearNear();
   if(target !== swIndex) switchView(VIEW_ORDER[target]);
@@ -3931,20 +3932,33 @@ $('#shuffleBtn').onclick = () => {
 };
 $('#card').onclick = () => { if(answered) loadNext(); };
 $('#ans').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); submitAnswer(); } });
+let ansFocused = false, interacted = false;
+['pointerdown','touchstart','mousedown'].forEach(ev => window.addEventListener(ev, () => { interacted = true; }, { passive: true }));
 function syncKeyboard(){
   const box = $('#answerBox');
+  const ans = $('#ans');
   const vv = window.visualViewport;
   let kb = 0, up = false;
   if(vv){
     kb = Math.max(0, window.innerHeight - vv.height - (vv.offsetTop || 0));
-    up = kb > 80;
+    up = ansFocused || kb > 80;
+  } else {
+    up = ansFocused;
   }
   document.body.classList.toggle('kb-open', up);
   document.documentElement.classList.toggle('kb-open', up);
-  if(box) box.classList.remove('kb-fixed');
+  if(box){
+    if(up){
+      box.classList.add('kb-fixed');
+      box.style.bottom = kb + 'px';
+    } else {
+      box.classList.remove('kb-fixed');
+      box.style.bottom = '';
+    }
+  }
 }
-$('#ans').addEventListener('focus', syncKeyboard);
-$('#ans').addEventListener('blur', syncKeyboard);
+$('#ans').addEventListener('focus', () => { ansFocused = interacted; syncKeyboard(); });
+$('#ans').addEventListener('blur', () => { ansFocused = false; syncKeyboard(); });
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize', syncKeyboard);
 }
