@@ -130,6 +130,8 @@
   .mini{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .mini button{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--txt);
     font-size:13px;padding:9px 14px;border-radius:11px;cursor:pointer;font-family:inherit}
+  .replayBtn{background:rgba(91,140,255,.15);border:0;color:var(--blue);border-radius:10px;
+    padding:6px 11px;font-size:13px;font-family:inherit;cursor:pointer;margin-left:8px}
   .explain{margin-top:10px;font-size:14px;line-height:1.7;color:#d8deff;
     background:rgba(91,140,255,.09);border-radius:12px;padding:12px;display:none;white-space:pre-wrap}
   .explain.on{display:block}
@@ -1957,7 +1959,7 @@ function renderSentResult(ok, en, zh, targets){
         + '<span class="wm">' + (u.m ? escapeHtml(u.m) : '—') + '</span></button>';
     }).join('');
     const punctNote = pPunctReminder ? '<div class="pTip" style="color:#b8860b">💡 句子拼对了，记得句末加上标点（. / ! / ?）。</div>' : '';
-    html = '<div class="panel"><h3>✅ 好棒！句子拼对了</h3>'
+    html = '<div class="panel"><h3>✅ 好棒！句子拼对了 <button type="button" class="mini replayBtn" id="pReplay">🔊 再听一遍</button></h3>'
       + '<div class="pTip">中文：' + escapeHtml(zh) + '</div>'
       + punctNote
       + '<div class="sentEn">' + escapeHtml(en) + '</div>'
@@ -1992,7 +1994,7 @@ function renderSentResult(ok, en, zh, targets){
     if(!lines.length) lines.push('顺序或词和正确句子不一致，对照下面的句子再看一看。');
     const err = lines.map(l => '<li>' + l + '</li>').join('');
     const your = pOrder.length ? pOrder.map(c => escapeHtml(c.text)).join(' ') : '（还没填词）';
-    html = '<div class="panel"><h3>❌ 还不对，我们一起看看</h3>'
+    html = '<div class="panel"><h3>❌ 还不对，我们一起看看 <button type="button" class="mini replayBtn" id="pReplay">🔊 听正确句子</button></h3>'
       + '<div class="pTip">中文题目：' + escapeHtml(zh) + '</div>'
       + '<div class="pTip" style="margin-bottom:6px">你填的句子：</div>'
       + '<div class="yourSent">' + your + '</div>'
@@ -2002,6 +2004,8 @@ function renderSentResult(ok, en, zh, targets){
   }
   body.innerHTML = html;
   if(ok) fillUnitGloss();
+  const rp = $('#pReplay');
+  if(rp) rp.onclick = () => speak(en);
   $('#pNext').onclick = startRound;
 }
 
