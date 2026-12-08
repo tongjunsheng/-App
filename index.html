@@ -1683,6 +1683,7 @@ function renderSent(){
   let idx = Math.floor(Math.random() * pool.length);
   if(pool.length > 1){ while(idx === pLastSent) idx = Math.floor(Math.random() * pool.length); }
   pLastSent = idx;
+  const [en, zh] = pool[idx];
   pCurSent = [en, punctZh(en, zh)];
   const zhShown = pCurSent[1];
   const targets = tokenizeEn(en);
