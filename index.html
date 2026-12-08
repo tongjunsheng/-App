@@ -191,9 +191,9 @@
     background:rgba(16,19,33,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
     border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:center}
   nav .wrap{position:relative;display:flex;width:100%;max-width:620px}
-  .navInd{position:absolute;top:6px;bottom:6px;border-radius:14px;z-index:0;
+  .navInd{position:absolute;border-radius:14px;z-index:0;
     background:rgba(91,140,255,.13);
-    transition:left .28s cubic-bezier(.32,.72,.28,1),width .28s cubic-bezier(.32,.72,.28,1)}
+    transition:left .28s cubic-bezier(.32,.72,.28,1),width .28s cubic-bezier(.32,.72,.28,1),top .28s cubic-bezier(.32,.72,.28,1),height .28s cubic-bezier(.32,.72,.28,1)}
   body.light .navInd{background:rgba(59,108,246,.1)}
   nav button{flex:1;border:0;background:transparent;color:#6f789c;font-size:10.5px;font-family:inherit;
     position:relative;z-index:1;
@@ -2187,15 +2187,32 @@ vp.appendChild(track);
 
 function navBtn(i){ return $$('nav button')[i]; }
 function placeTrack(i){ track.style.transform = 'translateX(-' + i * 100 + '%)'; }
+function btnRect(b){
+  const wrap = $('nav .wrap');
+  const wr = wrap.getBoundingClientRect();
+  const br = b.getBoundingClientRect();
+  return { left: br.left - wr.left, top: br.top - wr.top, width: br.width, height: br.height };
+}
 function indBetween(a, b, t){
   const ind = $('#navInd');
   if(!ind) return;
   const ba = navBtn(a), bb = navBtn(b);
   if(!ba) return;
-  if(!bb || b === a){ ind.style.left = ba.offsetLeft + 'px'; ind.style.width = ba.offsetWidth + 'px'; return; }
-  const left = ba.offsetLeft + (bb.offsetLeft - ba.offsetLeft) * t;
-  const w = ba.offsetWidth + (bb.offsetWidth - ba.offsetWidth) * t;
-  ind.style.left = left + 'px'; ind.style.width = w + 'px';
+  const ra = btnRect(ba);
+  const apply = r => {
+    ind.style.left = (r.left + 3) + 'px';
+    ind.style.top = r.top + 'px';
+    ind.style.width = Math.max(0, r.width - 6) + 'px';
+    ind.style.height = r.height + 'px';
+  };
+  if(!bb || b === a){ apply(ra); return; }
+  const rb = btnRect(bb);
+  apply({
+    left: ra.left + (rb.left - ra.left) * t,
+    top: ra.top + (rb.top - ra.top) * t,
+    width: ra.width + (rb.width - ra.width) * t,
+    height: ra.height + (rb.height - ra.height) * t
+  });
 }
 function moveNavInd(){
   const i = VIEW_ORDER.indexOf(currentView);
