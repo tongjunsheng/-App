@@ -55,8 +55,11 @@
 
   main{max-width:620px;margin:0 auto;width:100%;padding:14px 18px 0;
     padding-bottom:calc(110px + var(--safe-b))}
-  .view{display:none}
-  .view.on{display:block}
+  .swipeViewport{overflow:hidden}
+  .track{display:flex;transition:transform .34s cubic-bezier(.32,.72,.28,1)}
+  .track.dragging{transition:none}
+  .view{flex:0 0 100%;width:100%}
+  body.dragging .navInd{transition:none}
 
   /* ---------- 背单词 ---------- */
   .bar{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);margin-bottom:8px}
@@ -198,8 +201,8 @@
     transition:.15s;letter-spacing:.3px;border-radius:14px;margin:0 3px}
   nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;
     stroke-linecap:round;stroke-linejoin:round}
-  nav button.on{color:var(--blue)}
-  body.light nav button.on{color:var(--blue)}
+  nav button.on{color:var(--blue);font-weight:600}
+  body.light nav button.on{color:var(--blue);font-weight:600}
 
   .toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%) translateY(80px);
     background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:13.5px;
@@ -2170,17 +2173,39 @@ let currentView = 'study';
 $$('nav button').forEach(b => {
   b.onclick = () => switchView(b.dataset.v);
 });
-function moveNavInd(){
+const VIEW_ORDER = ['study', 'course', 'words', 'stats', 'settings'];
+
+// 把五个页面放进横向轨道，做跟手滑动
+const track = document.createElement('div');
+track.className = 'track'; track.id = 'track';
+const vp = document.createElement('div');
+vp.className = 'swipeViewport';
+const mainEl = $('main');
+$$('.view').forEach(v => track.appendChild(v));
+mainEl.insertBefore(vp, $('#practice') || null);
+vp.appendChild(track);
+
+function navBtn(i){ return $$('nav button')[i]; }
+function placeTrack(i){ track.style.transform = 'translateX(-' + i * 100 + '%)'; }
+function indBetween(a, b, t){
   const ind = $('#navInd');
-  const btn = $('nav button.on');
-  if(!ind || !btn) return;
-  ind.style.left = btn.offsetLeft + 'px';
-  ind.style.width = btn.offsetWidth + 'px';
+  if(!ind) return;
+  const ba = navBtn(a), bb = navBtn(b);
+  if(!ba) return;
+  if(!bb || b === a){ ind.style.left = ba.offsetLeft + 'px'; ind.style.width = ba.offsetWidth + 'px'; return; }
+  const left = ba.offsetLeft + (bb.offsetLeft - ba.offsetLeft) * t;
+  const w = ba.offsetWidth + (bb.offsetWidth - ba.offsetWidth) * t;
+  ind.style.left = left + 'px'; ind.style.width = w + 'px';
+}
+function moveNavInd(){
+  const i = VIEW_ORDER.indexOf(currentView);
+  indBetween(i, i, 0);
 }
 function switchView(v){
   currentView = v;
   $$('nav button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  placeTrack(VIEW_ORDER.indexOf(v));
   moveNavInd();
   window.scrollTo(0, 0);
   if(v === 'words') renderWords(true);
@@ -2190,36 +2215,61 @@ function switchView(v){
   if(v === 'study'){
     // 词库可能刚变过（导入了词包 / 删了词），这里必须重新取一次卡
     if(!cur) loadNext();
-    // 切到背单词不抢焦点，避免键盘自己弹出来
   }
 }
 
-// 左右滑动手势切换页面（底部菜单保留，点菜单也能切）
-const VIEW_ORDER = ['study', 'course', 'words', 'stats', 'settings'];
-let swX = 0, swY = 0, swOn = false;
-const mainEl = document.querySelector('main');
-if(mainEl){
-  mainEl.addEventListener('touchstart', e => {
-    if(e.touches.length !== 1){ swOn = false; return; }
-    swOn = true;
-    swX = e.touches[0].clientX;
-    swY = e.touches[0].clientY;
-  }, { passive: true });
-  mainEl.addEventListener('touchend', e => {
-    if(!swOn) return;
-    swOn = false;
-    const pv = $('#practice');
-    if(pv && getComputedStyle(pv).display !== 'none') return; // 练习页内不滑动切页
-    const t = e.changedTouches[0];
-    const dx = t.clientX - swX;
-    const dy = t.clientY - swY;
-    if(Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4) return; // 竖直滚动不触发
-    const i = VIEW_ORDER.indexOf(currentView);
-    if(i < 0) return;
-    if(dx < 0 && i < VIEW_ORDER.length - 1) switchView(VIEW_ORDER[i + 1]);
-    else if(dx > 0 && i > 0) switchView(VIEW_ORDER[i - 1]);
-  }, { passive: true });
+// 跟手滑动：拖拽时页面 1:1 跟随手指，松手按阈值切换或回弹
+let swX = 0, swY = 0, swActive = false, swDragging = false, swIndex = 0;
+vp.addEventListener('touchstart', e => {
+  if(e.touches.length !== 1){ swActive = false; return; }
+  const pv = $('#practice');
+  if(pv && getComputedStyle(pv).display !== 'none'){ swActive = false; return; }
+  swActive = true; swDragging = false;
+  swX = e.touches[0].clientX; swY = e.touches[0].clientY;
+  swIndex = VIEW_ORDER.indexOf(currentView);
+}, { passive: true });
+
+vp.addEventListener('touchmove', e => {
+  if(!swActive) return;
+  const t = e.touches[0];
+  const dx = t.clientX - swX, dy = t.clientY - swY;
+  if(!swDragging){
+    if(Math.abs(dy) > Math.abs(dx) * 1.2 && Math.abs(dy) > 10) return; // 竖直滚动不触发
+    if(Math.abs(dx) < 8) return;
+    swDragging = true;
+    track.classList.add('dragging');
+    document.body.classList.add('dragging');
+  }
+  e.preventDefault();
+  const w = vp.clientWidth || 1;
+  let eff = dx;
+  if((swIndex === 0 && dx > 0) || (swIndex === VIEW_ORDER.length - 1 && dx < 0)) eff = dx * 0.35; // 边界阻尼
+  track.style.transform = 'translateX(calc(' + (-swIndex * 100) + '% + ' + eff + 'px))';
+  let ni = swIndex, prog = 0;
+  if(dx < 0 && swIndex < VIEW_ORDER.length - 1){ ni = swIndex + 1; prog = Math.min(1, -dx / w); }
+  else if(dx > 0 && swIndex > 0){ ni = swIndex - 1; prog = Math.min(1, dx / w); }
+  indBetween(swIndex, ni, prog);
+}, { passive: false });
+
+function endSwipe(e){
+  if(!swActive) return;
+  swActive = false;
+  track.classList.remove('dragging');
+  document.body.classList.remove('dragging');
+  if(!swDragging) return;
+  swDragging = false;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - swX;
+  const w = vp.clientWidth || 1;
+  const thr = w * 0.28;
+  let target = swIndex;
+  if(dx < -thr && swIndex < VIEW_ORDER.length - 1) target = swIndex + 1;
+  else if(dx > thr && swIndex > 0) target = swIndex - 1;
+  if(target !== swIndex) switchView(VIEW_ORDER[target]);
+  else placeTrack(swIndex);
 }
+vp.addEventListener('touchend', endSwipe, { passive: true });
+vp.addEventListener('touchcancel', endSwipe, { passive: true });
 
 /* ==================== 生存英语 · 阶段一 ==================== */
 const COURSE = [
@@ -4222,14 +4272,23 @@ requestAnimationFrame(moveNavInd);
 setTimeout(moveNavInd, 120);
 if($('#packBase')) $('#packBase').value = DB.conf.packBase || '';
 
-// 键盘弹出时把输入框顶上来
+// 键盘弹出时：菜单栏上移到键盘上方，输入框顶到可视区
+function fitNav(){
+  const nav = $('nav');
+  if(!nav) return;
+  let kb = 0;
+  if(window.visualViewport) kb = Math.max(0, window.innerHeight - window.visualViewport.height);
+  nav.style.bottom = kb + 'px';
+}
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize', () => {
+    fitNav();
     if(document.activeElement === $('#ans')){
       setTimeout(() => $('#ans').scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
     }
   });
 }
+window.addEventListener('resize', fitNav);
 
 // 注册 Service Worker（离线缓存；http 局域网下浏览器会跳过，不影响使用）
 if('serviceWorker' in navigator && location.protocol === 'https:'){
