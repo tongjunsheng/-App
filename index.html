@@ -72,7 +72,7 @@
   #v-study.on{display:flex;flex-direction:column;min-height:calc(100vh - 160px);min-height:calc(100dvh - 160px)}
   #v-study.on .cardWrap{flex:1 1 auto;min-height:0;width:100%;max-width:var(--card-w);display:flex;align-items:center;justify-content:center}
   #v-study.on .card{width:var(--card-w);height:var(--card-h);max-width:100%;max-height:100%;margin:auto}
-  #answerBox{flex:0 0 auto;margin-top:16px}
+  #answerBox{flex:0 0 auto;margin-top:16px;position:relative}
   body.kb-open header{display:none}
   body.kb-open .bar,body.kb-open .prog{display:none}
   body.kb-open main{padding-bottom:0}
@@ -80,16 +80,13 @@
   .card{position:relative;z-index:2;width:100%;max-width:none;margin:0;height:240px;
     perspective:1400px;-webkit-perspective:1400px}
   .meaning,.backWord,.backMean{transition:font-size .3s cubic-bezier(.32,.72,.28,1),margin-top .3s}
-  /* 键盘弹起时卡片平滑缩小、伸缩，给输入框留出空间；底部菜单栏保持固定不动 */
+  /* 键盘弹起时原生 WebView 已缩短；整页按当前可视高度等比缩小，输入框和按钮留在缩减后的可视区内 */
   body.kb-open, html.kb-open{overflow:hidden;overscroll-behavior:none}
   body.kb-open nav{display:none!important}
-  #answerBox{position:relative}
-  #answerBox.kb-fixed{position:fixed;left:var(--pad-x);right:var(--pad-x);max-width:var(--app-w);margin:0 auto;
-    bottom:0;z-index:40}
-  body.kb-open .cardWrap{max-width:290px;transform:scale(.82);margin-bottom:12px}
-  body.kb-open .meaning{font-size:22px}
-  body.kb-open .backWord{font-size:23px}
-  body.kb-open .backMean{margin-top:8px;font-size:13px}
+  #v-study.kb-open{height:100dvh;height:100vh;min-height:0;justify-content:flex-end;
+    transform-origin:bottom center}
+  #v-study.kb-open .cardWrap{flex:1 1 0;min-height:0;margin-bottom:10px}
+  #v-study.kb-open #answerBox{margin-top:0}
   .cardInner{position:relative;width:100%;height:100%;transform-style:preserve-3d;
     -webkit-transform-style:preserve-3d;
     transition:transform .58s cubic-bezier(.32,.72,.28,1)}
@@ -413,7 +410,7 @@
         <button class="homeEntry" data-v="stats">📊 进度</button>
         <button class="homeEntry" data-v="settings">⚙️ 设置</button>
       </div>
-      <div class="homeVer">v4.11.2</div>
+      <div class="homeVer">v4.11.3</div>
     </div>
   </section>
 
@@ -2259,21 +2256,11 @@ let kbAccessoryProbe = 0;
 function nativeKeyboardPlugin(){
   return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Keyboard;
 }
-function syncNativeKeyboardStyle(){
-  try{
-    const kb = nativeKeyboardPlugin();
-    if(kb && kb.setStyle && typeof DB !== 'undefined' && DB.conf){
-      const light = (DB.conf.theme || 'light') === 'light';
-      kb.setStyle({ style: light ? 'LIGHT' : 'DARK' }).catch(() => {});
-    }
-  }catch(e){}
-}
 function initKeyboardAccessory(){
   try{
     const kb = nativeKeyboardPlugin();
     if(kb && kb.setAccessoryBarVisible){
       kb.setAccessoryBarVisible({ isVisible: false }).catch(() => {});
-      syncNativeKeyboardStyle();
       return;
     }
   }catch(e){}
@@ -2412,6 +2399,7 @@ function moveNavInd(){
 }
 function switchView(v){
   currentView = v;
+  if(v !== 'study' && typeof dismissKeyboard === 'function') dismissKeyboard();
   document.body.classList.toggle('view-home', v === 'home');
   $$('.panelPage').forEach(p => p.style.display = 'none');
   clearNear();
@@ -3922,7 +3910,6 @@ function applyTheme(){
   const meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute('content', light ? '#f6f7f9' : '#0f1220');
   applyBg();
-  syncNativeKeyboardStyle();
 }
 
 let autoTimer = null;
@@ -4005,36 +3992,64 @@ $('#shuffleBtn').onclick = () => {
 };
 $('#card').onclick = () => { if(answered) loadNext(); };
 $('#ans').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); submitAnswer(); } });
-let ansFocused = false, interacted = false;
-['pointerdown','touchstart','mousedown'].forEach(ev => window.addEventListener(ev, () => { interacted = true; }, { passive: true }));
-function syncKeyboard(){
-  const box = $('#answerBox');
-  const ans = $('#ans');
+let ansFocused = false, kbOpen = false;
+let closedViewportHeight = Math.max(360, window.innerHeight || 0);
+function currentViewportHeight(){
   const vv = window.visualViewport;
-  let kb = 0, up = false;
-  if(vv){
-    kb = Math.max(0, window.innerHeight - vv.height - (vv.offsetTop || 0));
-    up = ansFocused || kb > 80;
-  } else {
-    up = ansFocused;
-  }
+  return vv ? vv.height : window.innerHeight;
+}
+function syncKeyboard(){
+  const ans = $('#ans');
+  const study = $('#v-study');
+  const vv = window.visualViewport;
+  const vh = currentViewportHeight();
+  const kb = Math.max(0, window.innerHeight - vh - ((vv && vv.offsetTop) || 0));
+  const up = ansFocused || kb > 80;
+  kbOpen = up;
   document.body.classList.toggle('kb-open', up);
   document.documentElement.classList.toggle('kb-open', up);
-  if(box){
-    if(up){
-      box.classList.add('kb-fixed');
-      box.style.bottom = kb + 'px';
-    } else {
-      box.classList.remove('kb-fixed');
-      box.style.bottom = '';
-    }
+  if(study) study.classList.toggle('kb-open', up);
+  if(up){
+    const base = closedViewportHeight || vh;
+    const scale = Math.min(1, Math.max(.66, vh / base));
+    if(study) study.style.transform = 'matrix(' + scale.toFixed(3) + ',0,0,' + scale.toFixed(3) + ',0,0)';
+  }else{
+    closedViewportHeight = Math.max(closedViewportHeight, vh);
+    if(study) study.style.transform = '';
   }
 }
-$('#ans').addEventListener('focus', () => { ansFocused = interacted; syncKeyboard(); });
+function dismissKeyboard(){
+  const ans = $('#ans');
+  if(!kbOpen && document.activeElement !== ans) return;
+  try{ ans.blur(); }catch(e){}
+  const kb = nativeKeyboardPlugin();
+  if(kb && kb.hide) kb.hide().catch(() => {});
+  ansFocused = false;
+  syncKeyboard();
+}
+$('#ans').addEventListener('focus', () => { ansFocused = true; syncKeyboard(); });
 $('#ans').addEventListener('blur', () => { ansFocused = false; syncKeyboard(); });
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize', syncKeyboard);
 }
+const kbPlugin = nativeKeyboardPlugin();
+if(kbPlugin && kbPlugin.addListener){
+  ['keyboardWillShow', 'keyboardDidShow'].forEach(ev => {
+    kbPlugin.addListener(ev, () => { ansFocused = true; syncKeyboard(); }).catch(() => {});
+  });
+  ['keyboardWillHide', 'keyboardDidHide'].forEach(ev => {
+    kbPlugin.addListener(ev, () => { ansFocused = false; syncKeyboard(); }).catch(() => {});
+  });
+}
+function tapShouldDismiss(target){
+  return !(target && target.closest && target.closest('input,textarea,select,button,a,.homeEntry,.backLink'));
+}
+['pointerdown', 'touchstart'].forEach(ev => {
+  document.addEventListener(ev, e => {
+    if(!kbOpen || !tapShouldDismiss(e.target)) return;
+    dismissKeyboard();
+  }, { capture: true, passive: true });
+});
 $('#nextBtn').onclick = () => { loadNext(); };
 $('#playAgain').onclick = () => speak(cur && cur.word ? cur.word.w : '');
 $('#backSpeak').onclick = (e) => { e.stopPropagation(); speak(cur && cur.word ? cur.word.w : ''); };
@@ -4421,7 +4436,7 @@ function renderSettings(){
   $('#bgOpVal').textContent = (isNaN(bgOp) ? 60 : bgOp) + '%';
   pendingBg = DB.conf.bgImage || '';
   $('#reviewLoop').checked = !!DB.conf.reviewLoop;
-  $('#aboutBox').textContent = '单词卡 · v4.11.2（键盘跟随主题）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
+  $('#aboutBox').textContent = '单词卡 · v4.11.3（键盘布局与收起优化）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那个单词会发到语音接口。';
 }
 let pendingBg = '';
