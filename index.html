@@ -76,9 +76,10 @@
   .meaning,.backWord,.backMean{transition:font-size .3s cubic-bezier(.32,.72,.28,1),margin-top .3s}
   /* 键盘弹起时卡片平滑缩小、伸缩，给输入框留出空间；底部菜单栏保持固定不动 */
   body.kb-open, html.kb-open{overflow:hidden;overscroll-behavior:none}
+  body.kb-open nav{display:none}
   #answerBox{position:relative}
   #answerBox.kb-fixed{position:fixed;left:18px;right:18px;max-width:620px;margin:0 auto;
-    bottom:var(--kb-h,0px);z-index:40}
+    bottom:0;z-index:40}
   body.kb-open .cardWrap{max-width:290px;transform:scale(.82);margin-bottom:12px}
   body.kb-open .meaning{font-size:22px}
   body.kb-open .backWord{font-size:23px}
@@ -3875,8 +3876,7 @@ function syncKeyboard(){
   const focused = document.activeElement === $('#ans');
   document.body.classList.toggle('kb-open', up || focused);
   document.documentElement.classList.toggle('kb-open', up || focused);
-  document.body.style.setProperty('--kb-h', kb + 'px');
-  if(box) box.classList.toggle('kb-fixed', up);
+  if(box) box.classList.toggle('kb-fixed', up || focused);
 }
 $('#ans').addEventListener('focus', () => { document.body.classList.add('kb-open'); syncKeyboard(); });
 $('#ans').addEventListener('blur', () => { document.body.classList.remove('kb-open'); syncKeyboard(); });
