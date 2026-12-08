@@ -13,7 +13,8 @@
       "enabled": false
     },
     "Keyboard": {
-      "resize": "native"
+      "resize": "native",
+      "style": "LIGHT"
     }
   },
   "server": {
