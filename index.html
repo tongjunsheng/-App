@@ -55,10 +55,12 @@
 
   main{max-width:620px;margin:0 auto;width:100%;padding:14px 18px 0;
     padding-bottom:calc(110px + var(--safe-b))}
-  .swipeViewport{overflow:hidden}
-  .track{display:flex;transition:transform .34s cubic-bezier(.32,.72,.28,1)}
+  .swipeViewport{position:relative;overflow:hidden}
+  .track{display:flex;position:relative;transition:transform .34s cubic-bezier(.32,.72,.28,1)}
   .track.dragging{transition:none}
-  .view{flex:0 0 100%;width:100%;padding:0 10px}
+  .view{flex:0 0 100%;width:100%;padding:0 10px;position:relative}
+  .view:not(.on){position:absolute;top:0;left:0;visibility:hidden}
+  .view.near{visibility:visible}
   body.dragging .navInd{transition:none}
 
   /* ---------- 背单词 ---------- */
@@ -189,8 +191,7 @@
   nav{position:fixed;left:0;right:0;bottom:0;z-index:50;
     padding:6px 8px calc(6px + var(--safe-b));
     background:rgba(16,19,33,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-    border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:center;
-    transition:bottom .22s ease}
+    border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:center}
   nav .wrap{position:relative;display:flex;width:100%;max-width:620px}
   .navInd{position:absolute;border-radius:14px;z-index:0;
     background:rgba(91,140,255,.13);
@@ -2221,6 +2222,7 @@ function moveNavInd(){
 }
 function switchView(v){
   currentView = v;
+  clearNear();
   $$('nav button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   placeTrack(VIEW_ORDER.indexOf(v));
@@ -2236,6 +2238,7 @@ function switchView(v){
   }
 }
 
+function clearNear(){ $$('.view').forEach(v => v.classList.remove('near')); }
 // 跟手滑动：拖拽时页面 1:1 跟随手指，松手按阈值切换或回弹
 let swX = 0, swY = 0, swActive = false, swDragging = false, swIndex = 0;
 vp.addEventListener('touchstart', e => {
@@ -2245,6 +2248,7 @@ vp.addEventListener('touchstart', e => {
   swActive = true; swDragging = false;
   swX = e.touches[0].clientX; swY = e.touches[0].clientY;
   swIndex = VIEW_ORDER.indexOf(currentView);
+  clearNear();
 }, { passive: true });
 
 vp.addEventListener('touchmove', e => {
@@ -2261,12 +2265,13 @@ vp.addEventListener('touchmove', e => {
   e.preventDefault();
   const w = vp.clientWidth || 1;
   let eff = dx;
-  if((swIndex === 0 && dx > 0) || (swIndex === VIEW_ORDER.length - 1 && dx < 0)) eff = dx * 0.55; // 边界轻阻尼
+  if((swIndex === 0 && dx > 0) || (swIndex === VIEW_ORDER.length - 1 && dx < 0)) eff = dx * 0.75; // 边界轻阻尼
   track.style.transform = 'translateX(calc(' + (-swIndex * 100) + '% + ' + eff + 'px))';
-  let ni = swIndex, prog = 0;
-  if(dx < 0 && swIndex < VIEW_ORDER.length - 1){ ni = swIndex + 1; prog = Math.min(1, -dx / w); }
-  else if(dx > 0 && swIndex > 0){ ni = swIndex - 1; prog = Math.min(1, dx / w); }
-  indBetween(swIndex, ni, prog);
+  let ni = swIndex;
+  if(dx < 0 && swIndex < VIEW_ORDER.length - 1) ni = swIndex + 1;
+  else if(dx > 0 && swIndex > 0) ni = swIndex - 1;
+  clearNear();
+  if(ni !== swIndex){ const nv = $('#v-' + VIEW_ORDER[ni]); if(nv) nv.classList.add('near'); }
 }, { passive: false });
 
 function endSwipe(e){
@@ -2279,10 +2284,11 @@ function endSwipe(e){
   const t = e.changedTouches[0];
   const dx = t.clientX - swX;
   const w = vp.clientWidth || 1;
-  const thr = w * 0.24;
+  const thr = w * 0.22;
   let target = swIndex;
   if(dx < -thr && swIndex < VIEW_ORDER.length - 1) target = swIndex + 1;
   else if(dx > thr && swIndex > 0) target = swIndex - 1;
+  clearNear();
   if(target !== swIndex) switchView(VIEW_ORDER[target]);
   else placeTrack(swIndex);
 }
@@ -4290,29 +4296,14 @@ requestAnimationFrame(moveNavInd);
 setTimeout(moveNavInd, 120);
 if($('#packBase')) $('#packBase').value = DB.conf.packBase || '';
 
-// 键盘弹出时：菜单栏仅在输入框聚焦且检测到真实键盘高度时上移；其余情况回到底部，避免停留在高处留白
-function fitNav(){
-  const nav = $('nav');
-  if(!nav) return;
-  let kb = 0;
-  const vv = window.visualViewport;
-  const focused = document.activeElement === $('#ans');
-  if(vv){
-    const raw = Math.max(0, window.innerHeight - vv.height);
-    if(focused && raw > 80) kb = Math.min(raw, vv.height * 0.55, 360);
-  }
-  nav.style.bottom = kb ? kb + 'px' : '0px';
-}
+// 底部菜单栏始终固定在页面底部，不跟随键盘上移；只在聚焦输入框时把输入框滚到可视区
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize', () => {
-    fitNav();
     if(document.activeElement === $('#ans')){
       setTimeout(() => $('#ans').scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
     }
   });
 }
-window.addEventListener('resize', fitNav);
-$('#ans').addEventListener('blur', () => setTimeout(fitNav, 60));
 
 // 注册 Service Worker（离线缓存；http 局域网下浏览器会跳过，不影响使用）
 if('serviceWorker' in navigator && location.protocol === 'https:'){
