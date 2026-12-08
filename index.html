@@ -187,14 +187,19 @@
     padding:6px 8px calc(6px + var(--safe-b));
     background:rgba(16,19,33,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
     border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:center}
-  nav .wrap{display:flex;width:100%;max-width:620px}
+  nav .wrap{position:relative;display:flex;width:100%;max-width:620px}
+  .navInd{position:absolute;top:6px;bottom:6px;border-radius:14px;z-index:0;
+    background:rgba(91,140,255,.13);
+    transition:left .28s cubic-bezier(.32,.72,.28,1),width .28s cubic-bezier(.32,.72,.28,1)}
+  body.light .navInd{background:rgba(59,108,246,.1)}
   nav button{flex:1;border:0;background:transparent;color:#6f789c;font-size:10.5px;font-family:inherit;
+    position:relative;z-index:1;
     display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 3px;cursor:pointer;
     transition:.15s;letter-spacing:.3px;border-radius:14px;margin:0 3px}
   nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;
     stroke-linecap:round;stroke-linejoin:round}
-  nav button.on{color:var(--blue);background:rgba(91,140,255,.13)}
-  body.light nav button.on{background:rgba(59,108,246,.1)}
+  nav button.on{color:var(--blue)}
+  body.light nav button.on{color:var(--blue)}
 
   .toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%) translateY(80px);
     background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:13.5px;
@@ -583,6 +588,7 @@
 
 <nav>
   <div class="wrap">
+    <div class="navInd" id="navInd"></div>
     <button data-v="study" class="on">
       <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5"/></svg>
       背单词
@@ -2164,10 +2170,18 @@ let currentView = 'study';
 $$('nav button').forEach(b => {
   b.onclick = () => switchView(b.dataset.v);
 });
+function moveNavInd(){
+  const ind = $('#navInd');
+  const btn = $('nav button.on');
+  if(!ind || !btn) return;
+  ind.style.left = btn.offsetLeft + 'px';
+  ind.style.width = btn.offsetWidth + 'px';
+}
 function switchView(v){
   currentView = v;
   $$('nav button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  moveNavInd();
   window.scrollTo(0, 0);
   if(v === 'words') renderWords(true);
   if(v === 'course') renderCourse();
@@ -2178,6 +2192,33 @@ function switchView(v){
     if(!cur) loadNext();
     // 切到背单词不抢焦点，避免键盘自己弹出来
   }
+}
+
+// 左右滑动手势切换页面（底部菜单保留，点菜单也能切）
+const VIEW_ORDER = ['study', 'course', 'words', 'stats', 'settings'];
+let swX = 0, swY = 0, swOn = false;
+const mainEl = document.querySelector('main');
+if(mainEl){
+  mainEl.addEventListener('touchstart', e => {
+    if(e.touches.length !== 1){ swOn = false; return; }
+    swOn = true;
+    swX = e.touches[0].clientX;
+    swY = e.touches[0].clientY;
+  }, { passive: true });
+  mainEl.addEventListener('touchend', e => {
+    if(!swOn) return;
+    swOn = false;
+    const pv = $('#practice');
+    if(pv && getComputedStyle(pv).display !== 'none') return; // 练习页内不滑动切页
+    const t = e.changedTouches[0];
+    const dx = t.clientX - swX;
+    const dy = t.clientY - swY;
+    if(Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4) return; // 竖直滚动不触发
+    const i = VIEW_ORDER.indexOf(currentView);
+    if(i < 0) return;
+    if(dx < 0 && i < VIEW_ORDER.length - 1) switchView(VIEW_ORDER[i + 1]);
+    else if(dx > 0 && i > 0) switchView(VIEW_ORDER[i - 1]);
+  }, { passive: true });
 }
 
 /* ==================== 生存英语 · 阶段一 ==================== */
@@ -4176,6 +4217,9 @@ applyTheme();
 renderVoiceSelect();
 loadNext();
 renderBar();
+window.addEventListener('resize', moveNavInd);
+requestAnimationFrame(moveNavInd);
+setTimeout(moveNavInd, 120);
 if($('#packBase')) $('#packBase').value = DB.conf.packBase || '';
 
 // 键盘弹出时把输入框顶上来
