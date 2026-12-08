@@ -413,7 +413,7 @@
         <button class="homeEntry" data-v="stats">📊 进度</button>
         <button class="homeEntry" data-v="settings">⚙️ 设置</button>
       </div>
-      <div class="homeVer">v4.11.0</div>
+      <div class="homeVer">v4.11.1</div>
     </div>
   </section>
 
@@ -2255,6 +2255,19 @@ function bindPractice(){
 bindPractice();
 
 let audioProbe = 0;
+let kbAccessoryProbe = 0;
+function initKeyboardAccessory(){
+  try{
+    const kb = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Keyboard;
+    if(kb && kb.setAccessoryBarVisible){
+      kb.setAccessoryBarVisible({ isVisible: false }).catch(() => {});
+      return;
+    }
+  }catch(e){}
+  if(kbAccessoryProbe++ < 10) setTimeout(initKeyboardAccessory, 250);
+}
+initKeyboardAccessory();
+
 function initAudio(){
   if(detectNativeTTS()){
     audioEngine = '原生语音';
@@ -4394,7 +4407,7 @@ function renderSettings(){
   $('#bgOpVal').textContent = (isNaN(bgOp) ? 60 : bgOp) + '%';
   pendingBg = DB.conf.bgImage || '';
   $('#reviewLoop').checked = !!DB.conf.reviewLoop;
-  $('#aboutBox').textContent = '单词卡 · v4.11.0（主页入口 + 全屏背单词）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
+  $('#aboutBox').textContent = '单词卡 · v4.11.1（隐藏键盘辅助栏）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那个单词会发到语音接口。';
 }
 let pendingBg = '';
