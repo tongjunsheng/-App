@@ -58,7 +58,7 @@
   .swipeViewport{overflow:hidden}
   .track{display:flex;transition:transform .34s cubic-bezier(.32,.72,.28,1)}
   .track.dragging{transition:none}
-  .view{flex:0 0 100%;width:100%}
+  .view{flex:0 0 100%;width:100%;padding:0 10px}
   body.dragging .navInd{transition:none}
 
   /* ---------- 背单词 ---------- */
@@ -189,7 +189,8 @@
   nav{position:fixed;left:0;right:0;bottom:0;z-index:50;
     padding:6px 8px calc(6px + var(--safe-b));
     background:rgba(16,19,33,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-    border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:center}
+    border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:center;
+    transition:bottom .22s ease}
   nav .wrap{position:relative;display:flex;width:100%;max-width:620px}
   .navInd{position:absolute;border-radius:14px;z-index:0;
     background:rgba(91,140,255,.13);
@@ -2260,7 +2261,7 @@ vp.addEventListener('touchmove', e => {
   e.preventDefault();
   const w = vp.clientWidth || 1;
   let eff = dx;
-  if((swIndex === 0 && dx > 0) || (swIndex === VIEW_ORDER.length - 1 && dx < 0)) eff = dx * 0.35; // 边界阻尼
+  if((swIndex === 0 && dx > 0) || (swIndex === VIEW_ORDER.length - 1 && dx < 0)) eff = dx * 0.55; // 边界轻阻尼
   track.style.transform = 'translateX(calc(' + (-swIndex * 100) + '% + ' + eff + 'px))';
   let ni = swIndex, prog = 0;
   if(dx < 0 && swIndex < VIEW_ORDER.length - 1){ ni = swIndex + 1; prog = Math.min(1, -dx / w); }
@@ -2278,7 +2279,7 @@ function endSwipe(e){
   const t = e.changedTouches[0];
   const dx = t.clientX - swX;
   const w = vp.clientWidth || 1;
-  const thr = w * 0.28;
+  const thr = w * 0.24;
   let target = swIndex;
   if(dx < -thr && swIndex < VIEW_ORDER.length - 1) target = swIndex + 1;
   else if(dx > thr && swIndex > 0) target = swIndex - 1;
@@ -4289,13 +4290,18 @@ requestAnimationFrame(moveNavInd);
 setTimeout(moveNavInd, 120);
 if($('#packBase')) $('#packBase').value = DB.conf.packBase || '';
 
-// 键盘弹出时：菜单栏上移到键盘上方，输入框顶到可视区
+// 键盘弹出时：菜单栏仅在输入框聚焦且检测到真实键盘高度时上移；其余情况回到底部，避免停留在高处留白
 function fitNav(){
   const nav = $('nav');
   if(!nav) return;
   let kb = 0;
-  if(window.visualViewport) kb = Math.max(0, window.innerHeight - window.visualViewport.height);
-  nav.style.bottom = kb + 'px';
+  const vv = window.visualViewport;
+  const focused = document.activeElement === $('#ans');
+  if(vv){
+    const raw = Math.max(0, window.innerHeight - vv.height);
+    if(focused && raw > 80) kb = Math.min(raw, vv.height * 0.55, 360);
+  }
+  nav.style.bottom = kb ? kb + 'px' : '0px';
 }
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize', () => {
@@ -4306,6 +4312,7 @@ if(window.visualViewport){
   });
 }
 window.addEventListener('resize', fitNav);
+$('#ans').addEventListener('blur', () => setTimeout(fitNav, 60));
 
 // 注册 Service Worker（离线缓存；http 局域网下浏览器会跳过，不影响使用）
 if('serviceWorker' in navigator && location.protocol === 'https:'){
