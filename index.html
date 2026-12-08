@@ -75,6 +75,10 @@
     perspective:1400px;-webkit-perspective:1400px}
   .meaning,.backWord,.backMean{transition:font-size .3s cubic-bezier(.32,.72,.28,1),margin-top .3s}
   /* 键盘弹起时卡片平滑缩小、伸缩，给输入框留出空间；底部菜单栏保持固定不动 */
+  body.kb-open, html.kb-open{overflow:hidden;overscroll-behavior:none}
+  #answerBox{position:relative}
+  #answerBox.kb-fixed{position:fixed;left:18px;right:18px;max-width:620px;margin:0 auto;
+    bottom:var(--kb-h,0px);z-index:40}
   body.kb-open .cardWrap{max-width:290px;transform:scale(.82);margin-bottom:12px}
   body.kb-open .meaning{font-size:22px}
   body.kb-open .backWord{font-size:23px}
@@ -230,6 +234,14 @@
   /* ---------- 练习：连连看 / 拼句 ---------- */
   .panelPage{position:fixed;inset:0;z-index:80;background:var(--bg);
     padding:calc(14px + var(--safe-t)) 18px calc(110px + var(--safe-b));overflow-y:auto}
+  .setEntry{width:100%;display:flex;align-items:center;gap:12px;background:var(--card2);
+    border:1px solid var(--line);border-radius:16px;padding:15px 16px;margin-top:12px;
+    color:var(--txt);font-family:inherit;cursor:pointer;text-align:left}
+  .setEntry:first-child{margin-top:0}
+  .setEntry span{flex:1;min-width:0}
+  .setEntry b{display:block;font-size:15.5px;font-weight:600}
+  .setEntry i{display:block;font-style:normal;font-size:12.5px;color:var(--dim);margin-top:3px;line-height:1.5}
+  .setEntry em{font-style:normal;font-size:20px;color:var(--dim);flex:0 0 auto}
   .practice{position:fixed;inset:0;z-index:80;background:var(--bg);
     padding:calc(14px + var(--safe-t)) 18px calc(110px + var(--safe-b));overflow-y:auto}
   .pHead{display:flex;align-items:center;gap:10px;margin-bottom:16px}
@@ -466,7 +478,7 @@
       </div>
       <button class="btn primary" id="genBtn" style="width:100%;margin-top:10px">🎲 生成一批</button>
       <div id="genOut" class="sub" style="margin:10px 0 0;white-space:pre-wrap;word-break:break-word;display:none"></div>
-      <p class="sub" style="margin:10px 0 0">走「设置 → 大模型讲解」里那套接口（DeepSeek 等），点一次生成一次，同样主题两次出的词不一样，已经有的词会自动跳过。</p>
+      <p class="sub" style="margin:10px 0 0">走「设置 → 大模型配置」里那套接口（DeepSeek 等），点一次生成一次，同样主题两次出的词不一样，已经有的词会自动跳过。</p>
     </div>
 
     <div class="panel">
@@ -528,81 +540,133 @@
     </div>
 
     <div class="panel">
-      <h3>外观</h3>
-      <p class="lbl">主题</p>
-      <select id="themeSel">
-        <option value="light">浅色 · 明亮卡片</option>
-        <option value="dark">深色 · 方形堆叠卡</option>
-      </select>
-      <p class="lbl" style="margin-top:12px">背景图片（只存在这台设备上）</p>
-      <input type="file" id="bgFile" accept="image/*">
-      <p class="lbl" style="margin-top:12px">图片透明度 <span id="bgOpVal" style="color:var(--txt)">60%</span></p>
-      <input type="range" id="bgOp" min="10" max="100" step="5">
-      <div class="row">
-        <button class="btn" id="bgClear">移除背景</button>
-        <button class="btn primary" id="bgSave">保存背景</button>
+      <h3>偏好设置</h3>
+      <button class="setEntry" data-set="appearance">
+        <span><b>外观</b><i>主题深浅、背景图片、透明度</i></span><em>›</em>
+      </button>
+      <button class="setEntry" data-set="voice">
+        <span><b>发音</b><i>系统音色、语速、试听</i></span><em>›</em>
+      </button>
+      <button class="setEntry" data-set="tts">
+        <span><b>AI 语音</b><i>合成引擎、接口、Key、模型与音色</i></span><em>›</em>
+      </button>
+      <button class="setEntry" data-set="diag">
+        <span><b>发音诊断</b><i>检测发音状态并试音</i></span><em>›</em>
+      </button>
+      <button class="setEntry" data-set="goal">
+        <span><b>每日目标</b><i>设置每天要完成的答题数量</i></span><em>›</em>
+      </button>
+      <button class="setEntry" data-set="llm">
+        <span><b>大模型配置</b><i>答错讲解、在线释义和课程生成接口</i></span><em>›</em>
+      </button>
+    </div>
+
+    <section id="set-appearance" class="panelPage" style="display:none">
+      <div class="pHead">
+        <button class="btn ghost setBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
+        <b>外观</b>
       </div>
-      <p class="sub" style="margin:10px 0 0">卡片统一为正方形堆叠样式；透明度越低背景越淡、卡片越清晰。</p>
-      <label class="rowChk"><input type="checkbox" id="reviewLoop"> 随机重刷（小词库循环出词）</label>
-      <p class="sub" style="margin-top:6px">开启后不按复习间隔排队，从词库里随机抽词反复巩固，适合词少的时候；对错和等级仍会正常记录。</p>
-    </div>
-
-    <div class="panel">
-      <h3>发音</h3>
-      <p class="lbl">音色</p>
-      <select id="voice"></select>
-      <p class="lbl">语速 <span id="rateVal" style="color:var(--txt)">0%</span></p>
-      <input type="range" id="rate" min="-40" max="30" step="5">
-      <div class="split">
-        <button class="btn" id="testVoice">试听</button>
-        <button class="btn primary" id="saveVoice">保存</button>
+      <div class="panel">
+        <p class="lbl">主题</p>
+        <select id="themeSel">
+          <option value="light">浅色 · 明亮卡片</option>
+          <option value="dark">深色 · 方形堆叠卡</option>
+        </select>
+        <p class="lbl" style="margin-top:12px">背景图片（只存在这台设备上）</p>
+        <input type="file" id="bgFile" accept="image/*">
+        <p class="lbl" style="margin-top:12px">图片透明度 <span id="bgOpVal" style="color:var(--txt)">60%</span></p>
+        <input type="range" id="bgOp" min="10" max="100" step="5">
+        <div class="row">
+          <button class="btn" id="bgClear">移除背景</button>
+          <button class="btn primary" id="bgSave">保存背景</button>
+        </div>
+        <p class="sub" style="margin:10px 0 0">卡片统一为正方形堆叠样式；透明度越低背景越淡、卡片越清晰。</p>
+        <label class="rowChk"><input type="checkbox" id="reviewLoop"> 随机重刷（小词库循环出词）</label>
+        <p class="sub" style="margin-top:6px">开启后不按复习间隔排队，从词库里随机抽词反复巩固，适合词少的时候；对错和等级仍会正常记录。</p>
       </div>
-      <p class="sub" style="margin:12px 0 0">用的是 iOS 系统语音，免流量。想要更自然的音色，去「设置 → 辅助功能 → 朗读内容 → 声音 → 英语」下载增强版语音包，回来这里就能选到。</p>
-    </div>
+    </section>
 
-    <div class="panel">
-      <h3>AI 语音（大模型合成）</h3>
-      <p class="lbl">发音引擎</p>
-      <select id="ttsEngine">
-        <option value="sys">系统语音（离线、不要钱、机器腔）</option>
-        <option value="ai">大模型语音（联网、接近真人、按量计费）</option>
-      </select>
-      <p class="lbl">接口地址（OpenAI 兼容的 /audio/speech）</p>
-      <input class="inp" id="ttsBase" placeholder="https://api.siliconflow.cn/v1" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <p class="lbl">API Key</p>
-      <input class="inp" id="ttsKey" type="password" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
-      <p class="lbl">模型</p>
-      <input class="inp" id="ttsModel" placeholder="FunAudioLLM/CosyVoice2-0.5B" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <p class="lbl">音色</p>
-      <input class="inp" id="ttsVoice" placeholder="FunAudioLLM/CosyVoice2-0.5B:alex" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <div class="split">
-        <button class="btn" id="testTTS">试听一句</button>
-        <button class="btn primary" id="saveTTS">保存</button>
+    <section id="set-voice" class="panelPage" style="display:none">
+      <div class="pHead">
+        <button class="btn ghost setBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
+        <b>发音</b>
       </div>
-      <p class="sub" style="margin:12px 0 0">硅基流动（siliconflow.cn）注册送额度，地址填 https://api.siliconflow.cn/v1 即可；音色 alex 是男声、anna 是女声，把冒号后面的名字换掉就行。词包里的词第一次播会有 0.5~2 秒合成延迟，之后同一句走本地缓存。</p>
-    </div>
+      <div class="panel">
+        <p class="lbl">音色</p>
+        <select id="voice"></select>
+        <p class="lbl">语速 <span id="rateVal" style="color:var(--txt)">0%</span></p>
+        <input type="range" id="rate" min="-40" max="30" step="5">
+        <div class="split">
+          <button class="btn" id="testVoice">试听</button>
+          <button class="btn primary" id="saveVoice">保存</button>
+        </div>
+        <p class="sub" style="margin:12px 0 0">用的是 iOS 系统语音，免流量。想要更自然的音色，去「设置 → 辅助功能 → 朗读内容 → 声音 → 英语」下载增强版语音包，回来这里就能选到。</p>
+      </div>
+    </section>
 
-    <div class="panel">
-      <h3>发音诊断 <span class="badge gray" id="audioBadge">检测中</span></h3>
-      <p class="sub" id="audioStatus" style="margin:0 0 10px;white-space:pre-wrap;word-break:break-word">…</p>
-      <button class="btn primary" id="diagSpeak" style="width:100%">说一个词试试</button>
-      <p class="sub" style="margin:10px 0 0">点完按钮还是没声音，先看三样：iPhone 侧面静音开关、音量键、以及上面「上次」那行是 ✅ 还是 ❌。</p>
-    </div>
+    <section id="set-tts" class="panelPage" style="display:none">
+      <div class="pHead">
+        <button class="btn ghost setBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
+        <b>AI 语音</b>
+      </div>
+      <div class="panel">
+        <p class="lbl">发音引擎</p>
+        <select id="ttsEngine">
+          <option value="sys">系统语音（离线、不要钱、机器腔）</option>
+          <option value="ai">大模型语音（联网、接近真人、按量计费）</option>
+        </select>
+        <p class="lbl">接口地址（OpenAI 兼容的 /audio/speech）</p>
+        <input class="inp" id="ttsBase" placeholder="https://api.siliconflow.cn/v1" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <p class="lbl">API Key</p>
+        <input class="inp" id="ttsKey" type="password" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
+        <p class="lbl">模型</p>
+        <input class="inp" id="ttsModel" placeholder="FunAudioLLM/CosyVoice2-0.5B" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <p class="lbl">音色</p>
+        <input class="inp" id="ttsVoice" placeholder="FunAudioLLM/CosyVoice2-0.5B:alex" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <div class="split">
+          <button class="btn" id="testTTS">试听一句</button>
+          <button class="btn primary" id="saveTTS">保存</button>
+        </div>
+        <p class="sub" style="margin:12px 0 0">硅基流动（siliconflow.cn）注册送额度，地址填 https://api.siliconflow.cn/v1 即可；音色 alex 是男声、anna 是女声，把冒号后面的名字换掉就行。词包里的词第一次播会有 0.5~2 秒合成延迟，之后同一句走本地缓存。</p>
+      </div>
+    </section>
 
-    <div class="panel">
-      <h3>每日目标</h3>
-      <input class="inp" id="goal" type="number" min="5" max="300" step="5" inputmode="numeric">
-      <button class="btn primary" id="saveGoal">保存</button>
-    </div>
+    <section id="set-diag" class="panelPage" style="display:none">
+      <div class="pHead">
+        <button class="btn ghost setBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
+        <b>发音诊断 <span class="badge gray" id="audioBadge">检测中</span></b>
+      </div>
+      <div class="panel">
+        <p class="sub" id="audioStatus" style="margin:0 0 10px;white-space:pre-wrap;word-break:break-word">…</p>
+        <button class="btn primary" id="diagSpeak" style="width:100%">说一个词试试</button>
+        <p class="sub" style="margin:10px 0 0">点完按钮还是没声音，先看三样：iPhone 侧面静音开关、音量键、以及上面「上次」那行是 ✅ 还是 ❌。</p>
+      </div>
+    </section>
 
-    <div class="panel">
-      <h3>大模型讲解（可选）</h3>
-      <p class="sub">填了 Key 之后，答错时点「讲讲这个词」会调用大模型解释。Key 只存在这台手机上。</p>
-      <input class="inp" id="llmKey" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
-      <input class="inp" id="llmBase" placeholder="接口地址，默认 https://api.deepseek.com" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <input class="inp" id="llmModel" placeholder="模型名，默认 deepseek-chat" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <button class="btn primary" id="saveLLM">保存</button>
-    </div>
+    <section id="set-goal" class="panelPage" style="display:none">
+      <div class="pHead">
+        <button class="btn ghost setBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
+        <b>每日目标</b>
+      </div>
+      <div class="panel">
+        <input class="inp" id="goal" type="number" min="5" max="300" step="5" inputmode="numeric">
+        <button class="btn primary" id="saveGoal">保存</button>
+      </div>
+    </section>
+
+    <section id="set-llm" class="panelPage" style="display:none">
+      <div class="pHead">
+        <button class="btn ghost setBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
+        <b>大模型配置</b>
+      </div>
+      <div class="panel">
+        <p class="sub">填了 Key 之后，答错时点「讲讲这个词」会调用大模型解释；在线释义和 AI 课程也复用这套接口。Key 只存在这台手机上。</p>
+        <input class="inp" id="llmKey" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
+        <input class="inp" id="llmBase" placeholder="接口地址，默认 https://api.deepseek.com" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <input class="inp" id="llmModel" placeholder="模型名，默认 deepseek-chat" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <button class="btn primary" id="saveLLM">保存</button>
+      </div>
+    </section>
 
     <div class="panel">
       <h3>关于</h3>
@@ -2242,6 +2306,7 @@ function moveNavInd(){
 }
 function switchView(v){
   currentView = v;
+  $$('.panelPage').forEach(p => p.style.display = 'none');
   clearNear();
   $$('nav button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
@@ -3169,7 +3234,7 @@ function renderCourse(){
     + '<button class="btn primary" id="aiPullBtn" data-act="aipull" style="width:100%;margin-top:10px"' + (aiJob.busy ? ' disabled' : '') + '>'
     + (aiJob.busy ? '⏳ 生成中 ' + aiJob.i + ' / ' + aiJob.total : '🤖 AI 更新课程（已选 ' + selCount + ' 个阶段）') + '</button>'
     + (aiJob.busy ? '<p class="sub" id="courseTip" style="margin:10px 0 0">' + esc(aiJob.label) + '（可以切到别的页面，回来还在这儿，别关 App）</p>'
-      : '<p class="sub" id="courseTip" style="margin:10px 0 0">' + esc(DB.conf.courseTip || '还没更新过。用之前先去「设置 → 大模型讲解」填 Key。') + '</p>')
+      : '<p class="sub" id="courseTip" style="margin:10px 0 0">' + esc(DB.conf.courseTip || '还没更新过。用之前先去「设置 → 大模型配置」填 Key。') + '</p>')
     + '<details class="adv"><summary>仓库目录更新（可选）</summary>'
     + '<p class="sub">课程放在你仓库的 course 目录：index.json 列目录，每个单元一个 json。</p>'
     + '<input class="inp" id="courseBase" placeholder="https://cdn.jsdelivr.net/gh/用户名/仓库@main/course" value="' + esc(DB.conf.courseBase || '') + '" autocapitalize="none" autocorrect="off" spellcheck="false">'
@@ -3342,7 +3407,7 @@ function syncAiProgress(){
 async function aiUpdateCourses(){
   if(aiJob.busy){ toast('正在生成中，等它跑完（可以切页面）'); return; }
   if(!(DB.conf.llmKey || '').trim()){
-    DB.conf.courseTip = '没有 API Key。去「设置 → 大模型讲解」填一个（DeepSeek 的就行），回来再点。';
+    DB.conf.courseTip = '没有 API Key。去「设置 → 大模型配置」填一个（DeepSeek 的就行），回来再点。';
     saveDB(); renderCourse(); toast('先去设置里填大模型 Key');
     return;
   }
@@ -3724,7 +3789,7 @@ let autoTimer = null;
 function submitAnswer(forceWrong){
   if(!cur || answered) return;
   const val = $('#ans').value.trim();
-  if(!forceWrong && !val){ $('#ans').focus(); return; }
+  if(!forceWrong && !val){ try{ $('#ans').focus({preventScroll:true}); }catch(e){ $('#ans').focus(); } return; }
   answered = true;
   $('#ans').disabled = true;
   $('#ans').blur();
@@ -3799,13 +3864,24 @@ $('#shuffleBtn').onclick = () => {
 };
 $('#card').onclick = () => { if(answered) loadNext(); };
 $('#ans').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); submitAnswer(); } });
-$('#ans').addEventListener('focus', () => document.body.classList.add('kb-open'));
-$('#ans').addEventListener('blur', () => document.body.classList.remove('kb-open'));
+function syncKeyboard(){
+  const box = $('#answerBox');
+  const vv = window.visualViewport;
+  let kb = 0, up = false;
+  if(vv){
+    kb = Math.max(0, window.innerHeight - vv.height - (vv.offsetTop || 0));
+    up = kb > 80;
+  }
+  const focused = document.activeElement === $('#ans');
+  document.body.classList.toggle('kb-open', up || focused);
+  document.documentElement.classList.toggle('kb-open', up || focused);
+  document.body.style.setProperty('--kb-h', kb + 'px');
+  if(box) box.classList.toggle('kb-fixed', up);
+}
+$('#ans').addEventListener('focus', () => { document.body.classList.add('kb-open'); syncKeyboard(); });
+$('#ans').addEventListener('blur', () => { document.body.classList.remove('kb-open'); syncKeyboard(); });
 if(window.visualViewport){
-  window.visualViewport.addEventListener('resize', () => {
-    const kbUp = window.visualViewport.height < window.innerHeight - 120;
-    document.body.classList.toggle('kb-open', kbUp);
-  });
+  window.visualViewport.addEventListener('resize', syncKeyboard);
 }
 $('#nextBtn').onclick = () => { loadNext(); };
 $('#playAgain').onclick = () => speak(cur && cur.word ? cur.word.w : '');
@@ -3950,7 +4026,7 @@ $('#genBtn').onclick = async () => {
   if(!theme){ toast('先写一个主题'); $('#genTheme').focus(); return; }
   if(!(DB.conf.llmKey || '').trim()){
     toast('还没填大模型 Key，先去设置');
-    genStatus('没有 API Key。去「设置 → 大模型讲解」填一个（DeepSeek 的就行），回来再点。', true);
+    genStatus('没有 API Key。去「设置 → 大模型配置」填一个（DeepSeek 的就行），回来再点。', true);
     return;
   }
 
@@ -4313,6 +4389,18 @@ function closeWords(){
 $('#openWords').onclick = openWords;
 $('#wBack').onclick = closeWords;
 
+// 设置分组覆盖层：点击入口进入对应面板，返回时关闭
+function openSet(key){
+  $$('.panelPage').forEach(p => { if(p.id && p.id.indexOf('set-') === 0) p.style.display = 'none'; });
+  const panel = $('#set-' + key);
+  if(panel) panel.style.display = 'block';
+}
+function closeSet(){
+  $$('.panelPage').forEach(p => { if(p.id && p.id.indexOf('set-') === 0) p.style.display = 'none'; });
+}
+$$('.setEntry').forEach(b => b.onclick = () => openSet(b.dataset.set));
+$$('.setBack').forEach(b => b.onclick = closeSet);
+
 /* ==================== 启动 ==================== */
 loadDB();
 applyTheme();
@@ -4324,14 +4412,7 @@ requestAnimationFrame(moveNavInd);
 setTimeout(moveNavInd, 120);
 if($('#packBase')) $('#packBase').value = DB.conf.packBase || '';
 
-// 底部菜单栏始终固定在页面底部，不跟随键盘上移；只在聚焦输入框时把输入框滚到可视区
-if(window.visualViewport){
-  window.visualViewport.addEventListener('resize', () => {
-    if(document.activeElement === $('#ans')){
-      setTimeout(() => $('#ans').scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
-    }
-  });
-}
+// 键盘弹起时不主动滚动页面，避免把整页顶出滚动条；菜单保持固定在底部
 
 // 注册 Service Worker（离线缓存；http 局域网下浏览器会跳过，不影响使用）
 if('serviceWorker' in navigator && location.protocol === 'https:'){
