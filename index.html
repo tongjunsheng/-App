@@ -43,6 +43,9 @@
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
     -webkit-text-size-adjust:100%}
   body{min-height:100%;display:block;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:var(--bg-img,none);background-size:cover;background-position:center;
+    opacity:var(--bg-op,.6)}
   input,textarea,select{-webkit-user-select:text;user-select:text}
 
   header{padding:calc(10px + var(--safe-t)) 18px 0;max-width:620px;margin:0 auto;width:100%}
@@ -65,7 +68,11 @@
   body.light .stackA,body.light .stackB{background:#fff;border-color:#fff;box-shadow:0 8px 22px rgba(17,24,39,.06)}
   .card{position:relative;z-index:2;width:100%;max-width:none;margin:0;aspect-ratio:1/1;
     perspective:1400px;-webkit-perspective:1400px}
-  body.light .card{aspect-ratio:2.35/1}
+  /* 键盘弹起时缩小卡片，给输入框留出空间；底部菜单栏保持固定不动 */
+  body.kb-open .cardWrap{max-width:270px;margin-bottom:12px}
+  body.kb-open .meaning{font-size:22px}
+  body.kb-open .backWord{font-size:23px}
+  body.kb-open .backMean{margin-top:8px;font-size:13px}
   .cardInner{position:relative;width:100%;height:100%;transform-style:preserve-3d;
     -webkit-transform-style:preserve-3d;
     transition:transform .58s cubic-bezier(.32,.72,.28,1)}
@@ -140,6 +147,9 @@
   .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
   .panel h3{margin:0 0 10px;font-size:14.5px;font-weight:600;color:var(--txt);display:flex;align-items:center;justify-content:space-between;gap:8px}
   .panel .sub{font-size:12.5px;color:var(--dim);line-height:1.7;margin:-4px 0 12px}
+  .rowChk{display:flex;align-items:center;gap:9px;margin:12px 0 6px;font-size:14px;color:var(--txt);cursor:pointer}
+  .rowChk input{width:18px;height:18px;accent-color:var(--blue);cursor:pointer}
+  .stagePick{display:flex;flex-direction:column;gap:8px;margin:6px 0}
   .inp{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
     font-size:15px;padding:12px 13px;border-radius:11px;outline:none;font-family:inherit;
     margin-bottom:9px;text-align:left}
@@ -179,11 +189,12 @@
     border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:center}
   nav .wrap{display:flex;width:100%;max-width:620px}
   nav button{flex:1;border:0;background:transparent;color:#6f789c;font-size:10.5px;font-family:inherit;
-    display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 2px;cursor:pointer;
-    transition:.15s;letter-spacing:.3px}
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 3px;cursor:pointer;
+    transition:.15s;letter-spacing:.3px;border-radius:14px;margin:0 3px}
   nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;
     stroke-linecap:round;stroke-linejoin:round}
-  nav button.on{color:var(--blue)}
+  nav button.on{color:var(--blue);background:rgba(91,140,255,.13)}
+  body.light nav button.on{background:rgba(59,108,246,.1)}
 
   .toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%) translateY(80px);
     background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:13.5px;
@@ -488,11 +499,22 @@
   <section class="view" id="v-settings">
     <div class="panel">
       <h3>外观</h3>
+      <p class="lbl">主题</p>
       <select id="themeSel">
-        <option value="light">浅色 · 宽卡堆叠（视频同款）</option>
-        <option value="dark">深色 · 方形翻牌</option>
+        <option value="light">浅色 · 明亮卡片</option>
+        <option value="dark">深色 · 方形堆叠卡</option>
       </select>
-      <p class="sub" style="margin:0">浅色：白卡片、露出一叠卡片的边、答完自动下一张；深色：暗底方形卡，答错翻面看答案。</p>
+      <p class="lbl" style="margin-top:12px">背景图片（只存在这台设备上）</p>
+      <input type="file" id="bgFile" accept="image/*">
+      <p class="lbl" style="margin-top:12px">图片透明度 <span id="bgOpVal" style="color:var(--txt)">60%</span></p>
+      <input type="range" id="bgOp" min="10" max="100" step="5">
+      <div class="row">
+        <button class="btn" id="bgClear">移除背景</button>
+        <button class="btn primary" id="bgSave">保存背景</button>
+      </div>
+      <p class="sub" style="margin:10px 0 0">卡片统一为正方形堆叠样式；透明度越低背景越淡、卡片越清晰。</p>
+      <label class="rowChk"><input type="checkbox" id="reviewLoop"> 随机重刷（小词库循环出词）</label>
+      <p class="sub" style="margin-top:6px">开启后不按复习间隔排队，从词库里随机抽词反复巩固，适合词少的时候；对错和等级仍会正常记录。</p>
     </div>
 
     <div class="panel">
@@ -567,7 +589,7 @@
     </button>
     <button data-v="course">
       <svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V17c0 1.2 2.2 2.5 5 2.5s5-1.3 5-2.5v-5.5"/></svg>
-      生存英语
+      课程
     </button>
     <button data-v="words">
       <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
@@ -1047,8 +1069,11 @@ const DEFAULT_CONF = {
   ttsVoice: 'FunAudioLLM/CosyVoice2-0.5B:alex',
   // 在线词库目录（指向仓库里 packs 文件夹的公开地址，结尾不要带斜杠）
   packBase: '',
-  // 外观：light = 浅色极简（视频同款，宽卡 + 堆叠），dark = 深色翻牌
+  // 外观：light 浅色 / dark 深色；可自定义背景图与透明度（本地保存）
   theme: 'light',
+  bgImage: '', bgOp: 60,
+  // 随机重刷：忽略到期/冷却/间隔，小词库循环随机抽词巩固
+  reviewLoop: false,
   // 生存英语各单元练习成绩
   course: {},
   // 在线课程：目录地址 / 拉到的阶段 / 已下载的单元内容 / 上次结果提示
@@ -1113,33 +1138,51 @@ function sortBySeenDue(a, b){
 }
 function pickNext(){
   const t = todayStr();
+  // 随机重刷模式：忽略到期 / 冷却 / 间隔，从词库随机抽，尽量不连出当前这张
+  if(DB.conf.reviewLoop){
+    if(!DB.words.length) return null;
+    const curId = cur && cur.word ? cur.word.id : null;
+    const pool = DB.words.filter(w => w.id !== curId);
+    const arr = pool.length ? pool : DB.words;
+    const w = arr[Math.floor(Math.random() * arr.length)];
+    return { word: w, isNew: !(w.box > 0), loop: true };
+  }
   const cutoff = nowStamp(90);                       // 同一个词 90 秒内不重复出现
   const learned = DB.words.filter(w => w.box !== null && w.box !== undefined);
   const ready = w => !(w.gap > 0);                   // 答错的词先“退到后面”，等 gap 张卡之后再出现
+  const notRecent = w => !w.seen || w.seen < cutoff; // 90 秒内刚出过的不再出
+  const curId = cur && cur.word ? cur.word.id : null;
+  const skipCur = w => w.id === curId;
 
   // 1) 刚答错的词：冷却结束就插回来，优先于新词，保证它真的会重复出现
-  const retry = learned.filter(w => w.retry > 0 && ready(w)).sort(sortBySeenDue)[0];
+  const retry = learned
+    .filter(w => w.retry > 0 && ready(w) && notRecent(w) && !skipCur(w))
+    .sort(sortBySeenDue)[0];
   if(retry) return { word: retry, isNew: false, retry: true };
 
+  // 2) 今天到期的已学词（冷却中 / 刚见过的先排除）
   const due = learned
-    .filter(w => ready(w) && (w.due || '') <= t && (!w.seen || w.seen < cutoff))
+    .filter(w => ready(w) && notRecent(w) && (w.due || '') <= t && !skipCur(w))
     .sort(sortBySeenDue)[0];
   if(due) return { word: due, isNew: false };
 
-  const fresh = DB.words.filter(w => (w.box === null || w.box === undefined) && ready(w))
+  // 3) 新词
+  const fresh = DB.words
+    .filter(w => (w.box === null || w.box === undefined) && ready(w) && notRecent(w) && !skipCur(w))
     .sort((a, b) => a.id - b.id)[0];
   if(fresh) return { word: fresh, isNew: true };
 
-  const again = learned.filter(w => ready(w) && (w.due || '') <= t).sort(sortBySeenDue)[0];
+  // 4) 兜底：到期但 90 秒内刚见过的（仍需冷却结束、不重复当前词）
+  const again = learned
+    .filter(w => ready(w) && (w.due || '') <= t && !skipCur(w))
+    .sort(sortBySeenDue)[0];
   if(again) return { word: again, isNew: false };
 
-  // 全都还在冷却里：挑等得最久的那个，别把页面卡成“刷完了”
-  const wait = learned.filter(w => (w.due || '') <= t).sort((a, b) => (a.gap || 0) - (b.gap || 0))[0];
-  if(wait) return { word: wait, isNew: false };
-  if(DB.words.some(w => w.gap > 0)){
-    const w = DB.words.slice().sort((a, b) => (a.gap || 0) - (b.gap || 0))[0];
-    return { word: w, isNew: !(w.box > 0) };
-  }
+  // 5) 兜底：还在冷却中的词，挑等待最久的先出（排除当前词，避免同一词连刷）
+  const cooling = DB.words
+    .filter(w => w.gap > 0 && !skipCur(w))
+    .sort((a, b) => (a.gap || 0) - (b.gap || 0))[0];
+  if(cooling) return { word: cooling, isNew: !(cooling.box > 0) };
 
   return null;
 }
@@ -1681,7 +1724,7 @@ function renderSent(){
     const n = tokenizeEn(x[0]).length;
     return n >= 3 && n <= 8;
   });
-  if(!pool.length){ toast('还没有可用的句子，先去生存英语加载一课'); closePractice(); return; }
+  if(!pool.length){ toast('还没有可用的句子，先去课程加载一课'); closePractice(); return; }
   let idx = Math.floor(Math.random() * pool.length);
   if(pool.length > 1){ while(idx === pLastSent) idx = Math.floor(Math.random() * pool.length); }
   pLastSent = idx;
@@ -2383,6 +2426,8 @@ const COURSE = [
 let cuDetail = null, cQuiz = null;
 // AI 更新课程的进行态（放在内存里，切 tab 不丢）
 let aiJob = { busy: false, i: 0, total: 0, label: '', made: 0, fails: [] };
+// AI 生成时勾选的阶段（未记录的默认选中）
+let aiSel = {};
 
 /* ===== 阶段 2：出行实务 ===== */
 /* ===== 阶段 2：导游通用业务流程 ===== */
@@ -2935,8 +2980,8 @@ function renderCourse(){
   const pct = Math.round(doneCount / Math.max(units.length, 1) * 100);
 
   let html = '<div class="stageCard">'
-    + '<div class="stitle">生存英语 · 全部课程 <em>' + units.length + ' 个单元</em></div>'
-    + '<p class="sdesc">点阶段标题折叠／展开；点下面「AI 更新课程」，会按你的错词给每个阶段补新单元。</p>'
+    + '<div class="stitle">全部课程 <em>' + units.length + ' 个单元</em></div>'
+    + '<p class="sdesc">点阶段标题折叠／展开；点下面「AI 更新课程」，勾选要生成的阶段，按你的错词补新单元。</p>'
     + '<div class="prog"><i style="width:' + pct + '%"></i></div>'
     + '<p class="sdesc" style="margin-top:8px">已学完 ' + doneCount + ' / ' + units.length + ' 个单元</p>'
     + '</div>';
@@ -2977,10 +3022,20 @@ function renderCourse(){
     html += '</div>';
   });
 
+  const aiStages = stages.filter(s => !s.online);
+  const selCount = aiStages.filter(s => aiSel[s.id] !== false).length;
+  const pickRows = aiStages.map((s, si) => {
+    const sid = s.id || ('st' + si);
+    const checked = aiSel[sid] !== false;
+    return '<label class="rowChk"><input type="checkbox" data-selstage="' + sid + '"' + (checked ? ' checked' : '') + '>'
+      + '阶段 ' + (s.no || si + 1) + ' · ' + esc(s.title) + '</label>';
+  }).join('');
+
   html += '<div class="panel"><h3>课程更新 <span class="badge gray">联网 · AI</span></h3>'
-    + '<p class="sub">点下面的按钮，按你的练习成绩和最常错的词，让大模型给<b>每个阶段各补 2 个新单元</b>（标「AI」的课）。内置课不会动，重生成会替换上一批 AI 课。</p>'
-    + '<button class="btn primary" id="aiPullBtn" data-act="aipull" style="width:100%"' + (aiJob.busy ? ' disabled' : '') + '>'
-    + (aiJob.busy ? '⏳ 生成中 ' + aiJob.i + ' / ' + aiJob.total : '🤖 AI 更新课程（按我的进度）') + '</button>'
+    + '<p class="sub">先勾选要生成的一个或多个阶段，再点按钮；每个选中阶段各补 2 个新单元（标「AI」的课）。内置课不会动，重生成会替换上一批 AI 课。</p>'
+    + '<div class="stagePick">' + pickRows + '</div>'
+    + '<button class="btn primary" id="aiPullBtn" data-act="aipull" style="width:100%;margin-top:10px"' + (aiJob.busy ? ' disabled' : '') + '>'
+    + (aiJob.busy ? '⏳ 生成中 ' + aiJob.i + ' / ' + aiJob.total : '🤖 AI 更新课程（已选 ' + selCount + ' 个阶段）') + '</button>'
     + (aiJob.busy ? '<p class="sub" id="courseTip" style="margin:10px 0 0">' + esc(aiJob.label) + '（可以切到别的页面，回来还在这儿，别关 App）</p>'
       : '<p class="sub" id="courseTip" style="margin:10px 0 0">' + esc(DB.conf.courseTip || '还没更新过。用之前先去「设置 → 大模型讲解」填 Key。') + '</p>')
     + '<details class="adv"><summary>仓库目录更新（可选）</summary>'
@@ -3141,8 +3196,13 @@ function syncAiProgress(){
   const tip = $('#courseTip');
   if(btn){
     btn.disabled = aiJob.busy;
-    btn.textContent = aiJob.busy ? ('⏳ 生成中 ' + aiJob.i + ' / ' + aiJob.total)
-      : '🤖 AI 更新课程（按我的进度）';
+    if(aiJob.busy){
+      btn.textContent = '⏳ 生成中 ' + aiJob.i + ' / ' + aiJob.total;
+    }else{
+      let n = 0;
+      allStages().filter(s => !s.online).forEach(s => { if(aiSel[s.id] !== false) n++; });
+      btn.textContent = '🤖 AI 更新课程（已选 ' + n + ' 个阶段）';
+    }
   }
   if(tip && aiJob.busy) tip.textContent = aiJob.label + '（可以切到别的页面，回来还在这儿，别关 App）';
 }
@@ -3154,7 +3214,8 @@ async function aiUpdateCourses(){
     saveDB(); renderCourse(); toast('先去设置里填大模型 Key');
     return;
   }
-  const stages = allStages().filter(s => !s.online);
+  const stages = allStages().filter(s => !s.online && aiSel[s.id] !== false);
+  if(!stages.length){ toast('先勾选要生成的阶段'); return; }
   const prof = courseProfile();
   DB.conf.aiUnits = DB.conf.aiUnits || {};
   aiJob = { busy: true, i: 0, total: stages.length, label: '准备中…', made: 0, fails: [] };
@@ -3400,6 +3461,15 @@ function renderQuizEnd(){
 }
 
 $('#courseBox').addEventListener('click', function(e){
+  const sel = e.target.closest('[data-selstage]');
+  if(sel){
+    aiSel[sel.dataset.selstage] = sel.checked;
+    let n = 0;
+    allStages().filter(s => !s.online).forEach(s => { if(aiSel[s.id] !== false) n++; });
+    const btn = $('#aiPullBtn');
+    if(btn && !aiJob.busy) btn.textContent = '🤖 AI 更新课程（已选 ' + n + ' 个阶段）';
+    return;
+  }
   const b = e.target.closest('[data-act]');
   if(!b) return;
   const act = b.dataset.act;
@@ -3483,7 +3553,7 @@ function loadNext(){
   cur = pick;
   if(pick.word.retry){ pick.word.retry = 0; saveDB(); }
   $('#tag').style.display = 'inline-block';
-  $('#tag').textContent = pick.isNew ? '新词' : '巩固';
+  $('#tag').textContent = pick.loop ? '重刷' : (pick.isNew ? '新词' : '巩固');
   $('#tag').className = 'tag' + (pick.isNew ? ' new' : '');
   $('#meaning').textContent = pick.word.m;
   $('#hint').textContent = hintOf(pick.word.w);
@@ -3492,11 +3562,21 @@ function loadNext(){
   $('#backEx').textContent = pick.word.ex || '';
   renderBar();
   prefetchAudio(pick.word.w);
-  // 不自动弹键盘：只有用户点输入框、或按「不会」后才处理焦点
+  // 进入背单词自动聚焦输入框，弹起键盘；卡片在键盘弹起时自动缩小
+  if($('#v-study').classList.contains('on')){
+    setTimeout(() => { try{ $('#ans').focus({preventScroll:true}); }catch(e){ $('#ans').focus(); } }, 60);
+  }
 }
 
-/* ---------- 外观：浅色（视频同款） / 深色（翻牌） ---------- */
+/* ---------- 外观：浅色 / 深色 + 自定义背景图 ---------- */
 function isLight(){ return document.body.classList.contains('light'); }
+function applyBg(){
+  const img = DB.conf.bgImage || '';
+  let op = Number(DB.conf.bgOp);
+  if(isNaN(op)) op = 60;
+  document.documentElement.style.setProperty('--bg-img', img ? 'url("' + img + '")' : 'none');
+  document.documentElement.style.setProperty('--bg-op', Math.min(1, Math.max(0.1, op / 100)));
+}
 function applyTheme(){
   const light = (DB.conf.theme || 'light') === 'light';
   document.body.classList.toggle('light', light);
@@ -3504,6 +3584,7 @@ function applyTheme(){
   document.documentElement.style.colorScheme = light ? 'light' : 'dark';
   const meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute('content', light ? '#f6f7f9' : '#0f1220');
+  applyBg();
 }
 
 let autoTimer = null;
@@ -3586,6 +3667,14 @@ $('#shuffleBtn').onclick = () => {
 };
 $('#card').onclick = () => { if(answered) loadNext(); };
 $('#ans').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); submitAnswer(); } });
+$('#ans').addEventListener('focus', () => document.body.classList.add('kb-open'));
+$('#ans').addEventListener('blur', () => document.body.classList.remove('kb-open'));
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', () => {
+    const kbUp = window.visualViewport.height < window.innerHeight - 120;
+    document.body.classList.toggle('kb-open', kbUp);
+  });
+}
 $('#nextBtn').onclick = () => { loadNext(); };
 $('#playAgain').onclick = () => speak(cur && cur.word ? cur.word.w : '');
 $('#backSpeak').onclick = (e) => { e.stopPropagation(); speak(cur && cur.word ? cur.word.w : ''); };
@@ -3967,15 +4056,60 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = DB.conf.theme || 'light';
+  const bgOp = Number(DB.conf.bgOp);
+  $('#bgOp').value = isNaN(bgOp) ? 60 : bgOp;
+  $('#bgOpVal').textContent = (isNaN(bgOp) ? 60 : bgOp) + '%';
+  pendingBg = DB.conf.bgImage || '';
+  $('#reviewLoop').checked = !!DB.conf.reviewLoop;
   $('#aboutBox').textContent = '单词卡 · v4.10.0（听音配对 + 选词拼句）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那个单词会发到语音接口。';
 }
+let pendingBg = '';
 $('#themeSel').onchange = () => {
   DB.conf.theme = $('#themeSel').value;
   saveDB();
   applyTheme();
   loadNext();
-  toast(DB.conf.theme === 'light' ? '已切到浅色（视频同款）' : '已切到深色翻牌');
+  toast(DB.conf.theme === 'light' ? '已切到浅色' : '已切到深色');
+};
+$('#reviewLoop').onchange = () => {
+  DB.conf.reviewLoop = $('#reviewLoop').checked;
+  saveDB();
+  loadNext();
+  toast(DB.conf.reviewLoop ? '已开启随机重刷' : '已恢复按间隔复习');
+};
+$('#bgOp').oninput = e => { $('#bgOpVal').textContent = e.target.value + '%'; };
+$('#bgFile').onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 1000;
+      let w = img.width, h = img.height;
+      if(w > max || h > max){ const k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      pendingBg = c.toDataURL('image/jpeg', 0.8);
+      toast('已选图片，点「保存背景」生效');
+    };
+    img.src = String(r.result || '');
+  };
+  r.readAsDataURL(f);
+};
+$('#bgSave').onclick = () => {
+  DB.conf.bgImage = pendingBg;
+  DB.conf.bgOp = Number($('#bgOp').value) || 60;
+  saveDB(); applyBg(); toast('背景已保存');
+};
+$('#bgClear').onclick = () => {
+  pendingBg = '';
+  DB.conf.bgImage = '';
+  saveDB(); applyBg();
+  if($('#bgFile')) $('#bgFile').value = '';
+  toast('已移除背景图');
 };
 $('#rate').oninput = e => { $('#rateVal').textContent = e.target.value + '%'; };
 $('#testVoice').onclick = () => {
