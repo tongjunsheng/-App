@@ -1556,7 +1556,9 @@ function sysSpeak(text){
 
 /* ==================== 练习：听音配对 / 选词拼句 ==================== */
 let pMode = '', pWords = [], pLeftSel = null, pMatched = 0;
+let pTargets = [], pUnits = [];
 let pCurSent = null, pChips = [], pOrder = [], pRound = 0, pLastSent = -1;
+let pPunctReminder = false;
 
 function pShuffle(arr){
   const a = arr.slice();
@@ -1660,6 +1662,17 @@ function renderMatch(){
 }
 
 /* ---------- 选词拼句 ---------- */
+function punctZh(en, zh){
+  let z = String(zh || '').trim().replace(/[。！？!?.，,、"“”'’\s]+$/, '');
+  let mark = '。';
+  const e = String(en || '').trim();
+  if(/\?["'”’)]?$/.test(e)) mark = '？';
+  else if(/!["'”’)]?$/.test(e)) mark = '！';
+  else if(/\.["'”’)]?$/.test(e)) mark = '。';
+  if(/[？！。]$/.test(z)) return z;
+  return z + mark;
+}
+
 function renderSent(){
   const body = $('#pBody');
   let pool = sentencePool().filter(x => {
@@ -1670,8 +1683,8 @@ function renderSent(){
   let idx = Math.floor(Math.random() * pool.length);
   if(pool.length > 1){ while(idx === pLastSent) idx = Math.floor(Math.random() * pool.length); }
   pLastSent = idx;
-  pCurSent = pool[idx];
-  const [en, zh] = pCurSent;
+  pCurSent = [en, punctZh(en, zh)];
+  const zhShown = pCurSent[1];
   const targets = tokenizeEn(en);
   if(targets.length < 3){ renderSent(); return; }
 
@@ -1694,7 +1707,7 @@ function renderSent(){
   dist.forEach((t, i) => pChips.push({ uid: 'd' + i, text: t, idx: -1 }));
   pChips = pShuffle(pChips);
   pOrder = [];
-  drawSent(body, en, zh);
+  drawSent(body, en, zhShown);
 }
 
 function drawSent(body, en, zh){
@@ -1739,12 +1752,166 @@ function courseWordMap(){
   courseWordMapCache = map;
   return map;
 }
+const COMMON_GLOSS = {
+  'is':'是','are':'是','am':'是','was':'是（过去）','were':'是（过去）',
+  'i':'我','you':'你；你们','we':'我们','he':'他','she':'她','it':'它','they':'他们',
+  'me':'我（宾格）','us':'我们（宾格）','him':'他（宾格）','her':'她（宾格）','them':'他们（宾格）',
+  'my':'我的','your':'你的；你们的','his':'他的','her':'她的','our':'我们的','their':'他们的',
+  'the':'（定冠词）','a':'一个','an':'一个',
+  'and':'和','but':'但是','or':'或者','not':'不','no':'不','yes':'是',
+  'of':'…的','to':'到；给','in':'在…里','on':'在…上','at':'在','for':'为了；给','with':'和；用','from':'从',
+  'this':'这','that':'那','these':'这些','those':'那些',
+  'have':'有','has':'有','do':'做','does':'做','will':'将','can':'能','could':'能；可以','would':'会；愿意','should':'应该','may':'可以；可能','might':'可能',
+  'here':'这里','there':'那里','how':'怎样','what':'什么','where':'哪里','when':'什么时候','why':'为什么','who':'谁',
+  'name':'名字','thank':'谢谢','welcome':'欢迎','menu':'菜单','breakfast':'早餐','included':'包含在内',
+  'ticket':'票','until':'直到','leave':'离开','museum':'博物馆','open':'开放的','monday':'周一','tomorrow':'明天',
+  'hotel':'酒店','first':'第一','time':'时间','meet':'见面','guide':'导游','tour':'旅行','dinner':'晚餐','lunch':'午餐',
+  'keep':'保留；存放','luggage':'行李','baggage':'行李','bag':'包','afternoon':'下午','morning':'上午','help':'帮助','wait':'等待','minute':'分钟','hour':'小时','day':'天','today':'今天',
+  'please':'请','need':'需要','receipt':'收据；发票','bill':'账单','water':'水','rice':'米饭','bed':'床','form':'表格','passport':'护照','hospital':'医院','police':'警察','missing':'走失的','attention':'注意',
+  'lets':'让我们','let\'s':'让我们','north':'北方的','gate':'大门',
+  // 基础常用动词 / 形容词 / 名词
+  'swim':'游泳','swimming':'游泳','danger':'危险','dangerous':'危险的','safe':'安全的','it':'它；这','its':'它的；这是','it\'s':'它是；这是',
+  'afraid':'害怕的','tired':'累的','hungry':'饿的','thirsty':'渴的','hot':'热的；辣的','cold':'冷的','warm':'暖和的','cool':'凉的；酷的','big':'大的','small':'小的',
+  'good':'好的','bad':'坏的','new':'新的','old':'旧的；老的','young':'年轻的','long':'长的','short':'短的；矮的','high':'高的','low':'低的','fast':'快的','slow':'慢的',
+  'easy':'容易的','hard':'困难的；硬的','busy':'忙的','free':'免费的；空闲的','many':'许多','much':'许多','some':'一些','any':'任何；一些','all':'所有','each':'每个','other':'其他的',
+  'same':'相同的','different':'不同的','right':'右边；正确的','left':'左边','next':'下一个','last':'上一个；最后的','only':'只','also':'也','very':'很','too':'也；太','so':'所以；这么',
+  'about':'关于','after':'在…之后','before':'在…之前','between':'在…之间','under':'在…下面','over':'在…上面','up':'向上','down':'向下','out':'出去','off':'离开；关闭','again':'再一次',
+  'still':'仍然','now':'现在','then':'然后','today':'今天','tonight':'今晚','yesterday':'昨天','evening':'晚上','night':'夜晚','week':'周','month':'月','year':'年','place':'地方',
+  'way':'路；方式','thing':'东西；事情','people':'人们','man':'男人','woman':'女人','child':'孩子','friend':'朋友','family':'家庭','car':'汽车','bus':'公交车','train':'火车',
+  'taxi':'出租车','plane':'飞机','ship':'轮船','bike':'自行车','road':'路','street':'街道','map':'地图','price':'价格','money':'钱','number':'号码','question':'问题','answer':'答案；回答',
+  'word':'单词','speak':'说（语言）','say':'说','tell':'告诉','ask':'问','know':'知道','think':'认为；想','want':'想要','like':'喜欢','love':'爱','see':'看见','look':'看','watch':'观看',
+  'read':'读','write':'写','give':'给','take':'拿；带','get':'得到','make':'做；制作','go':'去','come':'来','stay':'停留','stop':'停止；车站','start':'开始','open':'打开；开放的','close':'关闭',
+  'buy':'买','sell':'卖','pay':'付款','order':'点（餐）；订单','eat':'吃','drink':'喝','sleep':'睡觉','walk':'走路','run':'跑','sit':'坐','stand':'站','ride':'骑','drive':'开车',
+  'fly':'飞','jump':'跳','help':'帮助','sorry':'抱歉的','excuse':'原谅','fine':'好的；身体好','okay':'好的','hello':'你好','goodbye':'再见','breakfast':'早餐','lunch':'午餐','dinner':'晚餐',
+  'tea':'茶','coffee':'咖啡','juice':'果汁','bread':'面包','fruit':'水果','vegetable':'蔬菜','meat':'肉','chicken':'鸡肉；鸡','fish':'鱼','room':'房间','key':'钥匙','towel':'毛巾',
+  'shower':'淋浴','toilet':'厕所','airport':'机场','station':'车站','platform':'站台','tourist':'游客','passenger':'乘客','driver':'司机','doctor':'医生','medicine':'药','nurse':'护士',
+  'sign':'标志；签名','direction':'方向','straight':'直地','corner':'拐角','bridge':'桥','river':'河','lake':'湖','sea':'海','mountain':'山','park':'公园','garden':'花园',
+  'museum':'博物馆','palace':'宫殿','square':'广场','market':'市场','shop':'商店','restaurant':'餐馆','cafe':'咖啡馆','bank':'银行','phone':'电话','address':'地址','camera':'相机',
+  'photo':'照片','picture':'图画','cash':'现金','card':'卡片','yuan':'元','change':'零钱；改变','cheap':'便宜的','expensive':'贵的','tip':'小费'
+};
 function wordMeaning(w){
   const n = String(w || '').toLowerCase().replace(/[^\w']/g, '');
   if(!n) return '';
   const hit = DB.words.find(x => x.w && String(x.w).toLowerCase().replace(/[^\w']/g, '') === n);
   if(hit) return hit.m;
-  return courseWordMap()[n] || '';
+  if(courseWordMap()[n]) return courseWordMap()[n];
+  if(COMMON_GLOSS[n]) return COMMON_GLOSS[n];
+  // 简单词形回退：复数 / 过去式 / 现在分词
+  const stem = n.replace(/(ies)$/, 'y').replace(/(es|s|ed|ing)$/, '');
+  if(stem && stem !== n){
+    if(courseWordMap()[stem]) return courseWordMap()[stem];
+    if(COMMON_GLOSS[stem]) return COMMON_GLOSS[stem];
+  }
+  return '';
+}
+
+function phraseKey(s){
+  return String(s || '').toLowerCase().replace(/[^\w' ]/g, '').replace(/\s+/g, ' ').trim();
+}
+let phraseDictCache = null;
+function phraseDict(){
+  if(phraseDictCache) return phraseDictCache;
+  const dict = {};
+  const add = (w, m) => {
+    if(!w || !m) return;
+    const len = String(w).trim().split(/\s+/).length;
+    if(len >= 2) dict[phraseKey(w)] = { m, len };
+  };
+  DB.words.forEach(x => add(x.w, x.m));
+  allStages().forEach(s => (s.units || []).forEach(u => {
+    const uu = unitById(u.id);
+    (uu.words || []).forEach(p => add(p[0], p[1]));
+  }));
+  phraseDictCache = dict;
+  return dict;
+}
+// 把句子切成语义单元：连续多个词若在短语表里，合并成一个短语整体解释
+function segmentUnits(tokens){
+  const dict = phraseDict();
+  const units = [];
+  let i = 0;
+  while(i < tokens.length){
+    let hit = null;
+    for(let L = Math.min(3, tokens.length - i); L >= 2; L--){
+      const phrase = tokens.slice(i, i + L).join(' ');
+      const key = phraseKey(phrase);
+      if(dict[key]){ hit = { text: phrase, m: dict[key].m, len: L }; break; }
+    }
+    if(hit){ units.push(hit); i += hit.len; }
+    else{ units.push({ text: tokens[i], m: wordMeaning(tokens[i]) }); i++; }
+  }
+  return units;
+}
+
+// 本地词典查不到时，复用已配置的大模型接口取简洁中文释义；结果缓存并回写词库
+const glossCache = {};
+const glossPending = {};
+function saveGlossToBank(text, gloss){
+  const w = String(text || '').trim();
+  if(!w || !gloss) return;
+  const n = String(w).toLowerCase();
+  const hit = DB.words.find(x => String(x.w || '').toLowerCase() === n);
+  if(hit){ if(!hit.m) hit.m = gloss; }
+  else{
+    DB.words.push({
+      id: DB.seq++, w, m: gloss, ex: '',
+      box: null, due: null, ok: 0, bad: 0, seen: null, ts: nowStamp(0), gap: 3, retry: 0
+    });
+  }
+  saveDB();
+}
+async function onlineGloss(text){
+  const key = phraseKey(text);
+  if(!key) return '';
+  if(glossCache[key] !== undefined) return glossCache[key];
+  if(glossPending[key]) return glossPending[key];
+  if(!(DB.conf.llmKey || '').trim()){ glossCache[key] = ''; return ''; }
+  const job = (async () => {
+    try{
+      const base = (DB.conf.llmBase || DEFAULT_CONF.llmBase).replace(/\/+$/, '');
+      const res = await fetch(base + '/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (DB.conf.llmKey || '').trim() },
+        body: JSON.stringify({
+          model: DB.conf.llmModel || 'deepseek-chat',
+          messages: [
+            { role: 'system', content: '你是英汉词典。把用户给的英文单词或短语翻译成最贴合常用义的简洁中文释义；只输出释义本身，不要输出英文、例句、词性、解释或括号。' },
+            { role: 'user', content: String(text || '').trim() }
+          ],
+          temperature: 0.2,
+          max_tokens: 40
+        })
+      });
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      let c = (((data.choices || [])[0] || {}).message || {}).content || '';
+      c = c.trim().replace(/^["'「『(（]+|["'」』)）]+$/g, '').trim();
+      glossCache[key] = c || '';
+      if(c) saveGlossToBank(text, c);
+      return glossCache[key];
+    }catch(e){
+      glossCache[key] = '';
+      return '';
+    }finally{
+      delete glossPending[key];
+    }
+  })();
+  glossPending[key] = job;
+  return job;
+}
+
+async function fillUnitGloss(){
+  $$('.wunit').forEach(btn => {
+    const i = Number(btn.dataset.i);
+    const u = pUnits[i];
+    if(!u || u.m) return;
+    onlineGloss(u.text).then(g => {
+      if(!g) return;
+      u.m = g;
+      const wm = btn.querySelector('.wm');
+      if(wm) wm.textContent = g;
+    });
+  });
 }
 
 function checkSent(body, en, zh){
@@ -1752,42 +1919,74 @@ function checkSent(body, en, zh){
   const norm = s => s.toLowerCase().replace(/[^\w']/g, '');
   const ok = pOrder.length === targets.length &&
     pOrder.every((c, i) => c.idx === i && norm(c.text) === norm(targets[i]));
+  // 标点不参与判分：原句句末有标点就给个温和提醒
+  pPunctReminder = /[.!?]["'”’)]?$/.test(String(en || '').trim());
   if(ok){ playFeedback(true); speak(en); } else { playFeedback(false); }
   renderSentResult(ok, en, zh, targets);
 }
 
+function grammarHint(t, toks, i){
+  const clean = s => String(s || '').toLowerCase().replace(/[^\w']/g, '');
+  const prev = i > 0 ? clean(toks[i - 1]) : '';
+  const low = clean(t);
+  if(!low) return '';
+  if(prev === 'to') return 'to 后面接动词原形，构成不定式';
+  if(['can','could','should','must','will','would','may','might','shall'].includes(prev))
+    return '情态动词后面必须接动词原形';
+  if(['a','an','the'].includes(prev)) return '冠词后面通常接名词（或名词短语）';
+  if(['is','are','was','were','be','am'].includes(prev))
+    return 'be 动词后面接形容词、名词或分词';
+  if(['and','or'].includes(prev)) return '并列连词前后的词性、形式要保持一致';
+  if(/ing$/.test(low)) return '这里用 -ing 形式（动名词或现在分词）';
+  if(/ed$/.test(low)) return '这里用动词过去式或过去分词';
+  if(/s$/.test(low) && !/ss$/.test(low) && !/us$/.test(low)) return '这里是名词复数形式';
+  if(['i','you','he','she','it','we','they'].includes(low)) return '这里需要人称代词作主语';
+  return '';
+}
+
 function renderSentResult(ok, en, zh, targets){
   const body = $('#pBody');
+  pTargets = targets;
   let html;
   if(ok){
-    const units = targets.map((t, i) => {
-      const m = wordMeaning(t);
-      return '<button class="wunit" data-i="' + i + '">'
-        + '<span class="ww">' + escapeHtml(t) + '</span>'
-        + '<span class="wm">' + (m ? escapeHtml(m) : '—') + '</span></button>';
+    pUnits = segmentUnits(targets);
+    const units = pUnits.map((u, i) => {
+      return '<button type="button" class="wunit" data-i="' + i + '" onclick="practiceTapWord(this,' + i + ')">'
+        + '<span class="ww">' + escapeHtml(u.text) + '</span>'
+        + '<span class="wm">' + (u.m ? escapeHtml(u.m) : '—') + '</span></button>';
     }).join('');
+    const punctNote = pPunctReminder ? '<div class="pTip" style="color:#b8860b">💡 句子拼对了，记得句末加上标点（. / ! / ?）。</div>' : '';
     html = '<div class="panel"><h3>✅ 好棒！句子拼对了</h3>'
       + '<div class="pTip">中文：' + escapeHtml(zh) + '</div>'
+      + punctNote
       + '<div class="sentEn">' + escapeHtml(en) + '</div>'
       + '<div class="wordFlow">' + units + '</div></div>'
       + '<div class="row"><button class="btn primary" id="pNext">下一题</button></div>';
   }else{
     const norm = s => s.toLowerCase().replace(/[^\w']/g, '');
+    const fmtW = t => {
+      const m = wordMeaning(t);
+      return '「' + escapeHtml(t) + '」' + (m ? '（' + escapeHtml(m) + '）' : '');
+    };
     const lines = [];
     targets.forEach((t, i) => {
       const cur = pOrder[i];
       if(cur && norm(cur.text) !== norm(t)){
-        lines.push('第 ' + (i + 1) + ' 个词应为「' + escapeHtml(t) + '」，你选了「' + escapeHtml(cur.text) + '」');
+        const cm = wordMeaning(cur.text);
+        let line = '第 ' + (i + 1) + ' 个词应为 ' + fmtW(t) + '，你选了「' + escapeHtml(cur.text) + '」' + (cm ? '（' + escapeHtml(cm) + '）' : '');
+        const g = grammarHint(t, targets, i);
+        if(g) line += '。语法：' + g;
+        lines.push(line);
       }
     });
     const chosenNorm = pOrder.map(c => norm(c.text));
     if(pOrder.length < targets.length){
       const missing = targets.filter(t => !chosenNorm.includes(norm(t)));
-      if(missing.length) lines.push('少了 ' + (targets.length - pOrder.length) + ' 个词：' + escapeHtml(missing.join('、')));
+      if(missing.length) lines.push('少了 ' + (targets.length - pOrder.length) + ' 个词：' + missing.map(fmtW).join('、'));
     }
     if(pOrder.length > targets.length){
       const extra = pOrder.filter(c => c.idx === -1);
-      if(extra.length) lines.push('多了 ' + (pOrder.length - targets.length) + ' 个干扰词：' + escapeHtml(extra.map(c => c.text).join('、')));
+      if(extra.length) lines.push('多了 ' + (pOrder.length - targets.length) + ' 个干扰词：' + extra.map(c => '「' + escapeHtml(c.text) + '」').join('、'));
     }
     if(!lines.length) lines.push('顺序或词和正确句子不一致，对照下面的句子再看一看。');
     const err = lines.map(l => '<li>' + l + '</li>').join('');
@@ -1801,14 +2000,17 @@ function renderSentResult(ok, en, zh, targets){
       + '<div class="row"><button class="btn primary" id="pNext">下一题</button></div>';
   }
   body.innerHTML = html;
-  body.querySelectorAll('.wunit').forEach(btn => {
-    btn.onclick = () => {
-      const i = Number(btn.dataset.i);
-      speak(targets[i]);
-      btn.classList.toggle('on');
-    };
-  });
+  if(ok) fillUnitGloss();
   $('#pNext').onclick = startRound;
+}
+
+let lastUnitTap = 0;
+function practiceTapWord(btn, i){
+  const now = Date.now();
+  if(now - lastUnitTap < 200) return;
+  lastUnitTap = now;
+  if(pUnits[i]) speak(pUnits[i].text);
+  btn.classList.toggle('on');
 }
 
 function pDonePanel(msg){
