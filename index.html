@@ -4682,7 +4682,7 @@ function curTheme(){
   const t = DB.conf && DB.conf.theme;
   return THEMES[t] ? t : 'light';
 }
-function isLight(){ return curTheme() !== 'dark'; }
+function isLight(){ return true; }
 function sysDark(){
   try{ return false; }
   catch(e){ return false; }
@@ -4735,43 +4735,17 @@ function submitAnswer(forceWrong){
   card.classList.remove('ok', 'no', 'flip');
   $('#submit').classList.remove('ready');
 
-  if(isLight()){
-    // 浅色模式：照视频来，卡片整块变色 + 直接把答案顶上来，然后自动下一张
-    card.classList.add(ok ? 'ok' : 'no');
-    $('#tag').textContent = ok ? '✔ 正确' : '正确答案';
-    $('#tag').className = 'tag';
-    $('#meaning').textContent = w.w;
-    $('#hint').textContent = w.m + (w.ex ? ' · ' + w.ex : '');
-    $('#fb').classList.remove('on');
-    speak(w.w);
-    clearTimeout(autoTimer);
-    autoTimer = setTimeout(() => { if(answered) loadNext(); }, ok ? 1500 : 2800);
-    renderBar();
-    return;
-  }
-
-  // 深色模式：答对变绿，答错翻牌看背面
-  if(ok){
-    card.classList.add('ok');
-    setTimeout(() => speak(w.w), 120);
-  }else{
-    card.classList.add('no');
-    setTimeout(() => card.classList.add('flip'), 110);
-    setTimeout(() => speak(w.w), 560);          // 翻到背面再说，听着才对得上
-  }
-
-  const fb = $('#fb');
-  fb.classList.add('on');
-  fb.classList.toggle('ok', ok);
-  fb.classList.toggle('no', !ok);
-  $('#fbHead').textContent = ok ? '✅ 对了' : '❌ 正确答案';
-  $('#fbAns').textContent = w.w;
-  $('#fbMine').textContent = ok ? '' : (forceWrong ? '这个先记下，一会儿再考你' : ('你写的是：' + val));
-  $('#fbEx').textContent = w.ex || '';
-  $('#explain').classList.remove('on');
-  $('#explain').textContent = '';
+  // 三套主题共用同一套卡片逻辑：整块变色 + 直接把答案顶上来，然后自动下一张，不翻牌
+  card.classList.add(ok ? 'ok' : 'no');
+  $('#tag').textContent = ok ? '✔ 正确' : '正确答案';
+  $('#tag').className = 'tag';
+  $('#meaning').textContent = w.w;
+  $('#hint').textContent = w.m + (w.ex ? ' · ' + w.ex : '');
+  $('#fb').classList.remove('on');
+  speak(w.w);
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => { if(answered) loadNext(); }, ok ? 1500 : 2800);
   renderBar();
-  $('#nextBtn').scrollIntoView({block:'nearest', behavior:'smooth'});
 }
 
 $('#submit').onclick = () => submitAnswer(false);
@@ -5947,7 +5921,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '单词卡 · v6.5.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '单词卡 · v6.5.1（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。';
 
@@ -5960,7 +5934,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.5.0');
+  set('rvVer', 'v6.5.1');
 }
 $('#themeSel').onchange = () => {
   DB.conf.theme = $('#themeSel').value;
