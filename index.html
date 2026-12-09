@@ -31,13 +31,9 @@
   body.light .panel{background:#fff;border-color:#ebedf1}
   body.light .btn.ghost{background:#eef0f4;color:#6b7280;border:0}
   body.light .card .face{background:#fff;border-color:#fff;box-shadow:0 10px 30px rgba(17,24,39,.08)}
-  body.light .meaning{color:#111827;font-weight:700;font-size:36px}
   body.light .hint{color:#9aa3b2;letter-spacing:.5px}
   body.light .tag{background:#eef1f6;color:#5b6478}
-  body.light #ans{background:#f1f2f5;border:0;text-align:left;font-size:16.5px;padding:15px 16px}
-  body.light #ans:focus{border:0;box-shadow:0 0 0 2px rgba(59,108,246,.25)}
   body.light .toast{background:#111827;color:#fff;border:0}
-  body.light .fb{display:none!important}
   body.light .explain{background:#f0f5ff;color:#2b3a55}
   body.light .backMean{color:#5b6577}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -73,9 +69,8 @@
   .stackA{transform:translateY(9px) scale(.963);opacity:.55}
   .stackB{transform:translateY(17px) scale(.926);opacity:.3}
   body.light .stackA,body.light .stackB{background:#fff;border-color:#fff;box-shadow:0 8px 22px rgba(17,24,39,.06)}
-  .card{position:relative;z-index:2;width:100%;max-width:none;margin:0;aspect-ratio:1/1;
+  .card{position:relative;z-index:2;width:100%;max-width:none;margin:0;aspect-ratio:2.35/1;
     perspective:1400px;-webkit-perspective:1400px}
-  body.light .card{aspect-ratio:2.35/1}
   .cardInner{position:relative;width:100%;height:100%;transform-style:preserve-3d;
     -webkit-transform-style:preserve-3d;
     transition:transform .58s cubic-bezier(.32,.72,.28,1)}
@@ -104,15 +99,16 @@
   .backEx{margin-top:12px;font-size:12.5px;color:var(--dim);line-height:1.6;word-break:break-word}
   .backSpeak{margin-top:16px;background:rgba(91,140,255,.15);border:0;color:var(--blue);
     border-radius:12px;padding:9px 18px;font-size:14px;font-family:inherit;cursor:pointer}
-  .meaning{font-size:27px;font-weight:600;line-height:1.45;letter-spacing:.3px;word-break:break-word}
+  .meaning{font-size:36px;font-weight:700;line-height:1.35;letter-spacing:.3px;word-break:break-word}
   .hint{margin-top:10px;font-size:13px;color:var(--dim);letter-spacing:1px;min-height:18px}
   .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;
     background:rgba(91,140,255,.15);color:var(--blue);margin-bottom:12px}
   .tag.new{background:rgba(255,197,92,.15);color:var(--gold)}
 
-  input[type=text],#ans{width:100%;background:var(--card2);border:2px solid var(--line);color:var(--txt);
-    font-size:20px;padding:14px 16px;border-radius:14px;outline:none;font-family:inherit;
-    text-align:center;letter-spacing:.5px}
+  input[type=text],#ans{width:100%;background:var(--card2);border:0;color:var(--txt);
+    font-size:16.5px;padding:15px 16px;border-radius:14px;outline:none;font-family:inherit;
+    text-align:left;letter-spacing:.5px;transition:box-shadow .18s}
+  input[type=text]:focus,#ans:focus{box-shadow:0 0 0 2px rgba(59,108,246,.28)}
   #ans:focus{border-color:var(--blue)}
   .row{display:flex;gap:10px;margin-top:12px}
   #shuffleBtn{flex:0 0 58px;font-size:20px;line-height:1;color:var(--blue)}
@@ -128,7 +124,7 @@
   .btn:active{transform:scale(.98);opacity:.9}
   .btn:disabled{opacity:.45}
 
-  .fb{border-radius:18px;padding:16px;margin-bottom:14px;display:none}
+  .fb{border-radius:18px;padding:16px;margin-bottom:14px;display:none!important}
   .fb.on{display:block}
   .fb.ok{background:rgba(37,208,122,.12);border:1px solid rgba(37,208,122,.4)}
   .fb.no{background:rgba(255,95,109,.1);border:1px solid rgba(255,95,109,.35)}
@@ -5893,7 +5889,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = DB.conf.theme || 'auto';
-  $('#aboutBox').textContent = '单词卡 · v6.1.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '单词卡 · v6.3.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。';
 
@@ -5906,7 +5902,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.1.0');
+  set('rvVer', 'v6.3.0');
 }
 $('#themeSel').onchange = () => {
   DB.conf.theme = $('#themeSel').value;
