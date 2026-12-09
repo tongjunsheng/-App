@@ -157,8 +157,42 @@
     color:var(--txt);font-size:13.5px;padding:11px 13px;border-radius:11px;outline:none;
     font-family:ui-monospace,Consolas,monospace;resize:vertical;margin-bottom:9px}
   select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
-    font-size:15px;padding:12px 13px;border-radius:11px;outline:none;font-family:inherit;margin-bottom:9px;
-    -webkit-appearance:none;appearance:none}
+    font-size:15px;padding:12px 38px 12px 13px;border-radius:11px;outline:none;font-family:inherit;margin-bottom:9px;
+    -webkit-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b93a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;background-size:17px 17px}
+
+  /* ---------- iOS 风格滚轮选择器 ---------- */
+  .pkMask{position:fixed;inset:0;z-index:200;background:rgba(8,10,20,.42);
+    opacity:0;pointer-events:none;transition:opacity .22s ease}
+  .pkMask.on{opacity:1;pointer-events:auto}
+  .pkSheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);
+    border-radius:22px 22px 0 0;padding-bottom:calc(6px + var(--safe-b));
+    transform:translateY(102%);transition:transform .3s cubic-bezier(.32,.72,0,1);
+    box-shadow:0 -8px 40px rgba(0,0,0,.18)}
+  .pkMask.on .pkSheet{transform:none}
+  .pkBar{display:flex;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .pkBar b{flex:1;text-align:center;font-size:14px;font-weight:600;color:var(--txt);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pkBar button{border:0;background:transparent;font-family:inherit;font-size:15.5px;
+    padding:9px 12px;cursor:pointer}
+  .pkBar #pkCancel{color:var(--dim)}
+  .pkBar #pkOk{color:var(--blue);font-weight:600}
+  .pkWheel{position:relative;height:216px;overflow:hidden;margin-top:2px}
+  .pkHi{position:absolute;left:10px;right:10px;top:50%;height:44px;margin-top:-22px;
+    border-radius:11px;background:var(--card2);pointer-events:none;z-index:0}
+  .pkList{position:relative;z-index:1;height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;
+    padding:0;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;scrollbar-width:none}
+  .pkList::-webkit-scrollbar{display:none}
+  .pkPad{height:86px}
+  .pkItem{height:44px;line-height:44px;text-align:center;font-size:17px;color:var(--dim);
+    scroll-snap-align:center;transition:color .16s,transform .16s;padding:0 16px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pkItem.on{color:var(--txt);font-weight:600;transform:scale(1.03)}
+  .pkWheel .fadeTop,.pkWheel .fadeBot{position:absolute;left:0;right:0;height:72px;z-index:2;pointer-events:none}
+  .pkWheel .fadeTop{top:0;background:linear-gradient(var(--card),rgba(0,0,0,0))}
+  .pkWheel .fadeBot{bottom:0;background:linear-gradient(rgba(0,0,0,0),var(--card))}
   .lbl{font-size:12px;color:var(--dim);margin:0 0 6px 2px;display:block}
   input[type=range]{width:100%;accent-color:var(--blue);margin:4px 0 10px}
   input[type=file]{font-size:13px}
@@ -540,7 +574,7 @@
     </div>
     <div class="bar"><span id="todayBar">今日 0 / 20</span><span id="queueBar"></span></div>
     <div class="langRow">
-      <select id="langSel" class="langSel" aria-label="学习语言"></select>
+      <select id="langSel" class="langSel" aria-label="学习语言" data-pk="学习语言"></select>
     </div>
     <div class="prog" style="margin-bottom:14px"><i id="dayProg"></i></div>
     </div>
@@ -571,7 +605,6 @@
              autocapitalize="none" spellcheck="false" enterkeyhint="done">
       <div class="row">
         <button class="btn ghost" id="shuffleBtn" title="换一个">⟳</button>
-        <button class="btn ghost" id="dunno">不会</button>
         <button class="btn" id="submit">检查</button>
       </div>
     </div>
@@ -1022,6 +1055,22 @@
 </nav>
 
 <div class="toast" id="toast"></div>
+
+<div class="pkMask" id="pkMask">
+  <div class="pkSheet">
+    <div class="pkBar">
+      <button id="pkCancel">取消</button>
+      <b id="pkTitle">选择</b>
+      <button id="pkOk">完成</button>
+    </div>
+    <div class="pkWheel">
+      <div class="pkHi"></div>
+      <div class="pkList" id="pkList"></div>
+      <div class="fadeTop"></div>
+      <div class="fadeBot"></div>
+    </div>
+  </div>
+</div>
 
 <!-- ============ 内置词包（纯文本，运行时用同一套解析器读入） ============ -->
 <script type="text/plain" id="pack-travel">
@@ -4672,8 +4721,7 @@ function submitAnswer(forceWrong){
 }
 
 $('#submit').onclick = () => submitAnswer(false);
-$('#dunno').onclick = () => submitAnswer(true);
-$('#ans').addEventListener('input', () => {
+  $('#ans').addEventListener('input', () => {
   $('#submit').classList.toggle('ready', !!$('#ans').value.trim());
 });
 $('#shuffleBtn').onclick = () => {
@@ -5929,6 +5977,102 @@ $('#saveLLM').onclick = () => {
   saveDB();
   toast('已保存');
 };
+
+/* ==================== iOS 风格滚轮选择器 ==================== */
+const PK_ITEM = 44;
+const pkMaskEl = $('#pkMask'), pkListEl = $('#pkList'), pkTitleEl = $('#pkTitle');
+let pkTarget = null, pkIdx = 0, pkOn = false;
+
+function pkTitleOf(sel){
+  if(sel.dataset && sel.dataset.pk) return sel.dataset.pk;
+  const panel = sel.closest('.panel');
+  const h = panel && panel.querySelector('h3');
+  if(h){
+    const t = h.textContent.replace(/[（(].*?[)）]/g, '').trim();
+    if(t) return t;
+  }
+  const head = sel.closest('#sub');
+  if(head) return $('#subTitle') ? $('#subTitle').textContent : '请选择';
+  return '请选择';
+}
+
+function pkPaint(i){
+  pkIdx = i;
+  if(!pkListEl) return;
+  const items = pkListEl.querySelectorAll('.pkItem');
+  for(let k = 0; k < items.length; k++) items[k].classList.toggle('on', k === i);
+}
+
+function openPicker(sel){
+  if(!sel || sel.disabled) return;
+  if(pkOn && pkTarget === sel) return;
+  if(pkOn) closePicker(false);
+  const items = Array.from(sel.options).map(o => ({ v: o.value, t: (o.textContent || '').trim() }));
+  if(!items.length) return;
+  pkTarget = sel;
+  pkListEl.innerHTML = '<div class="pkPad"></div>'
+    + items.map(it => '<div class="pkItem">' + it.t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>').join('')
+    + '<div class="pkPad"></div>';
+  pkTitleEl.textContent = pkTitleOf(sel);
+  pkMaskEl.classList.add('on');
+  pkOn = true;
+  const cur = Math.max(0, sel.selectedIndex);
+  pkListEl.scrollTop = cur * PK_ITEM;
+  pkPaint(cur);
+}
+
+function closePicker(apply){
+  if(!pkOn) return;
+  pkOn = false;
+  pkMaskEl.classList.remove('on');
+  const sel = pkTarget, idx = pkIdx;
+  pkTarget = null;
+  if(!apply || !sel) return;
+  const opt = sel.options[idx];
+  if(!opt) return;
+  if(sel.value !== opt.value){
+    sel.value = opt.value;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }else{
+    sel.selectedIndex = idx;
+  }
+}
+
+if(pkListEl){
+  let pkT = 0;
+  pkListEl.addEventListener('scroll', () => {
+    clearTimeout(pkT);
+    pkT = setTimeout(() => {
+      const n = pkListEl.querySelectorAll('.pkItem').length;
+      if(!n) return;
+      const i = Math.max(0, Math.min(n - 1, Math.round(pkListEl.scrollTop / PK_ITEM)));
+      if(i !== pkIdx) pkPaint(i);
+    }, 50);
+  }, { passive: true });
+
+  pkListEl.addEventListener('click', e => {
+    const it = e.target.closest && e.target.closest('.pkItem');
+    if(!it) return;
+    const all = Array.prototype.slice.call(pkListEl.querySelectorAll('.pkItem'));
+    const i = all.indexOf(it);
+    if(i < 0) return;
+    pkListEl.scrollTop = i * PK_ITEM;
+    pkPaint(i);
+  });
+}
+if($('#pkCancel')) $('#pkCancel').onclick = () => closePicker(false);
+if($('#pkOk')) $('#pkOk').onclick = () => closePicker(true);
+if(pkMaskEl) pkMaskEl.addEventListener('click', e => { if(e.target === pkMaskEl) closePicker(false); });
+
+// 所有下拉框都改走滚轮，不再弹系统菜单
+document.addEventListener('touchstart', e => {
+  const s = e.target.closest && e.target.closest('select');
+  if(s){ e.preventDefault(); openPicker(s); }
+}, { capture: true, passive: false });
+document.addEventListener('mousedown', e => {
+  const s = e.target.closest && e.target.closest('select');
+  if(s){ e.preventDefault(); openPicker(s); }
+}, true);
 
 /* ==================== 启动 ==================== */
 loadDB();
