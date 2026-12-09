@@ -18,8 +18,78 @@
     --bg:#ffffff; --card:#ffffff; --card2:#f4f6f9; --line:#e9ecf1;
     --txt:#0f1419; --dim:#8b93a2; --green:#16b364; --red:#e5484d;
     --blue:#2f6bff; --gold:#d98a0b;
+    --navbg:rgba(255,255,255,.92); --navdim:#98a0b0;
+    --ghostbg:#eef0f4; --ghostfg:#6b7280;
+    --cardsh:0 10px 30px rgba(17,24,39,.08);
+    --tagbg:#eef1f6; --tagfg:#5b6478;
+    --toastbg:#111827; --toastfg:#ffffff;
+    --expbg:#f0f5ff; --expfg:#2b3a55;
+    --backmean:#5b6577;
+    --stackbg:#ffffff; --stackbd:#ffffff; --stacksh:0 8px 22px rgba(17,24,39,.06);
+    --okbg:#c9f7d8; --okbd:#c9f7d8; --okfg:#15803d; --oksh:0 10px 30px rgba(34,197,94,.18);
+    --nobg:#fdf1cf; --nobd:#fdf1cf; --nofg:#b45309; --nosh:0 10px 30px rgba(240,169,43,.16);
+    --nobackbd:#fde8b8;
+    --diffbg:#eef0f4; --diffbd:#e9ecf1;
+    --thumbbg:rgba(255,255,255,.85); --thumbbd:rgba(15,20,35,.06);
+    --thumbsh0:0 4px 14px rgba(17,24,39,.10), inset 0 1px 0 #fff;
+    --thumbbg2:#ffffff; --thumbsh:0 6px 18px rgba(17,24,39,.16), inset 0 1px 0 #fff;
+    --submitbg:#e9eaef; --submitfg:#9aa3b2;
+    --panelsh:0 1px 2px rgba(17,24,39,.04);
+    --faceback:linear-gradient(160deg,#ffffff,#f4f6f9);
     --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
+  }
+  /* ---------- 暗色系（结构不变，只换配色） ---------- */
+  body.dark{
+    --bg:#0f1220; --card:#191d31; --card2:#222741; --line:#2c3350;
+    --txt:#eef1ff; --dim:#9aa3c7; --green:#25d07a; --red:#ff5f6d;
+    --blue:#5b8cff; --gold:#ffc55c;
+    --navbg:rgba(16,19,33,.94); --navdim:#6f789c;
+    --ghostbg:#222741; --ghostfg:#9aa3c7;
+    --cardsh:0 10px 30px rgba(0,0,0,.4);
+    --tagbg:rgba(91,140,255,.15); --tagfg:#5b8cff;
+    --toastbg:#222741; --toastfg:#eef1ff;
+    --expbg:#1b2138; --expfg:#c6d0f0;
+    --backmean:#9fb0d8;
+    --stackbg:#191d31; --stackbd:#2c3350; --stacksh:none;
+    --okbg:rgba(61,220,151,.14); --okbd:rgba(61,220,151,.65); --okfg:#3ddc97;
+    --oksh:0 0 0 1px rgba(61,220,151,.35) inset,0 10px 44px rgba(61,220,151,.18);
+    --nobg:rgba(255,197,92,.12); --nobd:rgba(255,197,92,.55); --nofg:#ffc55c;
+    --nosh:0 0 0 1px rgba(255,197,92,.3) inset,0 10px 44px rgba(255,197,92,.15);
+    --nobackbd:rgba(255,107,107,.5);
+    --diffbg:#222741; --diffbd:#2c3350;
+    --thumbbg:rgba(255,255,255,.14); --thumbbd:rgba(255,255,255,.2);
+    --thumbsh0:0 6px 18px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.3);
+    --thumbbg2:rgba(255,255,255,.24); --thumbsh:0 8px 24px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.4);
+    --submitbg:#222741; --submitfg:#8b93a8;
+    --panelsh:0 1px 2px rgba(0,0,0,.2);
+    --faceback:linear-gradient(160deg,#1b2138,#141a2c);
+  }
+  /* ---------- 护眼模式（低蓝光，豆绿米白） ---------- */
+  body.eye{
+    --bg:#eef3e8; --card:#f8fbf3; --card2:#e4ebdc; --line:#d7e0cd;
+    --txt:#2b3a2f; --dim:#77866f; --green:#2f8f5b; --red:#c0453a;
+    --blue:#3d7a52; --gold:#a8761a;
+    --navbg:rgba(248,251,243,.95); --navdim:#8e9c88;
+    --ghostbg:#e4ebdc; --ghostfg:#6b7a66;
+    --cardsh:0 10px 26px rgba(43,58,47,.10);
+    --tagbg:#dfe8d6; --tagfg:#3d7a52;
+    --toastbg:#2b3a2f; --toastfg:#f8fbf3;
+    --expbg:#eaf1e2; --expfg:#2b3a2f;
+    --backmean:#5d6b58;
+    --stackbg:#f2f7ec; --stackbd:#f2f7ec; --stacksh:0 8px 20px rgba(43,58,47,.07);
+    --okbg:#d9efd8; --okbd:#d9efd8; --okfg:#1f7a45; --oksh:0 10px 26px rgba(63,143,95,.16);
+    --nobg:#f7efd4; --nobd:#f7efd4; --nofg:#8d6218; --nosh:0 10px 26px rgba(180,140,50,.16);
+    --nobackbd:#ecdcb4;
+    --diffbg:#e4ebdc; --diffbd:#d7e0cd;
+    --thumbbg:rgba(255,255,255,.8); --thumbbd:rgba(43,58,47,.07);
+    --thumbsh0:0 4px 14px rgba(43,58,47,.10), inset 0 1px 0 #fff;
+    --thumbbg2:#ffffff; --thumbsh:0 6px 18px rgba(43,58,47,.16), inset 0 1px 0 #fff;
+    --submitbg:#e4ebdc; --submitfg:#93a08d;
+    --panelsh:0 1px 2px rgba(43,58,47,.05);
+    --faceback:linear-gradient(160deg,#f8fbf3,#edf3e6);
+  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{overflow-x:hidden}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
     -webkit-text-size-adjust:100%}
@@ -51,7 +121,7 @@
     background:var(--card);border:1px solid var(--line);z-index:0}
   .stackA{transform:translateY(9px) scale(.963);opacity:.55}
   .stackB{transform:translateY(17px) scale(.926);opacity:.3}
-  .stackA,.stackB{background:#fff;border-color:#fff;box-shadow:0 8px 22px rgba(17,24,39,.06)}
+  .stackA,.stackB{background:var(--stackbg);border-color:var(--stackbd);box-shadow:var(--stacksh)}
   .card{position:relative;z-index:2;width:100%;max-width:none;margin:0;aspect-ratio:2.35/1;
     perspective:1400px;-webkit-perspective:1400px}
   .cardInner{position:relative;width:100%;height:100%;transform-style:preserve-3d;
@@ -63,17 +133,14 @@
     background:var(--card);backface-visibility:hidden;-webkit-backface-visibility:hidden;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     padding:26px 20px;text-align:center;transition:background .3s,border-color .3s,box-shadow .3s}
-  .face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#1b2138,#141a2c)}
-  .card.ok .face.front{background:rgba(61,220,151,.14);border-color:rgba(61,220,151,.65);
-    box-shadow:0 0 0 1px rgba(61,220,151,.4) inset,0 10px 44px rgba(61,220,151,.22)}
-  .card.ok .face.front{background:#c9f7d8;border-color:#c9f7d8;
-    box-shadow:0 10px 30px rgba(34,197,94,.18)}
-  .card.ok .meaning{color:#15803d}
-  .card.no .face.back{border-color:#fde8b8}
-  .card.no .face.front{background:#fdf1cf;border-color:#fdf1cf;
-    box-shadow:0 10px 30px rgba(240,169,43,.16)}
-  .card.no .meaning{color:#b45309}
-  .card.no .face.back{border-color:rgba(255,107,107,.5)}
+  .face.back{transform:rotateY(180deg);background:var(--faceback)}
+  .card.ok .face.front{background:var(--okbg);border-color:var(--okbd);
+    box-shadow:var(--oksh)}
+  .card.ok .meaning{color:var(--okfg)}
+  .card.no .face.front{background:var(--nobg);border-color:var(--nobd);
+    box-shadow:var(--nosh)}
+  .card.no .meaning{color:var(--nofg)}
+  .card.no .face.back{border-color:var(--nobackbd)}
   .okMark{position:absolute;top:16px;right:18px;font-size:26px;opacity:0;transform:scale(.4);
     transition:.3s cubic-bezier(.3,1.6,.5,1)}
   .card.ok .okMark{opacity:1;transform:scale(1)}
@@ -95,15 +162,12 @@
   #ans:focus{border-color:var(--blue)}
   .row{display:flex;gap:10px;margin-top:12px}
   #shuffleBtn{flex:0 0 58px;font-size:20px;line-height:1;color:var(--blue)}
-  #submit{background:var(--card2);color:#8b93a8}
-  #submit.ready{background:#22c55e;color:#fff;box-shadow:0 6px 18px rgba(34,197,94,.25)}
-  #shuffleBtn{background:#eef0f4}
-  #submit{background:#e9eaef;color:#9aa3b2;box-shadow:none}
+  #shuffleBtn{background:var(--ghostbg)}
+  #submit{background:var(--submitbg);color:var(--submitfg);box-shadow:none}
   #submit.ready{background:#22c55e;color:#fff;box-shadow:0 6px 18px rgba(34,197,94,.25)}
   .btn{flex:1;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:600;
     font-family:inherit;cursor:pointer;transition:.15s;background:var(--card2);color:var(--txt)}
   .btn.primary{background:var(--blue);color:#fff}
-  .btn.ghost{background:var(--card2);color:var(--dim);border:1px solid var(--line)}
   .btn:active{transform:scale(.98);opacity:.9}
   .btn:disabled{opacity:.45}
 
@@ -117,7 +181,7 @@
   .fb .ex{font-size:13.5px;color:var(--dim);margin-top:8px;line-height:1.6}
   .fb .mine{font-size:13px;color:var(--red);margin-top:4px;text-decoration:line-through}
   .mini{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-  .mini button{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--txt);
+  .mini button{background:var(--card2);border:1px solid var(--line);color:var(--txt);
     font-size:13px;padding:9px 14px;border-radius:11px;cursor:pointer;font-family:inherit}
   .replayBtn{background:rgba(91,140,255,.15);border:0;color:var(--blue);border-radius:10px;
     padding:6px 11px;font-size:13px;font-family:inherit;cursor:pointer;margin-left:8px}
@@ -203,16 +267,13 @@
     transition:transform .22s ease}
   nav .wrap{display:flex;width:100%;max-width:620px;position:relative}
   .navThumb{position:absolute;left:0;top:2px;bottom:2px;width:calc(100% / 4);border-radius:17px;
-    background:rgba(255,255,255,.14);
-    border:1px solid rgba(255,255,255,.2);
+    background:var(--thumbbg);
+    border:1px solid var(--thumbbd);
     backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);
-    box-shadow:0 6px 18px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.3);
+    box-shadow:var(--thumbsh0);
     pointer-events:none;z-index:0;
     transition:transform .32s cubic-bezier(.34,1.3,.5,1),background .2s,box-shadow .2s}
-  .navThumb.dragging{background:rgba(255,255,255,.24);box-shadow:0 8px 24px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.4)}
-  .navThumb{background:rgba(255,255,255,.85);border-color:rgba(15,20,35,.06);
-    box-shadow:0 4px 14px rgba(17,24,39,.10), inset 0 1px 0 #fff}
-  .navThumb.dragging{background:#fff;box-shadow:0 6px 18px rgba(17,24,39,.16), inset 0 1px 0 #fff}
+  .navThumb.dragging{background:var(--thumbbg2);box-shadow:var(--thumbsh)}
   nav button{position:relative;z-index:1;flex:1;border:0;background:transparent;color:#6f789c;font-size:10.5px;font-family:inherit;
     display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 8px;cursor:pointer;
     transition:.15s;letter-spacing:.3px;position:relative;z-index:1}
@@ -263,7 +324,7 @@
     pointer-events:none}
   .toast.on{transform:translateX(-50%);opacity:1}
   .badge{font-size:11px;background:rgba(37,208,122,.15);color:var(--green);padding:2px 7px;border-radius:8px;font-weight:500}
-  .badge.gray{background:rgba(255,255,255,.06);color:var(--dim)}
+  .badge.gray{background:var(--card2);color:var(--dim)}
   .split{display:flex;gap:8px}
   .split .btn{font-size:14px;padding:12px}
   .panel > .btn{width:100%}
@@ -410,8 +471,8 @@
   .libCard .btn{width:100%}
   .soon{display:inline-block;font-size:11px;color:var(--gold);background:rgba(217,138,11,.12);
     padding:2px 8px;border-radius:8px;margin-left:6px;vertical-align:2px}
-  .panel,.pCard,.libCard,.stat{box-shadow:0 1px 2px rgba(17,24,39,.04)}
-  nav{background:rgba(255,255,255,.96)}
+  .panel,.pCard,.libCard,.stat{box-shadow:var(--panelsh)}
+  nav{background:var(--navbg)}
 
   /* ---------- 分类 ---------- */
   .catHead{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 10px}
@@ -466,7 +527,7 @@
   .sugCard b{font-size:14px}
   .sugCard p{margin:6px 0 10px;font-size:12.5px;color:var(--dim);line-height:1.6}
   .sugRow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
-  .sugRow button{background:#fff;border:1px solid var(--line);color:var(--dim);font-family:inherit;
+  .sugRow button{background:var(--card);border:1px solid var(--line);color:var(--dim);font-family:inherit;
     font-size:12.5px;padding:6px 11px;border-radius:9px;cursor:pointer}
   .sugRow button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
   /* ---------- 短文理解题 ---------- */
@@ -510,7 +571,7 @@
     transition:color .28s ease,transform .28s ease,font-weight .2s ease}
   .diffRow button:active{transform:scale(.96)}
   .diffRow button.on{color:#fff;font-weight:600}
-  .diffRow{background:#eef0f4;border-color:#e9ecf1}
+  .diffRow{background:var(--diffbg);border-color:var(--diffbd)}
   .diffRow button.on{color:#fff}
   .wrongRow{margin:12px 2px 0;font-size:12.5px;color:var(--dim);line-height:1.7}
   .wrongRow button{background:var(--card2);border:1px solid var(--line);color:var(--txt);font-family:inherit;
@@ -533,17 +594,17 @@
     font-family:inherit;font-size:12.5px;padding:7px 12px;border-radius:9px;cursor:pointer}
   .favItem .favActs button.blue{color:var(--blue);border-color:rgba(47,107,255,.35)}
   .favItem .favActs button.del{color:#e5484d;margin-left:auto}
-  /* ---------- 统一白色外观（全局只有这一套，深浅系统都一样） ---------- */
-  nav{background:rgba(255,255,255,.92);border-top:1px solid #ebedf1}
-  nav button{color:#98a0b0}
-  .panel{background:#fff;border-color:#ebedf1}
-  .btn.ghost{background:#eef0f4;color:#6b7280;border:0}
-  .card .face{background:#fff;border-color:#fff;box-shadow:0 10px 30px rgba(17,24,39,.08)}
-  .hint{color:#9aa3b2;letter-spacing:.5px}
-  .tag{background:#eef1f6;color:#5b6478}
-  .toast{background:#111827;color:#fff;border:0}
-  .explain{background:#f0f5ff;color:#2b3a55}
-  .backMean{color:#5b6577}
+  /* ---------- 三套主题只换配色，结构与逻辑完全一致 ---------- */
+  nav{background:var(--navbg);border-top:1px solid var(--line)}
+  nav button{color:var(--navdim)}
+  .panel{background:var(--card);border-color:var(--line)}
+  .btn.ghost{background:var(--ghostbg);color:var(--ghostfg);border:0}
+  .card .face{background:var(--card);border-color:var(--card);box-shadow:var(--cardsh)}
+  .hint{color:var(--dim);letter-spacing:.5px}
+  .tag{background:var(--tagbg);color:var(--tagfg)}
+  .toast{background:var(--toastbg);color:var(--toastfg);border:0}
+  .explain{background:var(--expbg);color:var(--expfg)}
+  .backMean{color:var(--backmean)}
 </style>
 </head>
 <body>
@@ -946,8 +1007,10 @@
       <h3>外观</h3>
       <select id="themeSel">
         <option value="light">白色（默认）</option>
+        <option value="dark">暗色系</option>
+        <option value="eye">护眼模式</option>
       </select>
-      <p class="sub" style="margin:0">全应用统一白色外观，手机开深色模式也保持不变。</p>
+      <p class="sub" style="margin:0">三套主题只换配色，卡片、按钮、导航的位置和逻辑完全一致。</p>
     </div>
 
     <div class="panel" id="setGoal">
@@ -1630,9 +1693,9 @@ function loadDB(){
       DB.seq   = s.seq || (DB.words.reduce((m,w)=>Math.max(m,w.id||0), 0) + 1);
       DB.conf  = Object.assign({}, DEFAULT_CONF, s.conf || {});
       DB.conf.wrongIds = Array.isArray(DB.conf.wrongIds) ? DB.conf.wrongIds.slice() : [];
-      // v6.4.0：取消深色/跟随系统，统一白色，老数据一律纠正成 light
-      DB.conf.theme = 'light';
-      DB.conf.themeMig = 1;
+      // v6.5.0：白色 / 暗色系 / 护眼模式三套主题可选，老数据统一落在 light
+      DB.conf.theme = ['light','dark','eye'].includes(DB.conf.theme) ? DB.conf.theme : 'light';
+      DB.conf.themeMig = 2;
       DB.gen   = s.gen && typeof s.gen === 'object'
         ? { items: s.gen.items || [], favs: s.gen.favs || [], hist: s.gen.hist || [], sents: s.gen.sents || [] }
         : { items: [], favs: [], hist: [], sents: [] };
@@ -4612,21 +4675,33 @@ function loadNext(){
   // 不自动弹键盘：只有用户点输入框、或按「不会」后才处理焦点
 }
 
-/* ---------- 外观：全局固定白色（深色系统也保持一致） ---------- */
-function isLight(){ return true; }
+/* ---------- 外观：白色 / 暗色系 / 护眼模式（只换配色，结构完全一致） ---------- */
+const THEMES = { light:'白色', dark:'暗色系', eye:'护眼模式' };
+const THEME_BG = { light:'#ffffff', dark:'#0f1220', eye:'#eef3e8' };
+function curTheme(){
+  const t = DB.conf && DB.conf.theme;
+  return THEMES[t] ? t : 'light';
+}
+function isLight(){ return curTheme() !== 'dark'; }
 function sysDark(){
   try{ return false; }
   catch(e){ return false; }
 }
 function applyTheme(){
-  DB.conf.theme = 'light';
-  document.body.classList.add('light');
-  const bgc = '#ffffff';
+  const t = curTheme();
+  DB.conf.theme = t;
+  document.body.classList.remove('light','dark','eye');
+  document.body.classList.add(t);
+  const bgc = THEME_BG[t];
   document.documentElement.style.background = bgc;
   document.body.style.setProperty('--bg', bgc);
-  document.documentElement.style.colorScheme = 'light';
+  document.documentElement.style.colorScheme = (t === 'dark' ? 'dark' : 'light');
   const meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute('content', bgc);
+  const sel = document.querySelector('#themeSel');
+  if(sel) sel.value = t;
+  const rv = document.querySelector('#rvTheme');
+  if(rv) rv.textContent = THEMES[t];
 }
 
 let autoTimer = null;
@@ -5871,27 +5946,27 @@ function renderSettings(){
   $('#ttsKey').value = DB.conf.ttsKey || '';
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
-  $('#themeSel').value = 'light';
-  $('#aboutBox').textContent = '单词卡 · v6.4.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#themeSel').value = curTheme();
+  $('#aboutBox').textContent = '单词卡 · v6.5.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。';
 
   // 列表行的当前值摘要
   const set = (id, txt) => { const el = $('#' + id); if(el) el.textContent = txt; };
   set('rvLang', curLang().name);
-  set('rvTheme', '白色');
+  set('rvTheme', THEMES[curTheme()]);
   set('rvGoal', (DB.conf.goal || 20) + ' 题 / 天');
   set('rvVoice', '语速 ' + DB.conf.rate + '%');
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.4.0');
+  set('rvVer', 'v6.5.0');
 }
 $('#themeSel').onchange = () => {
-  DB.conf.theme = 'light';
+  DB.conf.theme = $('#themeSel').value;
   saveDB();
   applyTheme();
-  toast('已切到白色主题');
+  toast('已切到' + THEMES[curTheme()] + '主题');
 };
 ['#langSel', '#langSel2'].forEach(sel => {
   const el = $(sel);
