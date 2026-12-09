@@ -653,7 +653,8 @@
 
     <div id="answerBox">
       <input type="text" id="ans" placeholder="使用英语键入" autocomplete="off" autocorrect="off"
-             autocapitalize="none" spellcheck="false" enterkeyhint="done">
+             autocapitalize="none" spellcheck="false" enterkeyhint="done"
+             lang="en" xml:lang="en" inputmode="latin">
       <div class="row">
         <button class="btn ghost" id="shuffleBtn" title="换一个">⟳</button>
         <button class="btn" id="submit">检查</button>
@@ -1627,6 +1628,25 @@ function langInfo(code){
 }
 function curLang(){ return langInfo(DB.conf.lang); }
 
+/* ---------- 键盘语言：输入框跟着当前学习语言走（iOS 按 input 的 lang 选输入法） ---------- */
+const LATIN_LANGS = ['en', 'fr', 'de', 'es'];
+function syncInputLang(){
+  const code = curLang().code;
+  const el = document.getElementById('ans');
+  if(el){
+    el.setAttribute('lang', code);
+    el.setAttribute('xml:lang', code);
+    el.setAttribute('inputmode', LATIN_LANGS.indexOf(code) >= 0 ? 'latin' : 'text');
+    el.setAttribute('autocapitalize', 'none');
+    if(!el.value) el.setAttribute('placeholder', curLang().write);
+  }
+  // 其余输入框（AI 主题、导入词表、搜索）按中文输入
+  const others = document.querySelectorAll('input[type=text]:not(#ans), textarea');
+  for(let i = 0; i < others.length; i++){
+    if(!others[i].getAttribute('lang')) others[i].setAttribute('lang', 'zh-CN');
+  }
+}
+
 /* ==================== 分类体系：4 大类 10 分支 ==================== */
 const CATS = [
   {
@@ -2529,6 +2549,7 @@ function openStudy(){
   if(!s) return;
   s.style.display = 'block';
   s.classList.remove('typing');
+  syncInputLang();
   bindTapToBlur(s);
   s.scrollTop = 0;
   if(!cur) loadNext();
@@ -2543,7 +2564,7 @@ function setTyping(on){
   if(on) s.scrollTop = 0;
 }
 if($('#ans')){
-  $('#ans').addEventListener('focus', () => setTyping(true));
+  $('#ans').addEventListener('focus', () => { syncInputLang(); setTyping(true); });
   $('#ans').addEventListener('blur', () => setTyping(false));
 }
 if(window.visualViewport){
@@ -4477,6 +4498,7 @@ function renderQuiz(){
     html += '<div class="qtxt">' + esc(it.q) + '</div>'
       + '<div class="qhint">写出英文整句，大小写和句号不严格</div>'
       + '<input class="inp" id="qIn" style="margin-top:14px" placeholder="输入英文" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"'
+      + ' lang="' + curLang().code + '" xml:lang="' + curLang().code + '" inputmode="' + (LATIN_LANGS.indexOf(curLang().code) >= 0 ? 'latin' : 'text') + '"'
       + (Q.locked ? (' value="' + esc(Q.input) + '" disabled') : '') + '>';
     if(!Q.locked){
       html += '<button class="btn primary" data-act="qcheck" style="width:100%">检查</button>';
@@ -5892,6 +5914,7 @@ function renderLangSelects(){
 function applyLang(code){
   DB.conf.lang = code;
   saveDB();
+  syncInputLang();
   renderLangSelects();
   renderCatSelects();
   renderCatBar();
@@ -5921,7 +5944,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '单词卡 · v6.5.1（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '单词卡 · v6.6.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。';
 
@@ -5934,7 +5957,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.5.1');
+  set('rvVer', 'v6.6.0');
 }
 $('#themeSel').onchange = () => {
   DB.conf.theme = $('#themeSel').value;
@@ -6104,6 +6127,7 @@ document.addEventListener('mousedown', e => {
 /* ==================== 启动 ==================== */
 loadDB();
 applyTheme();
+syncInputLang();
 renderVoiceSelect();
 renderLangSelects();
 renderCatSelects();
