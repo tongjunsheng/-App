@@ -11,9 +11,6 @@
   "plugins": {
     "CapacitorHttp": {
       "enabled": false
-    },
-    "Keyboard": {
-      "resize": "native"
     }
   },
   "server": {

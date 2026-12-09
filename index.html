@@ -18,7 +18,6 @@
     --bg:#0f1220; --card:#191d31; --card2:#222741; --line:#2c3350;
     --txt:#eef1ff; --dim:#9aa3c7; --green:#25d07a; --red:#ff5f6d;
     --blue:#5b8cff; --gold:#ffc55c;
-    --app-w:680px; --pad-x:18px; --card-w:min(420px,100%); --card-h:clamp(200px,36vh,250px);
     --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
   }
   /* ---------- 浅色主题（视频同款） ---------- */
@@ -27,11 +26,11 @@
     --txt:#111827; --dim:#8a93a6; --green:#22c55e; --red:#ef4444;
     --blue:#3b6cf6; --gold:#f0a92b;
   }
-  body.light nav{background:#fff;border-top:1px solid #ebedf1}
+  body.light nav{background:rgba(255,255,255,.92);border-top:1px solid #ebedf1}
   body.light nav button{color:#98a0b0}
   body.light .panel{background:#fff;border-color:#ebedf1}
   body.light .btn.ghost{background:#eef0f4;color:#6b7280;border:0}
-  body.light .card .face{background:#fff;border-color:#fff;box-shadow:0 14px 30px rgba(17,24,39,.12)}
+  body.light .card .face{background:#fff;border-color:#fff;box-shadow:0 10px 30px rgba(17,24,39,.08)}
   body.light .meaning{color:#111827;font-weight:700;font-size:36px}
   body.light .hint{color:#9aa3b2;letter-spacing:.5px}
   body.light .tag{background:#eef1f6;color:#5b6478}
@@ -42,64 +41,41 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
-    -webkit-text-size-adjust:100%;overflow-x:hidden;touch-action:pan-x pan-y}
-  body{min-height:100%;display:block;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
-  body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
-    background-image:var(--bg-img,none);background-size:cover;background-position:center;
-    opacity:var(--bg-op,.6)}
+    -webkit-text-size-adjust:100%}
+  body{min-height:100%;display:block;touch-action:pan-y;-webkit-overflow-scrolling:touch}
   input,textarea,select{-webkit-user-select:text;user-select:text}
 
-  header{padding:calc(10px + var(--safe-t)) var(--pad-x) 0;max-width:var(--app-w);margin:0 auto;width:100%;display:none}
+  header{padding:calc(10px + var(--safe-t)) 18px 0;max-width:620px;margin:0 auto;width:100%}
   .brand{display:flex;align-items:baseline;gap:9px}
   .brand h1{font-size:19px;margin:0;letter-spacing:.5px}
   .brand span{font-size:11.5px;color:var(--dim)}
 
-  main{max-width:var(--app-w);margin:0 auto;width:100%;padding:14px var(--pad-x) 0;
-    padding-bottom:calc(28px + var(--safe-b))}
-  .swipeViewport{position:relative;overflow:hidden}
-  .track{display:block;position:relative;transition:transform .38s cubic-bezier(.22,.9,.32,1)}
-  .track.dragging{transition:none}
-  .view{display:none;width:100%;padding:0 10px;position:absolute;left:0;top:0;
-    transition:transform .38s cubic-bezier(.22,.9,.32,1)}
-  .view.on{display:block;position:relative}
-  body.dragging .view{transition:none}
-  body.dragging .navInd{transition:none}
+  main{max-width:620px;margin:0 auto;width:100%;padding:14px 18px 0;
+    padding-bottom:calc(110px + var(--safe-b))}
+  .view{display:none}
+  .view.on{display:block}
 
   /* ---------- 背单词 ---------- */
   .bar{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);margin-bottom:8px}
-  .cardWrap{position:relative;width:100%;max-width:var(--card-w);margin:0 auto;
-    transition:max-width .3s cubic-bezier(.32,.72,.28,1),transform .3s cubic-bezier(.32,.72,.28,1),margin .3s cubic-bezier(.32,.72,.28,1)}
-  #v-study.on{display:flex;flex-direction:column;min-height:calc(100vh - 160px);min-height:calc(100dvh - 160px)}
-  #v-study.on .cardWrap{flex:1 1 auto;min-height:0;width:100%;max-width:var(--card-w);display:flex;align-items:center;justify-content:center}
-  #v-study.on .card{width:var(--card-w);height:var(--card-h);max-width:100%;max-height:100%;margin:auto}
-  #answerBox{flex:0 0 auto;margin-top:16px;position:relative}
-  body.kb-open header{display:none}
-  body.kb-open .bar,body.kb-open .prog{display:none}
-  body.kb-open main{padding-bottom:0}
-  .stackA,.stackB{display:none}
-  .card{position:relative;z-index:2;width:100%;max-width:none;margin:0;height:240px;
+  .cardWrap{position:relative;width:100%;max-width:400px;margin:0 auto 24px}
+  .stackA,.stackB{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:24px;
+    background:var(--card);border:1px solid var(--line);z-index:0}
+  .stackA{transform:translateY(9px) scale(.963);opacity:.55}
+  .stackB{transform:translateY(17px) scale(.926);opacity:.3}
+  body.light .stackA,body.light .stackB{background:#fff;border-color:#fff;box-shadow:0 8px 22px rgba(17,24,39,.06)}
+  .card{position:relative;z-index:2;width:100%;max-width:none;margin:0;aspect-ratio:1/1;
     perspective:1400px;-webkit-perspective:1400px}
-  .meaning,.backWord,.backMean{transition:font-size .3s cubic-bezier(.32,.72,.28,1),margin-top .3s}
-  /* 键盘弹起时原生 WebView 已缩短；整页按当前可视高度等比缩小，输入框和按钮留在缩减后的可视区内 */
-  body.kb-open, html.kb-open{overflow:hidden;overscroll-behavior:none}
-  body.kb-open nav{display:none!important}
-  #v-study.kb-open{height:100dvh;height:100vh;min-height:0;justify-content:flex-end;
-    transform-origin:bottom center;transition:none}
-  #v-study.kb-open .cardWrap{flex:1 1 0;min-height:0;margin-bottom:10px;
-    transition:max-width .3s cubic-bezier(.32,.72,.28,1),margin .3s cubic-bezier(.32,.72,.28,1)}
-  #v-study.kb-open #answerBox{margin-top:0}
+  body.light .card{aspect-ratio:2.35/1}
   .cardInner{position:relative;width:100%;height:100%;transform-style:preserve-3d;
     -webkit-transform-style:preserve-3d;
     transition:transform .58s cubic-bezier(.32,.72,.28,1)}
+  .card.flip .cardInner{transform:rotateY(180deg)}
   .card.instant .cardInner{transition:none}
   .face{position:absolute;inset:0;border-radius:24px;border:1px solid var(--line);
     background:var(--card);backface-visibility:hidden;-webkit-backface-visibility:hidden;
-    box-shadow:0 16px 38px rgba(0,0,0,.32),0 4px 12px rgba(0,0,0,.18);
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     padding:26px 20px;text-align:center;transition:background .3s,border-color .3s,box-shadow .3s}
-  .face.back{display:none;background:linear-gradient(160deg,#1b2138,#141a2c)}
-  .card.flip .face.front{display:none}
-  .card.flip .face.back{display:flex}
+  .face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#1b2138,#141a2c)}
   .card.ok .face.front{background:rgba(61,220,151,.14);border-color:rgba(61,220,151,.65);
     box-shadow:0 0 0 1px rgba(61,220,151,.4) inset,0 10px 44px rgba(61,220,151,.22)}
   body.light .card.ok .face.front{background:#c9f7d8;border-color:#c9f7d8;
@@ -142,21 +118,6 @@
   .btn:active{transform:scale(.98);opacity:.9}
   .btn:disabled{opacity:.45}
 
-  /* ---------- 主页入口 ---------- */
-  .homeWrap{min-height:calc(100vh - 120px);min-height:calc(100dvh - 120px);display:flex;flex-direction:column;justify-content:center;gap:22px}
-  .homeHero{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:34px 24px;text-align:center;
-    box-shadow:0 16px 38px rgba(0,0,0,.18)}
-  .homeTitle{font-size:30px;font-weight:800;letter-spacing:.5px}
-  .homeSub{margin-top:8px;color:var(--dim);font-size:14px}
-  .homeStart{margin-top:24px;width:100%;padding:16px;font-size:17px;border-radius:18px}
-  .homeGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .homeEntry{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:18px 14px;color:var(--txt);
-    font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:center}
-  .homeEntry:active{transform:scale(.98);opacity:.9}
-  .homeVer{text-align:center;color:var(--dim);font-size:12px;letter-spacing:.4px}
-  .backLink{background:transparent;border:0;color:var(--blue);font-family:inherit;font-size:15px;cursor:pointer;padding:4px 0}
-  .subHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-
   .fb{border-radius:18px;padding:16px;margin-bottom:14px;display:none}
   .fb.on{display:block}
   .fb.ok{background:rgba(37,208,122,.12);border:1px solid rgba(37,208,122,.4)}
@@ -179,9 +140,6 @@
   .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
   .panel h3{margin:0 0 10px;font-size:14.5px;font-weight:600;color:var(--txt);display:flex;align-items:center;justify-content:space-between;gap:8px}
   .panel .sub{font-size:12.5px;color:var(--dim);line-height:1.7;margin:-4px 0 12px}
-  .rowChk{display:flex;align-items:center;gap:9px;margin:12px 0 6px;font-size:14px;color:var(--txt);cursor:pointer}
-  .rowChk input{width:18px;height:18px;accent-color:var(--blue);cursor:pointer}
-  .stagePick{display:flex;flex-direction:column;gap:8px;margin:6px 0}
   .inp{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
     font-size:15px;padding:12px 13px;border-radius:11px;outline:none;font-family:inherit;
     margin-bottom:9px;text-align:left}
@@ -215,23 +173,17 @@
   .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--green));width:0;transition:.3s}
 
   /* ---------- 底部标签栏 ---------- */
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:none!important;
-    min-height:66px;padding:6px 4px calc(6px + var(--safe-b));
-    background:#101321;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:50;
+    padding:6px 8px calc(6px + var(--safe-b));
+    background:rgba(16,19,33,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
     border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:center}
-  nav .wrap{position:relative;display:flex;width:100%;max-width:var(--app-w)}
-  .navInd{position:absolute;border-radius:14px;z-index:0;
-    background:rgba(91,140,255,.13);
-    transition:left .28s cubic-bezier(.32,.72,.28,1),width .28s cubic-bezier(.32,.72,.28,1),top .28s cubic-bezier(.32,.72,.28,1),height .28s cubic-bezier(.32,.72,.28,1)}
-  body.light .navInd{background:rgba(59,108,246,.1)}
-  nav button{flex:0 0 20%;width:20%;min-width:0;border:0;background:transparent;color:#6f789c;font-size:10px;font-family:inherit;
-    position:relative;z-index:1;
-    display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 5px;cursor:pointer;
-    transition:.15s;letter-spacing:.2px;border-radius:14px;margin:0}
-  nav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;
+  nav .wrap{display:flex;width:100%;max-width:620px}
+  nav button{flex:1;border:0;background:transparent;color:#6f789c;font-size:10.5px;font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 2px;cursor:pointer;
+    transition:.15s;letter-spacing:.3px}
+  nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;
     stroke-linecap:round;stroke-linejoin:round}
-  nav button.on{color:var(--blue);font-weight:600}
-  body.light nav button.on{color:var(--blue);font-weight:600}
+  nav button.on{color:var(--blue)}
 
   .toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%) translateY(80px);
     background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:13.5px;
@@ -254,20 +206,8 @@
   .orow .btn{flex:0 0 auto;padding:8px 14px;font-size:13px}
 
   /* ---------- 练习：连连看 / 拼句 ---------- */
-  .panelPage{position:fixed;inset:0;z-index:80;background:var(--bg);
-    padding:calc(14px + var(--safe-t)) var(--pad-x) calc(110px + var(--safe-b));overflow-y:auto}
-  .panelPage > *{max-width:var(--app-w);margin-left:auto;margin-right:auto}
-  .setEntry{width:100%;display:flex;align-items:center;gap:12px;background:var(--card2);
-    border:1px solid var(--line);border-radius:16px;padding:15px 16px;margin-top:12px;
-    color:var(--txt);font-family:inherit;cursor:pointer;text-align:left}
-  .setEntry:first-child{margin-top:0}
-  .setEntry span{flex:1;min-width:0}
-  .setEntry b{display:block;font-size:15.5px;font-weight:600}
-  .setEntry i{display:block;font-style:normal;font-size:12.5px;color:var(--dim);margin-top:3px;line-height:1.5}
-  .setEntry em{font-style:normal;font-size:20px;color:var(--dim);flex:0 0 auto}
   .practice{position:fixed;inset:0;z-index:80;background:var(--bg);
-    padding:calc(14px + var(--safe-t)) var(--pad-x) calc(110px + var(--safe-b));overflow-y:auto}
-  .practice > *{max-width:var(--app-w);margin-left:auto;margin-right:auto}
+    padding:calc(14px + var(--safe-t)) 18px calc(110px + var(--safe-b));overflow-y:auto}
   .pHead{display:flex;align-items:center;gap:10px;margin-bottom:16px}
   .pHead b{font-size:17px;flex:1}
   .matchCols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -362,32 +302,6 @@
   .opt.no{background:rgba(239,68,68,.12);border-color:var(--red);color:var(--red)}
   .qres{font-size:13.5px;line-height:1.75;margin-top:12px}
   .qres b{color:var(--green)}
-
-  /* ---------- 多机型适配 ---------- */
-  @media (max-width: 360px){
-    :root{--pad-x:12px;--card-w:min(330px,100%);--card-h:clamp(180px,34vh,220px)}
-    .brand h1{font-size:17px}
-    .brand span{display:none}
-    input[type=text],#ans{font-size:18px;padding:13px 12px}
-    .btn{padding:13px 8px;font-size:15px}
-    .row{flex-wrap:wrap}
-    nav button{font-size:9.5px}
-  }
-  @media (min-width: 760px){
-    :root{--app-w:720px;--card-w:min(520px,100%);--card-h:clamp(220px,38vh,280px)}
-    .grid{grid-template-columns:repeat(3,1fr)}
-  }
-  @media (min-width: 1000px){
-    :root{--app-w:760px}
-  }
-  @media (max-height: 520px) and (orientation: landscape){
-    :root{--card-h:clamp(150px,28vh,210px);--pad-x:14px}
-    #v-study.on{min-height:auto}
-    .face{padding:16px 18px}
-    .meaning{font-size:23px}
-    nav{padding-top:2px;min-height:56px}
-    nav button{padding:3px 0 4px}
-  }
 </style>
 </head>
 <body>
@@ -397,34 +311,20 @@
 </header>
 
 <main>
-  <!-- 主页 -->
-  <section class="view on" id="v-home">
-    <div class="homeWrap">
-      <div class="homeHero">
-        <div class="homeTitle">单词卡</div>
-        <div class="homeSub">看中文 · 写英文 · 听发音</div>
-        <button class="btn primary homeStart" id="homeStart">开始背单词</button>
-      </div>
-      <div class="homeGrid">
-        <button class="homeEntry" data-v="course">🗺️ 课程</button>
-        <button class="homeEntry" data-v="practice">🧩 练习</button>
-        <button class="homeEntry" data-v="stats">📊 进度</button>
-        <button class="homeEntry" data-v="settings">⚙️ 设置</button>
-      </div>
-      <div class="homeVer">v4.11.4</div>
-    </div>
-  </section>
-
   <!-- 背单词 -->
-  <section class="view" id="v-study">
-    <div class="bar">
-      <button class="backLink" id="studyBack">‹ 返回</button>
-      <span id="todayBar">今日 0 / 20</span>
-      <span id="queueBar"></span>
-    </div>
+  <section class="view on" id="v-study">
+    <div class="bar"><span id="todayBar">今日 0 / 20</span><span id="queueBar"></span></div>
     <div class="prog" style="margin-bottom:14px"><i id="dayProg"></i></div>
 
+    <div class="row" id="practiceRow" style="margin-bottom:14px">
+      <button class="btn ghost" id="pMatchBtn">🎧 听音配对</button>
+      <button class="btn ghost" id="pTextMatchBtn">📖 单词配对</button>
+      <button class="btn ghost" id="pSentBtn">🧩 选词拼句</button>
+    </div>
+
     <div class="cardWrap">
+      <div class="stackB"></div>
+      <div class="stackA"></div>
       <div class="card" id="card">
         <div class="cardInner">
           <div class="face front">
@@ -468,7 +368,7 @@
 
     <div class="empty" id="doneBox" style="display:none">
       <div style="font-size:34px;margin-bottom:10px">🎉</div>
-      这个词库今天刷完了<br><span style="font-size:12.5px">去「设置 → 词库设置」导入更多，或明天再来</span>
+      这个词库今天刷完了<br><span style="font-size:12.5px">去「词库」导入更多，或明天再来</span>
     </div>
   </section>
 
@@ -484,30 +384,11 @@
 
   <!-- 生存英语 -->
   <section class="view" id="v-course">
-    <div class="subHead"><button class="backLink" data-back>‹ 返回主页</button></div>
     <div id="courseBox"></div>
   </section>
 
-  <!-- 练习 -->
-  <section class="view" id="v-practice">
-    <div class="subHead"><button class="backLink" data-back>‹ 返回主页</button></div>
-    <div class="panel">
-      <h3>练习模式</h3>
-      <p class="sub">听发音选释义、看单词选意思、按中文拼句子，三种方式巩固课程和词库。</p>
-      <div class="row" id="practiceRow">
-        <button class="btn ghost" id="pMatchBtn">🎧 听音配对</button>
-        <button class="btn ghost" id="pTextMatchBtn">📖 单词配对</button>
-        <button class="btn ghost" id="pSentBtn">🧩 选词拼句</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 词库设置（从设置页进入的覆盖层） -->
-  <section id="v-words" class="panelPage" style="display:none">
-    <div class="pHead">
-      <button class="btn ghost" id="wBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
-      <b>词库设置</b>
-    </div>
+  <!-- 词库 -->
+  <section class="view" id="v-words">
     <div class="panel">
       <h3>导入词表</h3>
       <p class="sub">支持 CSV / TXT。每行一个：<b>单词 + 分隔符 + 中文释义</b>，逗号、制表符、分号都行，第一行表头自动跳过。Excel 请先另存为 CSV。</p>
@@ -550,7 +431,7 @@
       </div>
       <button class="btn primary" id="genBtn" style="width:100%;margin-top:10px">🎲 生成一批</button>
       <div id="genOut" class="sub" style="margin:10px 0 0;white-space:pre-wrap;word-break:break-word;display:none"></div>
-      <p class="sub" style="margin:10px 0 0">走「设置 → 大模型配置」里那套接口（DeepSeek 等），点一次生成一次，同样主题两次出的词不一样，已经有的词会自动跳过。</p>
+      <p class="sub" style="margin:10px 0 0">走「设置 → 大模型讲解」里那套接口（DeepSeek 等），点一次生成一次，同样主题两次出的词不一样，已经有的词会自动跳过。</p>
     </div>
 
     <div class="panel">
@@ -578,7 +459,6 @@
 
   <!-- 进度 -->
   <section class="view" id="v-stats">
-    <div class="subHead"><button class="backLink" data-back>‹ 返回主页</button></div>
     <div class="grid">
       <div class="stat"><div class="n" id="sTotal">0</div><div class="l">词库总量</div></div>
       <div class="stat"><div class="n" id="sLearned">0</div><div class="l">已开课</div></div>
@@ -606,141 +486,71 @@
 
   <!-- 设置 -->
   <section class="view" id="v-settings">
-    <div class="subHead"><button class="backLink" data-back>‹ 返回主页</button></div>
     <div class="panel">
-      <h3>词库</h3>
-      <p class="sub">导入词表、内置词包、AI 生成词、在线词库和管理我的词库。</p>
-      <button class="btn primary" id="openWords" style="width:100%">📚 词库设置</button>
+      <h3>外观</h3>
+      <select id="themeSel">
+        <option value="light">浅色 · 宽卡堆叠（视频同款）</option>
+        <option value="dark">深色 · 方形翻牌</option>
+      </select>
+      <p class="sub" style="margin:0">浅色：白卡片、露出一叠卡片的边、答完自动下一张；深色：暗底方形卡，答错翻面看答案。</p>
     </div>
 
     <div class="panel">
-      <h3>偏好设置</h3>
-      <button class="setEntry" data-set="appearance">
-        <span><b>外观</b><i>主题深浅、背景图片、透明度</i></span><em>›</em>
-      </button>
-      <button class="setEntry" data-set="voice">
-        <span><b>发音</b><i>系统音色、语速、试听</i></span><em>›</em>
-      </button>
-      <button class="setEntry" data-set="tts">
-        <span><b>AI 语音</b><i>合成引擎、接口、Key、模型与音色</i></span><em>›</em>
-      </button>
-      <button class="setEntry" data-set="diag">
-        <span><b>发音诊断</b><i>检测发音状态并试音</i></span><em>›</em>
-      </button>
-      <button class="setEntry" data-set="goal">
-        <span><b>每日目标</b><i>设置每天要完成的答题数量</i></span><em>›</em>
-      </button>
-      <button class="setEntry" data-set="llm">
-        <span><b>大模型配置</b><i>答错讲解、在线释义和课程生成接口</i></span><em>›</em>
-      </button>
+      <h3>发音</h3>
+      <p class="lbl">音色</p>
+      <select id="voice"></select>
+      <p class="lbl">语速 <span id="rateVal" style="color:var(--txt)">0%</span></p>
+      <input type="range" id="rate" min="-40" max="30" step="5">
+      <div class="split">
+        <button class="btn" id="testVoice">试听</button>
+        <button class="btn primary" id="saveVoice">保存</button>
+      </div>
+      <p class="sub" style="margin:12px 0 0">用的是 iOS 系统语音，免流量。想要更自然的音色，去「设置 → 辅助功能 → 朗读内容 → 声音 → 英语」下载增强版语音包，回来这里就能选到。</p>
     </div>
 
-    <section id="set-appearance" class="panelPage" style="display:none">
-      <div class="pHead">
-        <button class="btn ghost setBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
-        <b>外观</b>
+    <div class="panel">
+      <h3>AI 语音（大模型合成）</h3>
+      <p class="lbl">发音引擎</p>
+      <select id="ttsEngine">
+        <option value="sys">系统语音（离线、不要钱、机器腔）</option>
+        <option value="ai">大模型语音（联网、接近真人、按量计费）</option>
+      </select>
+      <p class="lbl">接口地址（OpenAI 兼容的 /audio/speech）</p>
+      <input class="inp" id="ttsBase" placeholder="https://api.siliconflow.cn/v1" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="lbl">API Key</p>
+      <input class="inp" id="ttsKey" type="password" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="lbl">模型</p>
+      <input class="inp" id="ttsModel" placeholder="FunAudioLLM/CosyVoice2-0.5B" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="lbl">音色</p>
+      <input class="inp" id="ttsVoice" placeholder="FunAudioLLM/CosyVoice2-0.5B:alex" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <div class="split">
+        <button class="btn" id="testTTS">试听一句</button>
+        <button class="btn primary" id="saveTTS">保存</button>
       </div>
-      <div class="panel">
-        <p class="lbl">主题</p>
-        <select id="themeSel">
-          <option value="light">浅色 · 明亮卡片</option>
-          <option value="dark">深色 · 方形堆叠卡</option>
-        </select>
-        <p class="lbl" style="margin-top:12px">背景图片（只存在这台设备上）</p>
-        <input type="file" id="bgFile" accept="image/*">
-        <p class="lbl" style="margin-top:12px">图片透明度 <span id="bgOpVal" style="color:var(--txt)">60%</span></p>
-        <input type="range" id="bgOp" min="10" max="100" step="5">
-        <div class="row">
-          <button class="btn" id="bgClear">移除背景</button>
-          <button class="btn primary" id="bgSave">保存背景</button>
-        </div>
-        <p class="sub" style="margin:10px 0 0">卡片统一为正方形堆叠样式；透明度越低背景越淡、卡片越清晰。</p>
-        <label class="rowChk"><input type="checkbox" id="reviewLoop"> 随机重刷（小词库循环出词）</label>
-        <p class="sub" style="margin-top:6px">开启后不按复习间隔排队，从词库里随机抽词反复巩固，适合词少的时候；对错和等级仍会正常记录。</p>
-      </div>
-    </section>
+      <p class="sub" style="margin:12px 0 0">硅基流动（siliconflow.cn）注册送额度，地址填 https://api.siliconflow.cn/v1 即可；音色 alex 是男声、anna 是女声，把冒号后面的名字换掉就行。词包里的词第一次播会有 0.5~2 秒合成延迟，之后同一句走本地缓存。</p>
+    </div>
 
-    <section id="set-voice" class="panelPage" style="display:none">
-      <div class="pHead">
-        <button class="btn ghost setBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
-        <b>发音</b>
-      </div>
-      <div class="panel">
-        <p class="lbl">音色</p>
-        <select id="voice"></select>
-        <p class="lbl">语速 <span id="rateVal" style="color:var(--txt)">0%</span></p>
-        <input type="range" id="rate" min="-40" max="30" step="5">
-        <div class="split">
-          <button class="btn" id="testVoice">试听</button>
-          <button class="btn primary" id="saveVoice">保存</button>
-        </div>
-        <p class="sub" style="margin:12px 0 0">用的是 iOS 系统语音，免流量。想要更自然的音色，去「设置 → 辅助功能 → 朗读内容 → 声音 → 英语」下载增强版语音包，回来这里就能选到。</p>
-      </div>
-    </section>
+    <div class="panel">
+      <h3>发音诊断 <span class="badge gray" id="audioBadge">检测中</span></h3>
+      <p class="sub" id="audioStatus" style="margin:0 0 10px;white-space:pre-wrap;word-break:break-word">…</p>
+      <button class="btn primary" id="diagSpeak" style="width:100%">说一个词试试</button>
+      <p class="sub" style="margin:10px 0 0">点完按钮还是没声音，先看三样：iPhone 侧面静音开关、音量键、以及上面「上次」那行是 ✅ 还是 ❌。</p>
+    </div>
 
-    <section id="set-tts" class="panelPage" style="display:none">
-      <div class="pHead">
-        <button class="btn ghost setBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
-        <b>AI 语音</b>
-      </div>
-      <div class="panel">
-        <p class="lbl">发音引擎</p>
-        <select id="ttsEngine">
-          <option value="sys">系统语音（离线、不要钱、机器腔）</option>
-          <option value="ai">大模型语音（联网、接近真人、按量计费）</option>
-        </select>
-        <p class="lbl">接口地址（OpenAI 兼容的 /audio/speech）</p>
-        <input class="inp" id="ttsBase" placeholder="https://api.siliconflow.cn/v1" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <p class="lbl">API Key</p>
-        <input class="inp" id="ttsKey" type="password" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
-        <p class="lbl">模型</p>
-        <input class="inp" id="ttsModel" placeholder="FunAudioLLM/CosyVoice2-0.5B" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <p class="lbl">音色</p>
-        <input class="inp" id="ttsVoice" placeholder="FunAudioLLM/CosyVoice2-0.5B:alex" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <div class="split">
-          <button class="btn" id="testTTS">试听一句</button>
-          <button class="btn primary" id="saveTTS">保存</button>
-        </div>
-        <p class="sub" style="margin:12px 0 0">硅基流动（siliconflow.cn）注册送额度，地址填 https://api.siliconflow.cn/v1 即可；音色 alex 是男声、anna 是女声，把冒号后面的名字换掉就行。词包里的词第一次播会有 0.5~2 秒合成延迟，之后同一句走本地缓存。</p>
-      </div>
-    </section>
+    <div class="panel">
+      <h3>每日目标</h3>
+      <input class="inp" id="goal" type="number" min="5" max="300" step="5" inputmode="numeric">
+      <button class="btn primary" id="saveGoal">保存</button>
+    </div>
 
-    <section id="set-diag" class="panelPage" style="display:none">
-      <div class="pHead">
-        <button class="btn ghost setBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
-        <b>发音诊断 <span class="badge gray" id="audioBadge">检测中</span></b>
-      </div>
-      <div class="panel">
-        <p class="sub" id="audioStatus" style="margin:0 0 10px;white-space:pre-wrap;word-break:break-word">…</p>
-        <button class="btn primary" id="diagSpeak" style="width:100%">说一个词试试</button>
-        <p class="sub" style="margin:10px 0 0">点完按钮还是没声音，先看三样：iPhone 侧面静音开关、音量键、以及上面「上次」那行是 ✅ 还是 ❌。</p>
-      </div>
-    </section>
-
-    <section id="set-goal" class="panelPage" style="display:none">
-      <div class="pHead">
-        <button class="btn ghost setBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
-        <b>每日目标</b>
-      </div>
-      <div class="panel">
-        <input class="inp" id="goal" type="number" min="5" max="300" step="5" inputmode="numeric">
-        <button class="btn primary" id="saveGoal">保存</button>
-      </div>
-    </section>
-
-    <section id="set-llm" class="panelPage" style="display:none">
-      <div class="pHead">
-        <button class="btn ghost setBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
-        <b>大模型配置</b>
-      </div>
-      <div class="panel">
-        <p class="sub">填了 Key 之后，答错时点「讲讲这个词」会调用大模型解释；在线释义和 AI 课程也复用这套接口。Key 只存在这台手机上。</p>
-        <input class="inp" id="llmKey" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
-        <input class="inp" id="llmBase" placeholder="接口地址，默认 https://api.deepseek.com" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <input class="inp" id="llmModel" placeholder="模型名，默认 deepseek-chat" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <button class="btn primary" id="saveLLM">保存</button>
-      </div>
-    </section>
+    <div class="panel">
+      <h3>大模型讲解（可选）</h3>
+      <p class="sub">填了 Key 之后，答错时点「讲讲这个词」会调用大模型解释。Key 只存在这台手机上。</p>
+      <input class="inp" id="llmKey" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
+      <input class="inp" id="llmBase" placeholder="接口地址，默认 https://api.deepseek.com" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <input class="inp" id="llmModel" placeholder="模型名，默认 deepseek-chat" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <button class="btn primary" id="saveLLM">保存</button>
+    </div>
 
     <div class="panel">
       <h3>关于</h3>
@@ -751,18 +561,17 @@
 
 <nav>
   <div class="wrap">
-    <div class="navInd" id="navInd"></div>
     <button data-v="study" class="on">
       <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5"/></svg>
       背单词
     </button>
     <button data-v="course">
       <svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V17c0 1.2 2.2 2.5 5 2.5s5-1.3 5-2.5v-5.5"/></svg>
-      课程
+      生存英语
     </button>
-    <button data-v="practice">
-      <svg viewBox="0 0 24 24"><path d="M8 9l8 6M16 9l-8 6"/><circle cx="12" cy="12" r="9"/></svg>
-      练习
+    <button data-v="words">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      词库
     </button>
     <button data-v="stats">
       <svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
@@ -1238,11 +1047,8 @@ const DEFAULT_CONF = {
   ttsVoice: 'FunAudioLLM/CosyVoice2-0.5B:alex',
   // 在线词库目录（指向仓库里 packs 文件夹的公开地址，结尾不要带斜杠）
   packBase: '',
-  // 外观：light 浅色 / dark 深色；可自定义背景图与透明度（本地保存）
+  // 外观：light = 浅色极简（视频同款，宽卡 + 堆叠），dark = 深色翻牌
   theme: 'light',
-  bgImage: '', bgOp: 60,
-  // 随机重刷：忽略到期/冷却/间隔，小词库循环随机抽词巩固
-  reviewLoop: false,
   // 生存英语各单元练习成绩
   course: {},
   // 在线课程：目录地址 / 拉到的阶段 / 已下载的单元内容 / 上次结果提示
@@ -1307,51 +1113,33 @@ function sortBySeenDue(a, b){
 }
 function pickNext(){
   const t = todayStr();
-  // 随机重刷模式：忽略到期 / 冷却 / 间隔，从词库随机抽，尽量不连出当前这张
-  if(DB.conf.reviewLoop){
-    if(!DB.words.length) return null;
-    const curId = cur && cur.word ? cur.word.id : null;
-    const pool = DB.words.filter(w => w.id !== curId);
-    const arr = pool.length ? pool : DB.words;
-    const w = arr[Math.floor(Math.random() * arr.length)];
-    return { word: w, isNew: !(w.box > 0), loop: true };
-  }
   const cutoff = nowStamp(90);                       // 同一个词 90 秒内不重复出现
   const learned = DB.words.filter(w => w.box !== null && w.box !== undefined);
   const ready = w => !(w.gap > 0);                   // 答错的词先“退到后面”，等 gap 张卡之后再出现
-  const notRecent = w => !w.seen || w.seen < cutoff; // 90 秒内刚出过的不再出
-  const curId = cur && cur.word ? cur.word.id : null;
-  const skipCur = w => w.id === curId;
 
   // 1) 刚答错的词：冷却结束就插回来，优先于新词，保证它真的会重复出现
-  const retry = learned
-    .filter(w => w.retry > 0 && ready(w) && notRecent(w) && !skipCur(w))
-    .sort(sortBySeenDue)[0];
+  const retry = learned.filter(w => w.retry > 0 && ready(w)).sort(sortBySeenDue)[0];
   if(retry) return { word: retry, isNew: false, retry: true };
 
-  // 2) 今天到期的已学词（冷却中 / 刚见过的先排除）
   const due = learned
-    .filter(w => ready(w) && notRecent(w) && (w.due || '') <= t && !skipCur(w))
+    .filter(w => ready(w) && (w.due || '') <= t && (!w.seen || w.seen < cutoff))
     .sort(sortBySeenDue)[0];
   if(due) return { word: due, isNew: false };
 
-  // 3) 新词
-  const fresh = DB.words
-    .filter(w => (w.box === null || w.box === undefined) && ready(w) && notRecent(w) && !skipCur(w))
+  const fresh = DB.words.filter(w => (w.box === null || w.box === undefined) && ready(w))
     .sort((a, b) => a.id - b.id)[0];
   if(fresh) return { word: fresh, isNew: true };
 
-  // 4) 兜底：到期但 90 秒内刚见过的（仍需冷却结束、不重复当前词）
-  const again = learned
-    .filter(w => ready(w) && (w.due || '') <= t && !skipCur(w))
-    .sort(sortBySeenDue)[0];
+  const again = learned.filter(w => ready(w) && (w.due || '') <= t).sort(sortBySeenDue)[0];
   if(again) return { word: again, isNew: false };
 
-  // 5) 兜底：还在冷却中的词，挑等待最久的先出（排除当前词，避免同一词连刷）
-  const cooling = DB.words
-    .filter(w => w.gap > 0 && !skipCur(w))
-    .sort((a, b) => (a.gap || 0) - (b.gap || 0))[0];
-  if(cooling) return { word: cooling, isNew: !(cooling.box > 0) };
+  // 全都还在冷却里：挑等得最久的那个，别把页面卡成“刷完了”
+  const wait = learned.filter(w => (w.due || '') <= t).sort((a, b) => (a.gap || 0) - (b.gap || 0))[0];
+  if(wait) return { word: wait, isNew: false };
+  if(DB.words.some(w => w.gap > 0)){
+    const w = DB.words.slice().sort((a, b) => (a.gap || 0) - (b.gap || 0))[0];
+    return { word: w, isNew: !(w.box > 0) };
+  }
 
   return null;
 }
@@ -1893,7 +1681,7 @@ function renderSent(){
     const n = tokenizeEn(x[0]).length;
     return n >= 3 && n <= 8;
   });
-  if(!pool.length){ toast('还没有可用的句子，先去课程加载一课'); closePractice(); return; }
+  if(!pool.length){ toast('还没有可用的句子，先去生存英语加载一课'); closePractice(); return; }
   let idx = Math.floor(Math.random() * pool.length);
   if(pool.length > 1){ while(idx === pLastSent) idx = Math.floor(Math.random() * pool.length); }
   pLastSent = idx;
@@ -2253,22 +2041,6 @@ function bindPractice(){
 bindPractice();
 
 let audioProbe = 0;
-let kbAccessoryProbe = 0;
-function nativeKeyboardPlugin(){
-  return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Keyboard;
-}
-function initKeyboardAccessory(){
-  try{
-    const kb = nativeKeyboardPlugin();
-    if(kb && kb.setAccessoryBarVisible){
-      kb.setAccessoryBarVisible({ isVisible: false }).catch(() => {});
-      return;
-    }
-  }catch(e){}
-  if(kbAccessoryProbe++ < 10) setTimeout(initKeyboardAccessory, 250);
-}
-initKeyboardAccessory();
-
 function initAudio(){
   if(detectNativeTTS()){
     audioEngine = '原生语音';
@@ -2345,166 +2117,25 @@ function addRows(rows, mode){
 }
 
 /* ==================== 视图切换 ==================== */
-let currentView = 'home';
+let currentView = 'study';
 $$('nav button').forEach(b => {
   b.onclick = () => switchView(b.dataset.v);
 });
-const VIEW_ORDER = ['home', 'study', 'course', 'practice', 'stats', 'settings'];
-$('#homeStart').onclick = () => switchView('study');
-$$('.homeEntry').forEach(b => { b.onclick = () => switchView(b.dataset.v); });
-$('#studyBack').onclick = () => switchView('home');
-$$('[data-back]').forEach(b => { b.onclick = () => switchView('home'); });
-
-// 把五个页面放进横向轨道，做跟手滑动
-const track = document.createElement('div');
-track.className = 'track'; track.id = 'track';
-const vp = document.createElement('div');
-vp.className = 'swipeViewport';
-const mainEl = $('main');
-$$('.view').forEach(v => track.appendChild(v));
-mainEl.insertBefore(vp, $('#practice') || null);
-vp.appendChild(track);
-
-function navBtn(i){ return $$('nav button')[i]; }
-function placeTrack(i){ track.style.transform = 'none'; }
-function btnRect(b){
-  const wrap = $('nav .wrap');
-  const wr = wrap.getBoundingClientRect();
-  const br = b.getBoundingClientRect();
-  return { left: br.left - wr.left, top: br.top - wr.top, width: br.width, height: br.height };
-}
-function indBetween(a, b, t){
-  const ind = $('#navInd');
-  if(!ind) return;
-  const ba = navBtn(a), bb = navBtn(b);
-  if(!ba) return;
-  const ra = btnRect(ba);
-  const apply = r => {
-    ind.style.left = (r.left + 3) + 'px';
-    ind.style.top = r.top + 'px';
-    ind.style.width = Math.max(0, r.width - 6) + 'px';
-    ind.style.height = r.height + 'px';
-  };
-  if(!bb || b === a){ apply(ra); return; }
-  const rb = btnRect(bb);
-  apply({
-    left: ra.left + (rb.left - ra.left) * t,
-    top: ra.top + (rb.top - ra.top) * t,
-    width: ra.width + (rb.width - ra.width) * t,
-    height: ra.height + (rb.height - ra.height) * t
-  });
-}
-function moveNavInd(){
-  const i = VIEW_ORDER.indexOf(currentView);
-  indBetween(i, i, 0);
-}
 function switchView(v){
   currentView = v;
-  if(v !== 'study' && typeof dismissKeyboard === 'function') dismissKeyboard();
-  document.body.classList.toggle('view-home', v === 'home');
-  $$('.panelPage').forEach(p => p.style.display = 'none');
-  clearNear();
   $$('nav button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-  placeTrack(VIEW_ORDER.indexOf(v));
-  moveNavInd();
   window.scrollTo(0, 0);
+  if(v === 'words') renderWords(true);
   if(v === 'course') renderCourse();
   if(v === 'stats') renderStats();
   if(v === 'settings') renderSettings();
   if(v === 'study'){
     // 词库可能刚变过（导入了词包 / 删了词），这里必须重新取一次卡
     if(!cur) loadNext();
+    // 切到背单词不抢焦点，避免键盘自己弹出来
   }
 }
-
-function clearNear(){ $$('.view').forEach(v => v.classList.remove('near')); }
-function resetSwipeViews(){
-  $$('.view').forEach(v => {
-    v.style.display=''; v.style.position=''; v.style.top=''; v.style.left='';
-    v.style.width=''; v.style.transform=''; v.style.opacity='';
-  });
-}
-// 跟手滑动：普通页之间柔和跟随，边界回弹；轻扫或达到阈值即切换
-let swX = 0, swY = 0, swLastX = 0, swLastT = 0, swActive = false, swDragging = false, swIndex = 0;
-function swipeAllowed(e){
-  const t = e.target;
-  if(t.closest && t.closest('nav')) return false;
-  const overlay = document.querySelector('.panelPage:not([style*="none"]), .practice:not([style*="none"])');
-  if(overlay && getComputedStyle(overlay).display !== 'none') return false;
-  return true;
-}
-window.addEventListener('touchstart', e => {
-  if(e.touches.length !== 1 || !swipeAllowed(e)){ swActive = false; return; }
-  const pv = $('#practice');
-  if(pv && getComputedStyle(pv).display !== 'none'){ swActive = false; return; }
-  resetSwipeViews();
-  swActive = true; swDragging = false;
-  const st = e.touches[0];
-  swX = st.clientX; swY = st.clientY; swLastX = st.clientX; swLastT = Date.now();
-  swIndex = VIEW_ORDER.indexOf(currentView);
-  clearNear();
-}, { passive: true });
-
-window.addEventListener('touchmove', e => {
-  if(!swActive) return;
-  const t = e.touches[0];
-  const dx = t.clientX - swX, dy = t.clientY - swY;
-  if(!swDragging){
-    if(Math.abs(dy) > Math.abs(dx) * 1.2 && Math.abs(dy) > 10) return; // 竖直滚动不触发
-    if(Math.abs(dx) < 8) return;
-    swDragging = true;
-    track.classList.add('dragging');
-    document.body.classList.add('dragging');
-  }
-  e.preventDefault();
-  swLastX = t.clientX; swLastT = Date.now();
-  const viewW = vp.clientWidth || innerWidth || 1;
-  const atStart = swIndex === 0 && dx > 0;
-  const atEnd = swIndex === VIEW_ORDER.length - 1 && dx < 0;
-  const edge = atStart || atEnd;
-  const k = edge ? 0.42 : 0.85;
-  const eff = dx * k;
-  const curView = track.querySelector('.view.on');
-  if(curView) curView.style.transform = 'translateX(' + eff + 'px)';
-
-  const nName = dx < 0 ? VIEW_ORDER[swIndex + 1] : VIEW_ORDER[swIndex - 1];
-  const n = nName ? $('#v-' + nName) : null;
-  if(n){
-    n.style.display = 'block';
-    n.style.position = 'absolute';
-    n.style.top = '0'; n.style.left = '0'; n.style.width = '100%';
-    const base = dx < 0 ? viewW : -viewW;
-    n.style.transform = 'translateX(' + (base + eff * 0.85) + 'px)';
-    n.style.opacity = '1';
-  }
-}, { passive: false });
-
-function endSwipe(e){
-  if(!swActive) return;
-  swActive = false;
-  track.classList.remove('dragging');
-  document.body.classList.remove('dragging');
-  if(!swDragging) return;
-  swDragging = false;
-  const t = e.changedTouches[0];
-  const dx = t.clientX - swX;
-  const now = Date.now();
-  const dt = Math.max(1, now - swLastT);
-  const velocity = dx / dt;
-  const screenW = innerWidth || vp.clientWidth || 1;
-  const thr = screenW * 0.12;
-  const flick = Math.abs(velocity) > 0.32 && Math.abs(dx) > 32;
-  let target = swIndex;
-  if((dx < -thr || (dx < 0 && flick)) && swIndex < VIEW_ORDER.length - 1) target = swIndex + 1;
-  else if((dx > thr || (dx > 0 && flick)) && swIndex > 0) target = swIndex - 1;
-  resetSwipeViews();
-  clearNear();
-  if(target !== swIndex) switchView(VIEW_ORDER[target]);
-  else placeTrack(swIndex);
-}
-window.addEventListener('touchend', endSwipe, { passive: true });
-window.addEventListener('touchcancel', endSwipe, { passive: true });
 
 /* ==================== 生存英语 · 阶段一 ==================== */
 const COURSE = [
@@ -2752,8 +2383,6 @@ const COURSE = [
 let cuDetail = null, cQuiz = null;
 // AI 更新课程的进行态（放在内存里，切 tab 不丢）
 let aiJob = { busy: false, i: 0, total: 0, label: '', made: 0, fails: [] };
-// AI 生成时勾选的阶段（未记录的默认选中）
-let aiSel = {};
 
 /* ===== 阶段 2：出行实务 ===== */
 /* ===== 阶段 2：导游通用业务流程 ===== */
@@ -3306,8 +2935,8 @@ function renderCourse(){
   const pct = Math.round(doneCount / Math.max(units.length, 1) * 100);
 
   let html = '<div class="stageCard">'
-    + '<div class="stitle">全部课程 <em>' + units.length + ' 个单元</em></div>'
-    + '<p class="sdesc">点阶段标题折叠／展开；点下面「AI 更新课程」，勾选要生成的阶段，按你的错词补新单元。</p>'
+    + '<div class="stitle">生存英语 · 全部课程 <em>' + units.length + ' 个单元</em></div>'
+    + '<p class="sdesc">点阶段标题折叠／展开；点下面「AI 更新课程」，会按你的错词给每个阶段补新单元。</p>'
     + '<div class="prog"><i style="width:' + pct + '%"></i></div>'
     + '<p class="sdesc" style="margin-top:8px">已学完 ' + doneCount + ' / ' + units.length + ' 个单元</p>'
     + '</div>';
@@ -3348,22 +2977,12 @@ function renderCourse(){
     html += '</div>';
   });
 
-  const aiStages = stages.filter(s => !s.online);
-  const selCount = aiStages.filter(s => aiSel[s.id] !== false).length;
-  const pickRows = aiStages.map((s, si) => {
-    const sid = s.id || ('st' + si);
-    const checked = aiSel[sid] !== false;
-    return '<label class="rowChk"><input type="checkbox" data-selstage="' + sid + '"' + (checked ? ' checked' : '') + '>'
-      + '阶段 ' + (s.no || si + 1) + ' · ' + esc(s.title) + '</label>';
-  }).join('');
-
   html += '<div class="panel"><h3>课程更新 <span class="badge gray">联网 · AI</span></h3>'
-    + '<p class="sub">先勾选要生成的一个或多个阶段，再点按钮；每个选中阶段各补 2 个新单元（标「AI」的课）。内置课不会动，重生成会替换上一批 AI 课。</p>'
-    + '<div class="stagePick">' + pickRows + '</div>'
-    + '<button class="btn primary" id="aiPullBtn" data-act="aipull" style="width:100%;margin-top:10px"' + (aiJob.busy ? ' disabled' : '') + '>'
-    + (aiJob.busy ? '⏳ 生成中 ' + aiJob.i + ' / ' + aiJob.total : '🤖 AI 更新课程（已选 ' + selCount + ' 个阶段）') + '</button>'
+    + '<p class="sub">点下面的按钮，按你的练习成绩和最常错的词，让大模型给<b>每个阶段各补 2 个新单元</b>（标「AI」的课）。内置课不会动，重生成会替换上一批 AI 课。</p>'
+    + '<button class="btn primary" id="aiPullBtn" data-act="aipull" style="width:100%"' + (aiJob.busy ? ' disabled' : '') + '>'
+    + (aiJob.busy ? '⏳ 生成中 ' + aiJob.i + ' / ' + aiJob.total : '🤖 AI 更新课程（按我的进度）') + '</button>'
     + (aiJob.busy ? '<p class="sub" id="courseTip" style="margin:10px 0 0">' + esc(aiJob.label) + '（可以切到别的页面，回来还在这儿，别关 App）</p>'
-      : '<p class="sub" id="courseTip" style="margin:10px 0 0">' + esc(DB.conf.courseTip || '还没更新过。用之前先去「设置 → 大模型配置」填 Key。') + '</p>')
+      : '<p class="sub" id="courseTip" style="margin:10px 0 0">' + esc(DB.conf.courseTip || '还没更新过。用之前先去「设置 → 大模型讲解」填 Key。') + '</p>')
     + '<details class="adv"><summary>仓库目录更新（可选）</summary>'
     + '<p class="sub">课程放在你仓库的 course 目录：index.json 列目录，每个单元一个 json。</p>'
     + '<input class="inp" id="courseBase" placeholder="https://cdn.jsdelivr.net/gh/用户名/仓库@main/course" value="' + esc(DB.conf.courseBase || '') + '" autocapitalize="none" autocorrect="off" spellcheck="false">'
@@ -3522,13 +3141,8 @@ function syncAiProgress(){
   const tip = $('#courseTip');
   if(btn){
     btn.disabled = aiJob.busy;
-    if(aiJob.busy){
-      btn.textContent = '⏳ 生成中 ' + aiJob.i + ' / ' + aiJob.total;
-    }else{
-      let n = 0;
-      allStages().filter(s => !s.online).forEach(s => { if(aiSel[s.id] !== false) n++; });
-      btn.textContent = '🤖 AI 更新课程（已选 ' + n + ' 个阶段）';
-    }
+    btn.textContent = aiJob.busy ? ('⏳ 生成中 ' + aiJob.i + ' / ' + aiJob.total)
+      : '🤖 AI 更新课程（按我的进度）';
   }
   if(tip && aiJob.busy) tip.textContent = aiJob.label + '（可以切到别的页面，回来还在这儿，别关 App）';
 }
@@ -3536,12 +3150,11 @@ function syncAiProgress(){
 async function aiUpdateCourses(){
   if(aiJob.busy){ toast('正在生成中，等它跑完（可以切页面）'); return; }
   if(!(DB.conf.llmKey || '').trim()){
-    DB.conf.courseTip = '没有 API Key。去「设置 → 大模型配置」填一个（DeepSeek 的就行），回来再点。';
+    DB.conf.courseTip = '没有 API Key。去「设置 → 大模型讲解」填一个（DeepSeek 的就行），回来再点。';
     saveDB(); renderCourse(); toast('先去设置里填大模型 Key');
     return;
   }
-  const stages = allStages().filter(s => !s.online && aiSel[s.id] !== false);
-  if(!stages.length){ toast('先勾选要生成的阶段'); return; }
+  const stages = allStages().filter(s => !s.online);
   const prof = courseProfile();
   DB.conf.aiUnits = DB.conf.aiUnits || {};
   aiJob = { busy: true, i: 0, total: stages.length, label: '准备中…', made: 0, fails: [] };
@@ -3787,15 +3400,6 @@ function renderQuizEnd(){
 }
 
 $('#courseBox').addEventListener('click', function(e){
-  const sel = e.target.closest('[data-selstage]');
-  if(sel){
-    aiSel[sel.dataset.selstage] = sel.checked;
-    let n = 0;
-    allStages().filter(s => !s.online).forEach(s => { if(aiSel[s.id] !== false) n++; });
-    const btn = $('#aiPullBtn');
-    if(btn && !aiJob.busy) btn.textContent = '🤖 AI 更新课程（已选 ' + n + ' 个阶段）';
-    return;
-  }
   const b = e.target.closest('[data-act]');
   if(!b) return;
   const act = b.dataset.act;
@@ -3862,9 +3466,9 @@ function loadNext(){
     $('#doneBox').style.display = 'block';
     $('#doneBox').innerHTML = DB.words.length
       ? '<div style="font-size:34px;margin-bottom:10px">🎉</div>这个词库今天刷完了'
-        + '<br><span style="font-size:12.5px">去「设置 → 词库设置」导入更多，或明天再来</span>'
+        + '<br><span style="font-size:12.5px">去「词库」导入更多，或明天再来</span>'
       : '<div style="font-size:34px;margin-bottom:10px">📖</div>还没有单词'
-        + '<br><span style="font-size:12.5px">去「设置 → 词库设置」点「内置词包」一秒钟就能开始</span>';
+        + '<br><span style="font-size:12.5px">去「词库」点「内置词包」一秒钟就能开始</span>';
     renderBar();
     return;
   }
@@ -3879,7 +3483,7 @@ function loadNext(){
   cur = pick;
   if(pick.word.retry){ pick.word.retry = 0; saveDB(); }
   $('#tag').style.display = 'inline-block';
-  $('#tag').textContent = pick.loop ? '重刷' : (pick.isNew ? '新词' : '巩固');
+  $('#tag').textContent = pick.isNew ? '新词' : '巩固';
   $('#tag').className = 'tag' + (pick.isNew ? ' new' : '');
   $('#meaning').textContent = pick.word.m;
   $('#hint').textContent = hintOf(pick.word.w);
@@ -3888,21 +3492,11 @@ function loadNext(){
   $('#backEx').textContent = pick.word.ex || '';
   renderBar();
   prefetchAudio(pick.word.w);
-  // 进入背单词自动聚焦输入框，弹起键盘；卡片在键盘弹起时自动缩小
-  if($('#v-study').classList.contains('on')){
-    setTimeout(() => { try{ $('#ans').focus({preventScroll:true}); }catch(e){ $('#ans').focus(); } }, 60);
-  }
+  // 不自动弹键盘：只有用户点输入框、或按「不会」后才处理焦点
 }
 
-/* ---------- 外观：浅色 / 深色 + 自定义背景图 ---------- */
+/* ---------- 外观：浅色（视频同款） / 深色（翻牌） ---------- */
 function isLight(){ return document.body.classList.contains('light'); }
-function applyBg(){
-  const img = DB.conf.bgImage || '';
-  let op = Number(DB.conf.bgOp);
-  if(isNaN(op)) op = 60;
-  document.documentElement.style.setProperty('--bg-img', img ? 'url("' + img + '")' : 'none');
-  document.documentElement.style.setProperty('--bg-op', Math.min(1, Math.max(0.1, op / 100)));
-}
 function applyTheme(){
   const light = (DB.conf.theme || 'light') === 'light';
   document.body.classList.toggle('light', light);
@@ -3910,7 +3504,6 @@ function applyTheme(){
   document.documentElement.style.colorScheme = light ? 'light' : 'dark';
   const meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute('content', light ? '#f6f7f9' : '#0f1220');
-  applyBg();
 }
 
 let autoTimer = null;
@@ -3918,7 +3511,7 @@ let autoTimer = null;
 function submitAnswer(forceWrong){
   if(!cur || answered) return;
   const val = $('#ans').value.trim();
-  if(!forceWrong && !val){ try{ $('#ans').focus({preventScroll:true}); }catch(e){ $('#ans').focus(); } return; }
+  if(!forceWrong && !val){ $('#ans').focus(); return; }
   answered = true;
   $('#ans').disabled = true;
   $('#ans').blur();
@@ -3993,74 +3586,6 @@ $('#shuffleBtn').onclick = () => {
 };
 $('#card').onclick = () => { if(answered) loadNext(); };
 $('#ans').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); submitAnswer(); } });
-let ansFocused = false, kbOpen = false, rafPending = false, appliedScale = 1;
-let closedViewportHeight = Math.max(360, window.innerHeight || 0);
-function currentViewportHeight(){
-  const vv = window.visualViewport;
-  return vv ? vv.height : window.innerHeight;
-}
-function applyKbLayout(up, vh){
-  const study = $('#v-study');
-  document.body.classList.toggle('kb-open', up);
-  document.documentElement.classList.toggle('kb-open', up);
-  if(study) study.classList.toggle('kb-open', up);
-  if(up){
-    const base = closedViewportHeight || vh;
-    const scale = Math.min(1, Math.max(.66, vh / base));
-    if(study && Math.abs(scale - appliedScale) > 0.01){
-      study.style.transform = 'matrix(' + scale.toFixed(3) + ',0,0,' + scale.toFixed(3) + ',0,0)';
-      appliedScale = scale;
-    }
-  }else{
-    closedViewportHeight = Math.max(closedViewportHeight, vh);
-    if(study) study.style.transform = '';
-    appliedScale = 1;
-  }
-}
-function syncKeyboard(){
-  rafPending = false;
-  const vv = window.visualViewport;
-  const vh = currentViewportHeight();
-  const kb = Math.max(0, window.innerHeight - vh - ((vv && vv.offsetTop) || 0));
-  const up = ansFocused || kb > 80;
-  kbOpen = up;
-  applyKbLayout(up, vh);
-}
-function scheduleSyncKeyboard(){
-  if(rafPending) return;
-  rafPending = true;
-  requestAnimationFrame(syncKeyboard);
-}
-function dismissKeyboard(){
-  const ans = $('#ans');
-  if(!kbOpen && document.activeElement !== ans) return;
-  try{ ans.blur(); }catch(e){}
-  const kb = nativeKeyboardPlugin();
-  if(kb && kb.hide) kb.hide().catch(() => {});
-  ansFocused = false;
-  syncKeyboard();
-}
-$('#ans').addEventListener('focus', () => { ansFocused = true; scheduleSyncKeyboard(); });
-$('#ans').addEventListener('blur', () => { ansFocused = false; scheduleSyncKeyboard(); });
-if(window.visualViewport){
-  window.visualViewport.addEventListener('resize', scheduleSyncKeyboard);
-}
-const kbPlugin = nativeKeyboardPlugin();
-if(kbPlugin && kbPlugin.addListener){
-  kbPlugin.addListener('keyboardWillShow', () => { ansFocused = true; scheduleSyncKeyboard(); }).catch(() => {});
-  kbPlugin.addListener('keyboardDidShow', () => { ansFocused = true; syncKeyboard(); }).catch(() => {});
-  kbPlugin.addListener('keyboardWillHide', () => { ansFocused = false; scheduleSyncKeyboard(); }).catch(() => {});
-  kbPlugin.addListener('keyboardDidHide', () => { ansFocused = false; syncKeyboard(); }).catch(() => {});
-}
-function tapShouldDismiss(target){
-  return !(target && target.closest && target.closest('input,textarea,select,button,a,.homeEntry,.backLink'));
-}
-['pointerdown', 'touchstart'].forEach(ev => {
-  document.addEventListener(ev, e => {
-    if(!kbOpen || !tapShouldDismiss(e.target)) return;
-    dismissKeyboard();
-  }, { capture: true, passive: true });
-});
 $('#nextBtn').onclick = () => { loadNext(); };
 $('#playAgain').onclick = () => speak(cur && cur.word ? cur.word.w : '');
 $('#backSpeak').onclick = (e) => { e.stopPropagation(); speak(cur && cur.word ? cur.word.w : ''); };
@@ -4204,7 +3729,7 @@ $('#genBtn').onclick = async () => {
   if(!theme){ toast('先写一个主题'); $('#genTheme').focus(); return; }
   if(!(DB.conf.llmKey || '').trim()){
     toast('还没填大模型 Key，先去设置');
-    genStatus('没有 API Key。去「设置 → 大模型配置」填一个（DeepSeek 的就行），回来再点。', true);
+    genStatus('没有 API Key。去「设置 → 大模型讲解」填一个（DeepSeek 的就行），回来再点。', true);
     return;
   }
 
@@ -4267,7 +3792,7 @@ $('#genBtn').onclick = async () => {
     const r = addRows(rows, 'merge');
     saveDB();
     renderWords(true);
-    if($('#v-words').style.display !== 'none') $('#v-words').scrollTop = 0;
+    if(currentView === 'words') window.scrollTo(0, 0);
     const preview = rows.slice(0, 6).map(a => a[0] + '（' + a[1] + '）').join('、');
     genStatus('✅ 已加入 ' + r.added + ' 个' + (r.skipped ? '（跳过重复 ' + r.skipped + ' 个）' : '')
       + '\n' + preview + (rows.length > 6 ? ' …' : ''));
@@ -4442,60 +3967,15 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = DB.conf.theme || 'light';
-  const bgOp = Number(DB.conf.bgOp);
-  $('#bgOp').value = isNaN(bgOp) ? 60 : bgOp;
-  $('#bgOpVal').textContent = (isNaN(bgOp) ? 60 : bgOp) + '%';
-  pendingBg = DB.conf.bgImage || '';
-  $('#reviewLoop').checked = !!DB.conf.reviewLoop;
-  $('#aboutBox').textContent = '单词卡 · v4.11.4（减少键盘弹起卡顿）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
+  $('#aboutBox').textContent = '单词卡 · v4.10.0（听音配对 + 选词拼句）\n词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那个单词会发到语音接口。';
 }
-let pendingBg = '';
 $('#themeSel').onchange = () => {
   DB.conf.theme = $('#themeSel').value;
   saveDB();
   applyTheme();
   loadNext();
-  toast(DB.conf.theme === 'light' ? '已切到浅色' : '已切到深色');
-};
-$('#reviewLoop').onchange = () => {
-  DB.conf.reviewLoop = $('#reviewLoop').checked;
-  saveDB();
-  loadNext();
-  toast(DB.conf.reviewLoop ? '已开启随机重刷' : '已恢复按间隔复习');
-};
-$('#bgOp').oninput = e => { $('#bgOpVal').textContent = e.target.value + '%'; };
-$('#bgFile').onchange = e => {
-  const f = e.target.files && e.target.files[0];
-  if(!f) return;
-  const r = new FileReader();
-  r.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      const max = 1000;
-      let w = img.width, h = img.height;
-      if(w > max || h > max){ const k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
-      const c = document.createElement('canvas');
-      c.width = w; c.height = h;
-      c.getContext('2d').drawImage(img, 0, 0, w, h);
-      pendingBg = c.toDataURL('image/jpeg', 0.8);
-      toast('已选图片，点「保存背景」生效');
-    };
-    img.src = String(r.result || '');
-  };
-  r.readAsDataURL(f);
-};
-$('#bgSave').onclick = () => {
-  DB.conf.bgImage = pendingBg;
-  DB.conf.bgOp = Number($('#bgOp').value) || 60;
-  saveDB(); applyBg(); toast('背景已保存');
-};
-$('#bgClear').onclick = () => {
-  pendingBg = '';
-  DB.conf.bgImage = '';
-  saveDB(); applyBg();
-  if($('#bgFile')) $('#bgFile').value = '';
-  toast('已移除背景图');
+  toast(DB.conf.theme === 'light' ? '已切到浅色（视频同款）' : '已切到深色翻牌');
 };
 $('#rate').oninput = e => { $('#rateVal').textContent = e.target.value + '%'; };
 $('#testVoice').onclick = () => {
@@ -4556,42 +4036,22 @@ $('#saveLLM').onclick = () => {
   toast('已保存');
 };
 
-// 词库作为设置页里的覆盖层打开
-function openWords(){
-  $('#v-words').style.display = 'block';
-  renderWords(true);
-}
-function closeWords(){
-  $('#v-words').style.display = 'none';
-}
-$('#openWords').onclick = openWords;
-$('#wBack').onclick = closeWords;
-
-// 设置分组覆盖层：点击入口进入对应面板，返回时关闭
-function openSet(key){
-  $$('.panelPage').forEach(p => { if(p.id && p.id.indexOf('set-') === 0) p.style.display = 'none'; });
-  const panel = $('#set-' + key);
-  if(panel) panel.style.display = 'block';
-}
-function closeSet(){
-  $$('.panelPage').forEach(p => { if(p.id && p.id.indexOf('set-') === 0) p.style.display = 'none'; });
-}
-$$('.setEntry').forEach(b => b.onclick = () => openSet(b.dataset.set));
-$$('.setBack').forEach(b => b.onclick = closeSet);
-
 /* ==================== 启动 ==================== */
 loadDB();
 applyTheme();
 renderVoiceSelect();
 loadNext();
 renderBar();
-switchView('home');
-window.addEventListener('resize', moveNavInd);
-requestAnimationFrame(moveNavInd);
-setTimeout(moveNavInd, 120);
 if($('#packBase')) $('#packBase').value = DB.conf.packBase || '';
 
-// 键盘弹起时不主动滚动页面，避免把整页顶出滚动条；菜单保持固定在底部
+// 键盘弹出时把输入框顶上来
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', () => {
+    if(document.activeElement === $('#ans')){
+      setTimeout(() => $('#ans').scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
+    }
+  });
+}
 
 // 注册 Service Worker（离线缓存；http 局域网下浏览器会跳过，不影响使用）
 if('serviceWorker' in navigator && location.protocol === 'https:'){

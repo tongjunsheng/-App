@@ -11,7 +11,6 @@ import socketserver
 import webbrowser
 
 PORT = 8778
-DIRECT_PORT = 80
 ROOT = os.path.dirname(os.path.abspath(__file__))
 os.chdir(ROOT)
 
@@ -42,9 +41,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, OPTIONS')
         self.send_header('Access-Control-Allow-Headers', 'Content-Type')
-        # 手机浏览器不要缓存 HTML / 配置，避免刷新后还看到旧页面
-        if self.path.endswith(('.html', '.webmanifest', '.js', '.json')):
-            self.send_header('Cache-Control', 'no-store, must-revalidate')
         super().end_headers()
 
     def do_OPTIONS(self):
@@ -58,21 +54,6 @@ def main():
     print("  单词卡 · 手机版已启动")
     print(f"  电脑上打开：http://127.0.0.1:{PORT}")
     print(f"  手机上打开：http://{ip}:{PORT}")
-
-    http.server.ThreadingHTTPServer.allow_reuse_address = True
-    main_server = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
-    servers = [main_server]
-    try:
-        direct_server = http.server.ThreadingHTTPServer(("0.0.0.0", DIRECT_PORT), Handler)
-        servers.append(direct_server)
-        print(f"  手机直连：http://{ip}")
-    except Exception as e:
-        print(f"  80 端口未启用：{e}")
-
-    import threading
-    for server in servers[1:]:
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-
     print("  （手机和电脑要连同一个 WiFi）")
     print("  关掉这个窗口 = 停止")
     print("=" * 52)
@@ -80,10 +61,12 @@ def main():
         webbrowser.open(f"http://127.0.0.1:{PORT}")
     except Exception:
         pass
-    try:
-        main_server.serve_forever()
-    except KeyboardInterrupt:
-        print("\n已停止")
+    socketserver.TCPServer.allow_reuse_address = True
+    with socketserver.TCPServer(("0.0.0.0", PORT), Handler) as httpd:
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            print("\n已停止")
 
 
 if __name__ == "__main__":
