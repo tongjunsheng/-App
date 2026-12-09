@@ -209,8 +209,9 @@
 
   /* ---------- 练习：连连看 / 拼句 ---------- */
   .practice{position:fixed;inset:0;z-index:80;background:var(--bg);
-    padding:calc(14px + var(--safe-t)) 18px calc(110px + var(--safe-b));overflow-y:auto}
-  .studyWrap{padding-bottom:calc(34px + var(--safe-b))}
+    padding:calc(14px + var(--safe-t)) 18px calc(110px + var(--safe-b));overflow-y:auto;
+    overscroll-behavior:contain}
+  .studyWrap{padding-bottom:calc(34px + var(--safe-b));overflow-anchor:none}
   .pHead{display:flex;align-items:center;gap:10px;margin-bottom:16px}
   .pHead b{font-size:17px;flex:1}
   .matchCols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -2239,30 +2240,27 @@ function openStudy(){
   if(!s) return;
   s.style.display = 'block';
   bindTapToBlur(s);
-  fitStudyToViewport();
   s.scrollTop = 0;
   if(!cur) loadNext();
   else renderBar();
 }
 
-/* 键盘弹起时可视区会变矮：让覆盖层跟着变矮（顶部对齐可视区顶），内容本身不高就不用滚 */
-function fitStudyToViewport(){
+/* 键盘弹起时页面高度一律不动（动了就会在键盘动画过程中反复重排，看着像卡一下）。
+   只有万一输入框被键盘挡住，才在键盘动画结束后补一次最小滚动。 */
+function keepAnswerVisible(){
   const el = $('#study');
-  if(!el) return;
-  if(el.style.display === 'none'){
-    el.style.top = ''; el.style.bottom = ''; el.style.height = '';
-    return;
-  }
+  if(!el || el.style.display === 'none') return;
   const vv = window.visualViewport;
-  if(!vv){
-    el.style.top = ''; el.style.bottom = ''; el.style.height = '';
+  if(!vv) return;
+  if(el.scrollHeight <= el.clientHeight + 1){
+    if(el.scrollTop !== 0) el.scrollTop = 0;
     return;
   }
-  el.style.bottom = 'auto';
-  el.style.top = Math.round(vv.offsetTop) + 'px';
-  el.style.height = Math.round(vv.height) + 'px';
-  // 内容放得下就把滚动归零，避免焦点变化把整页往上推
-  if(el.scrollHeight <= el.clientHeight + 1 && el.scrollTop !== 0) el.scrollTop = 0;
+  const a = $('#ans');
+  if(!a) return;
+  const r = a.getBoundingClientRect();
+  const bottom = vv.offsetTop + vv.height;
+  if(r.bottom > bottom - 12) el.scrollTop += Math.ceil(r.bottom - bottom + 16);
 }
 
 function closeStudy(){
@@ -2270,10 +2268,7 @@ function closeStudy(){
   if('speechSynthesis' in window) speechSynthesis.cancel();
   blurInput();
   const s = $('#study');
-  if(s){
-    s.style.display = 'none';
-    s.style.top = ''; s.style.bottom = ''; s.style.height = '';
-  }
+  if(s) s.style.display = 'none';
   renderPracticeHome();
 }
 
@@ -5538,12 +5533,12 @@ renderBar();
 renderPracticeHome();
 if($('#packBase')) $('#packBase').value = DB.conf.packBase || '';
 
-// 键盘弹起时只让覆盖层贴合可视区，绝不整页滚动（否则顶部会被顶出屏幕）
+// 键盘弹出/收起时不做任何布局改动；只在动画结束后按需补一次最小滚动
 if(window.visualViewport){
   let vvTimer = 0;
   const onVV = () => {
     clearTimeout(vvTimer);
-    vvTimer = setTimeout(fitStudyToViewport, 60);
+    vvTimer = setTimeout(keepAnswerVisible, 220);
   };
   window.visualViewport.addEventListener('resize', onVV);
   window.visualViewport.addEventListener('scroll', onVV);
