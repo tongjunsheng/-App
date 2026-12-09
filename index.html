@@ -2238,10 +2238,31 @@ function openStudy(){
   const s = $('#study');
   if(!s) return;
   s.style.display = 'block';
-  s.scrollTop = 0;
   bindTapToBlur(s);
+  fitStudyToViewport();
+  s.scrollTop = 0;
   if(!cur) loadNext();
   else renderBar();
+}
+
+/* 键盘弹起时可视区会变矮：让覆盖层跟着变矮（顶部对齐可视区顶），内容本身不高就不用滚 */
+function fitStudyToViewport(){
+  const el = $('#study');
+  if(!el) return;
+  if(el.style.display === 'none'){
+    el.style.top = ''; el.style.bottom = ''; el.style.height = '';
+    return;
+  }
+  const vv = window.visualViewport;
+  if(!vv){
+    el.style.top = ''; el.style.bottom = ''; el.style.height = '';
+    return;
+  }
+  el.style.bottom = 'auto';
+  el.style.top = Math.round(vv.offsetTop) + 'px';
+  el.style.height = Math.round(vv.height) + 'px';
+  // 内容放得下就把滚动归零，避免焦点变化把整页往上推
+  if(el.scrollHeight <= el.clientHeight + 1 && el.scrollTop !== 0) el.scrollTop = 0;
 }
 
 function closeStudy(){
@@ -2249,7 +2270,10 @@ function closeStudy(){
   if('speechSynthesis' in window) speechSynthesis.cancel();
   blurInput();
   const s = $('#study');
-  if(s) s.style.display = 'none';
+  if(s){
+    s.style.display = 'none';
+    s.style.top = ''; s.style.bottom = ''; s.style.height = '';
+  }
   renderPracticeHome();
 }
 
@@ -5514,13 +5538,15 @@ renderBar();
 renderPracticeHome();
 if($('#packBase')) $('#packBase').value = DB.conf.packBase || '';
 
-// 键盘弹出时把输入框顶上来
+// 键盘弹起时只让覆盖层贴合可视区，绝不整页滚动（否则顶部会被顶出屏幕）
 if(window.visualViewport){
-  window.visualViewport.addEventListener('resize', () => {
-    if(document.activeElement === $('#ans')){
-      setTimeout(() => $('#ans').scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
-    }
-  });
+  let vvTimer = 0;
+  const onVV = () => {
+    clearTimeout(vvTimer);
+    vvTimer = setTimeout(fitStudyToViewport, 60);
+  };
+  window.visualViewport.addEventListener('resize', onVV);
+  window.visualViewport.addEventListener('scroll', onVV);
 }
 
 // 注册 Service Worker（离线缓存；http 局域网下浏览器会跳过，不影响使用）
