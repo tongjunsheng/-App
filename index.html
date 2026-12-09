@@ -186,9 +186,10 @@
   nav{position:fixed;left:0;right:0;bottom:0;z-index:50;
     padding:6px 8px calc(6px + var(--safe-b));
     background:rgba(16,19,33,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-    border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:center}
+    border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:center;
+    transition:transform .22s ease}
   nav .wrap{display:flex;width:100%;max-width:620px;position:relative}
-  .navThumb{position:absolute;left:0;top:3px;bottom:3px;width:calc(100% / 4);border-radius:15px;
+  .navThumb{position:absolute;left:0;top:2px;bottom:2px;width:calc(100% / 4);border-radius:17px;
     background:rgba(255,255,255,.14);
     border:1px solid rgba(255,255,255,.2);
     backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);
@@ -200,12 +201,48 @@
     box-shadow:0 4px 14px rgba(17,24,39,.10), inset 0 1px 0 #fff}
   body.light .navThumb.dragging{background:#fff;box-shadow:0 6px 18px rgba(17,24,39,.16), inset 0 1px 0 #fff}
   nav button{position:relative;z-index:1;flex:1;border:0;background:transparent;color:#6f789c;font-size:10.5px;font-family:inherit;
-    display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 2px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 8px;cursor:pointer;
     transition:.15s;letter-spacing:.3px;position:relative;z-index:1}
   nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;
     stroke-linecap:round;stroke-linejoin:round}
   nav button.on{color:var(--blue)}
   body.light nav button.on{color:var(--blue);font-weight:600}
+
+  /* ---------- 列表行（内容库 / 我的） ---------- */
+  .rowList{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .rowItem{display:flex;align-items:center;gap:13px;width:100%;padding:13px 14px;
+    background:transparent;border:0;border-bottom:1px solid var(--line);
+    color:var(--txt);font-family:inherit;font-size:15px;text-align:left;cursor:pointer;transition:background .15s}
+  .rowItem:last-child{border-bottom:0}
+  .rowItem:active{background:var(--card2)}
+  .rowItem .ri{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    background:rgba(47,107,255,.12);color:var(--blue);font-size:16px}
+  .rowItem .ri svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .rowItem .rt{flex:1;min-width:0}
+  .rowItem .rt b{display:block;font-size:15px;font-weight:500}
+  .rowItem .rt span{display:block;font-size:12px;color:var(--dim);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rowItem .ra{flex:0 0 auto;color:var(--dim);font-size:17px;opacity:.7}
+  .rowItem .rv{flex:0 0 auto;font-size:13px;color:var(--dim);max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ---------- 二级页面（无底部导航） ---------- */
+  .subPage{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;
+    padding:calc(62px + var(--safe-t)) 18px calc(28px + var(--safe-b));overflow-y:auto;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .subPage.on{display:block;animation:pgIn .2s ease}
+  .subHead{position:fixed;left:0;right:0;top:0;z-index:72;display:none;align-items:center;gap:8px;
+    padding:calc(6px + var(--safe-t)) 12px 10px;
+    background:var(--bg);border-bottom:1px solid var(--line);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .subHead.on{display:flex}
+  .subHead .back{border:0;background:transparent;color:var(--txt);font-family:inherit;font-size:15px;
+    display:flex;align-items:center;gap:4px;padding:8px 8px 8px 2px;cursor:pointer}
+  .subHead .back i{font-size:19px;line-height:1;font-style:normal;color:var(--blue)}
+  .subHead b{flex:1;font-size:16px;font-weight:600;text-align:center;margin-right:40px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.subOpen nav{transform:translateY(130%);transition:transform .22s ease;pointer-events:none}
+  #subBody .panel > h3:first-child{display:none}
+  #subBody .panel{margin-top:2px}
+  #setPanels{display:none}
 
   .toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%) translateY(80px);
     background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:13.5px;
@@ -610,15 +647,35 @@
     <p class="wrongRow" id="pWrongRow"></p>
   </section>
 
-  <!-- 内容库：三个二级页共用这条切换栏 -->
-  <div class="libBar" id="libBar" style="display:none">
-    <button data-lib="gen" class="on">✨ AI 生成</button>
-    <button data-lib="words">📚 我的词库</button>
-    <button data-lib="course">🎓 课程</button>
-    <button data-lib="fav">⭐ 收藏</button>
-  </div>
-
+  <!-- 内容库：列表入口，点进去是独立二级页（无底部导航） -->
   <section class="view" id="v-library">
+    <div class="rowList" id="libList">
+      <button class="rowItem" data-open="gen">
+        <span class="ri"><svg viewBox="0 0 24 24"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18l-1.8-5.4L4.5 10.8 10.2 9 12 3.5Z"/></svg></span>
+        <span class="rt"><b>AI 生成</b><span>按分类生成单词、短语、例句、短文</span></span>
+        <span class="ra">›</span>
+      </button>
+      <button class="rowItem" data-open="words">
+        <span class="ri"><svg viewBox="0 0 24 24"><path d="M4 5.5h6v14H4zM14 5.5h6v14h-6z"/><path d="M4 9.5h6M14 9.5h6"/></svg></span>
+        <span class="rt"><b>我的词库</b><span>导入词表 · 内置词包 · 在线词库</span></span>
+        <span class="rv" id="libWordsCnt"></span>
+        <span class="ra">›</span>
+      </button>
+      <button class="rowItem" data-open="course">
+        <span class="ri"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 4l9 3.5-9 3.5-9-3.5Z"/><path d="M7 10.5V15c0 1.7 2.2 3 5 3s5-1.3 5-3v-4.5"/></svg></span>
+        <span class="rt"><b>课程</b><span>生存英语 · 分单元精讲</span></span>
+        <span class="ra">›</span>
+      </button>
+      <button class="rowItem" data-open="fav">
+        <span class="ri"><svg viewBox="0 0 24 24"><path d="m12 4 2.5 5.2 5.5.8-4 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4-3.9 5.5-.8L12 4Z"/></svg></span>
+        <span class="rt"><b>收藏与生成历史</b><span>收起来的词和句子都在这</span></span>
+        <span class="ra">›</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- AI 生成（内容库 → AI 生成） -->
+  <section class="subPage" id="v-gen">
     <div class="genTypes" id="genTypes">
       <button data-gt="word" class="on">词汇</button>
       <button data-gt="phrase">短语</button>
@@ -672,12 +729,12 @@
   </section>
 
   <!-- 课程（内容库 → 课程） -->
-  <section class="view" id="v-course">
+  <section class="subPage" id="v-course">
     <div id="courseBox"></div>
   </section>
 
-  <!-- 收藏 / 生成历史（内容库 → 收藏） -->
-  <section class="view" id="v-favs">
+  <!-- 收藏 / 生成历史（内容库 → 收藏与生成历史） -->
+  <section class="subPage" id="v-favs">
     <div class="favTabs" id="favTabs">
       <button data-ft="fav" class="on">⭐ 收藏</button>
       <button data-ft="hist">🕘 生成历史</button>
@@ -685,8 +742,8 @@
     <div id="favList"></div>
   </section>
 
-  <!-- 词库 -->
-  <section class="view" id="v-words">
+  <!-- 我的词库（内容库 → 我的词库） -->
+  <section class="subPage" id="v-words">
     <div class="catBar" id="catBar"></div>
     <div class="panel">
       <h3>导入词表</h3>
@@ -787,17 +844,82 @@
     </div>
   </section>
 
-  <!-- 设置 -->
-<section class="view" id="v-settings">
+<!-- 我的：列表入口，点进去是独立二级页（无底部导航） -->
+  <section class="view" id="v-settings">
     <div class="secTitle">学习</div>
+    <div class="rowList">
+      <button class="rowItem" data-set="setLang">
+        <span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c4.8 4.8 4.8 12.2 0 17"/><path d="M12 3.5c-4.8 4.8-4.8 12.2 0 17"/></svg></span>
+        <span class="rt"><b>学习语言</b></span>
+        <span class="rv" id="rvLang"></span>
+        <span class="ra">›</span>
+      </button>
+      <button class="rowItem" data-set="setTheme">
+        <span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg></span>
+        <span class="rt"><b>外观</b></span>
+        <span class="rv" id="rvTheme"></span>
+        <span class="ra">›</span>
+      </button>
+      <button class="rowItem" data-set="setGoal">
+        <span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></span>
+        <span class="rt"><b>每日目标</b></span>
+        <span class="rv" id="rvGoal"></span>
+        <span class="ra">›</span>
+      </button>
+    </div>
 
-    <div class="panel">
+    <div class="secTitle">发音</div>
+    <div class="rowList">
+      <button class="rowItem" data-set="setVoice">
+        <span class="ri"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l4.5 3.5v-11L7 10H4Z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></svg></span>
+        <span class="rt"><b>系统发音</b></span>
+        <span class="rv" id="rvVoice"></span>
+        <span class="ra">›</span>
+      </button>
+      <button class="rowItem" data-set="setTTS">
+        <span class="ri"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 14V9.5l6-2.5V12"/><circle cx="8" cy="14.5" r="1.6"/><circle cx="14" cy="12.5" r="1.6"/></svg></span>
+        <span class="rt"><b>AI 语音</b></span>
+        <span class="rv" id="rvTTS"></span>
+        <span class="ra">›</span>
+      </button>
+      <button class="rowItem" data-set="setDiag">
+        <span class="ri"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg></span>
+        <span class="rt"><b>发音诊断</b></span>
+        <span class="rv" id="rvDiag"></span>
+        <span class="ra">›</span>
+      </button>
+    </div>
+
+    <div class="secTitle">AI</div>
+    <div class="rowList">
+      <button class="rowItem" data-set="setLLM">
+        <span class="ri"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3.5"/><path d="M12 3.5V7"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/></svg></span>
+        <span class="rt"><b>大模型讲解</b></span>
+        <span class="rv" id="rvLLM"></span>
+        <span class="ra">›</span>
+      </button>
+    </div>
+
+    <div class="secTitle">其他</div>
+    <div class="rowList">
+      <button class="rowItem" data-set="setAbout">
+        <span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v6"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg></span>
+        <span class="rt"><b>关于</b></span>
+        <span class="rv" id="rvVer"></span>
+        <span class="ra">›</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 设置项内容：点击上面某一行时搬进二级页显示，平时不渲染 -->
+  <div id="setPanels">
+    <div class="panel" id="setLang">
       <h3>学习语言</h3>
       <select id="langSel2"></select>
       <p class="sub" style="margin:0">背单词、发音、AI 生成都跟着这门语言走。</p>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="setTheme">
       <h3>外观</h3>
       <select id="themeSel">
         <option value="auto">跟随系统（默认）</option>
@@ -807,15 +929,13 @@
       <p class="sub" style="margin:0">跟随系统：底色与手机一致，卡片样式随深浅切换。</p>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="setGoal">
       <h3>每日目标</h3>
       <input class="inp" id="goal" type="number" min="5" max="300" step="5" inputmode="numeric">
       <button class="btn primary" id="saveGoal">保存</button>
     </div>
 
-    <div class="secTitle">发音</div>
-
-    <div class="panel">
+    <div class="panel" id="setVoice">
       <h3>系统发音</h3>
       <p class="lbl">音色</p>
       <select id="voice"></select>
@@ -827,42 +947,36 @@
       </div>
     </div>
 
-    <details class="fold">
-      <summary>AI 语音（大模型合成）</summary>
-      <div class="foldBody">
-        <p class="lbl">发音引擎</p>
-        <select id="ttsEngine">
-          <option value="sys">系统语音（离线、不要钱、机器腔）</option>
-          <option value="ai">大模型语音（联网、接近真人、按量计费）</option>
-        </select>
-        <p class="lbl">接口地址（OpenAI 兼容的 /audio/speech）</p>
-        <input class="inp" id="ttsBase" placeholder="https://api.siliconflow.cn/v1" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <p class="lbl">API Key</p>
-        <input class="inp" id="ttsKey" type="password" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
-        <p class="lbl">模型</p>
-        <input class="inp" id="ttsModel" placeholder="FunAudioLLM/CosyVoice2-0.5B" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <p class="lbl">音色</p>
-        <input class="inp" id="ttsVoice" placeholder="FunAudioLLM/CosyVoice2-0.5B:alex" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <div class="split">
-          <button class="btn" id="testTTS">试听一句</button>
-          <button class="btn primary" id="saveTTS">保存</button>
-        </div>
-        <p class="sub" style="margin:12px 0 0">音色 alex 男声、anna 女声，改冒号后的名字即可。</p>
+    <div class="panel" id="setTTS">
+      <h3>AI 语音（大模型合成）</h3>
+      <p class="lbl">发音引擎</p>
+      <select id="ttsEngine">
+        <option value="sys">系统语音（离线、不要钱、机器腔）</option>
+        <option value="ai">大模型语音（联网、接近真人、按量计费）</option>
+      </select>
+      <p class="lbl">接口地址（OpenAI 兼容的 /audio/speech）</p>
+      <input class="inp" id="ttsBase" placeholder="https://api.siliconflow.cn/v1" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="lbl">API Key</p>
+      <input class="inp" id="ttsKey" type="password" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="lbl">模型</p>
+      <input class="inp" id="ttsModel" placeholder="FunAudioLLM/CosyVoice2-0.5B" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="lbl">音色</p>
+      <input class="inp" id="ttsVoice" placeholder="FunAudioLLM/CosyVoice2-0.5B:alex" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <div class="split">
+        <button class="btn" id="testTTS">试听一句</button>
+        <button class="btn primary" id="saveTTS">保存</button>
       </div>
-    </details>
+      <p class="sub" style="margin:12px 0 0">音色 alex 男声、anna 女声，改冒号后的名字即可。</p>
+    </div>
 
-    <details class="fold">
-      <summary>发音诊断 <span class="badge gray" id="audioBadge" style="margin-left:auto">检测中</span></summary>
-      <div class="foldBody">
-        <p class="sub" id="audioStatus" style="margin:0 0 10px;white-space:pre-wrap;word-break:break-word">…</p>
-        <button class="btn primary" id="diagSpeak" style="width:100%">说一个词试试</button>
-        <p class="sub" style="margin:10px 0 0">没声音先看静音开关和音量键。</p>
-      </div>
-    </details>
+    <div class="panel" id="setDiag">
+      <h3>发音诊断</h3>
+      <p class="sub" id="audioStatus" style="margin:0 0 10px;white-space:pre-wrap;word-break:break-word">…</p>
+      <button class="btn primary" id="diagSpeak" style="width:100%">说一个词试试</button>
+      <p class="sub" style="margin:10px 0 0">没声音先看静音开关和音量键。</p>
+    </div>
 
-    <div class="secTitle">AI 讲解</div>
-
-    <div class="panel">
+    <div class="panel" id="setLLM">
       <h3>大模型讲解（可选）</h3>
       <p class="sub">填了 Key 之后，答错时点「讲讲这个词」会调用大模型解释。Key 只存在这台手机上。</p>
       <input class="inp" id="llmKey" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
@@ -871,15 +985,20 @@
       <button class="btn primary" id="saveLLM">保存</button>
     </div>
 
-    <div class="secTitle">其他</div>
-
-    <div class="panel">
+    <div class="panel" id="setAbout">
       <h3>关于</h3>
       <p class="sub" id="aboutBox" style="margin:0"></p>
       <p class="sub" style="margin:10px 0 0">账号：以后登录可在多台设备同步词库、进度和收藏（即将支持），现在数据只存这台手机上。</p>
     </div>
-  </section>
+  </div>
 </main>
+
+<!-- 二级页通用标题栏 + 设置详情容器 -->
+<div class="subHead" id="subHead">
+  <button class="back" id="subBack"><i>‹</i>返回</button>
+  <b id="subTitle"></b>
+</div>
+<section class="subPage" id="sub"><div id="subBody"></div></section>
 
 <nav>
   <div class="wrap">
@@ -1669,10 +1788,12 @@ function currentVoice(){
 function renderAudioStatus(){
   const badge = document.querySelector('#audioBadge');
   const box = document.querySelector('#audioStatus');
-  if(!badge || !box) return;
+  if(!box) return;
   const useAI = !!DB.conf && aiReady();
-  badge.textContent = useAI ? '大模型语音' : audioEngine;
-  badge.className = 'badge' + (useAI || nativeTTS ? '' : ' gray');
+  if(badge){
+    badge.textContent = useAI ? '大模型语音' : audioEngine;
+    badge.className = 'badge' + (useAI || nativeTTS ? '' : ' gray');
+  }
   let head;
   if(useAI){
     const k = (DB.conf.ttsKey || '').trim();
@@ -2961,41 +3082,119 @@ if(navWrap && navThumb){
   window.addEventListener('resize', () => setNavThumb(navIndexOf(currentView), false));
 }
 
+/* ==================== 二级页面（无底部导航） ==================== */
+let currentSub = null, returnPanel = null;
+const SUB_TITLES = {gen:'AI 生成', words:'我的词库', course:'课程', favs:'收藏与生成历史'};
+
+function showSubHead(title){
+  const t = $('#subTitle'); if(t) t.textContent = title || '';
+  const h = $('#subHead'); if(h) h.classList.add('on');
+  document.body.classList.add('subOpen');
+}
+function hideSubHead(){
+  const h = $('#subHead'); if(h) h.classList.remove('on');
+  document.body.classList.remove('subOpen');
+  if(navThumb) setNavThumb(navIndexOf(currentView), false);
+}
+
+function openSub(v){
+  const el = document.getElementById('v-' + v);
+  if(!el) return;
+  document.querySelectorAll('.subPage.on').forEach(e => e.classList.remove('on'));
+  el.classList.add('on');
+  el.scrollTop = 0;
+  showSubHead(SUB_TITLES[v] || '');
+  currentSub = v;
+  returnPanel = null;
+  if(v === 'gen') renderCatTree();
+  if(v === 'words'){ renderCatBar(); renderWords(true); }
+  if(v === 'course') renderCourse();
+  if(v === 'favs') renderFavs();
+}
+
+function openSetPanel(pid, title){
+  const node = document.getElementById(pid);
+  if(!node) return;
+  if(!node._home) node._home = { p: node.parentNode, n: node.nextSibling };
+  const body = $('#subBody');
+  body.innerHTML = '';
+  body.appendChild(node);
+  document.querySelectorAll('.subPage.on').forEach(e => e.classList.remove('on'));
+  const el = $('#sub');
+  el.classList.add('on');
+  el.scrollTop = 0;
+  showSubHead(title);
+  currentSub = 'set';
+  returnPanel = { pid, title };
+}
+
+function closeSub(){
+  if(currentSub === 'set' && returnPanel){
+    const node = document.getElementById(returnPanel.pid);
+    if(node && node._home){
+      if(node._home.n && node._home.n.parentNode === node._home.p) node._home.p.insertBefore(node, node._home.n);
+      else node._home.p.appendChild(node);
+    }
+    const body = $('#subBody'); if(body) body.innerHTML = '';
+  }
+  document.querySelectorAll('.subPage.on').forEach(e => e.classList.remove('on'));
+  hideSubHead();
+  currentSub = null;
+  returnPanel = null;
+  if(currentView === 'settings') renderSettings();
+  if(currentView === 'library') updateLibList();
+}
+
+if($('#subBack')) $('#subBack').onclick = closeSub;
+
+function updateLibList(){
+  const c = $('#libWordsCnt');
+  if(c) c.textContent = DB.words.length + ' 词';
+}
+
+$$('#libList .rowItem').forEach(b => {
+  b.onclick = () => {
+    const k = b.dataset.open;
+    libSub = k === 'fav' ? 'fav' : k;
+    DB.conf.libSub = libSub; saveDB();
+    openSub(k);
+  };
+});
+
+$$('#v-settings .rowItem').forEach(b => {
+  b.onclick = () => {
+    const id = b.dataset.set;
+    const name = b.querySelector('.rt b').textContent;
+    openSetPanel(id, name);
+  };
+});
+
 function renderLibBar(){
   $$('.libBar button').forEach(b => b.classList.toggle('on', b.dataset.lib === libSub));
 }
 
 function switchView(v, sub){
-  // words / course 视作「内容库」的二级页，导航高亮统一落在内容库
-  const isLib = (v === 'library' || v === 'words' || v === 'course' || v === 'favs');
+  // 内容库的四个入口是独立二级页，不走底部导航
+  if(v === 'gen' || v === 'words' || v === 'course' || v === 'favs'){ openSub(v); return; }
   currentView = v;
-  const navKey = isLib ? 'library' : v;
+  const navKey = (v === 'library') ? 'library' : v;
   $$('nav button').forEach(x => x.classList.toggle('on', x.dataset.v === navKey));
   setNavThumb(navIndexOf(v), true);
   if(sub) libSub = sub;
-  if(v === 'words') libSub = 'words';
-  if(v === 'course') libSub = 'course';
-  if(v === 'favs') libSub = 'fav';
   if(v === 'library' && !sub) libSub = 'gen';
   DB.conf.libSub = libSub;
   const showId = 'v-' + v;
 
   const commit = () => {
     $$('.view').forEach(s => s.classList.toggle('on', s.id === showId));
-    const bar = $('#libBar');
-    if(bar) bar.style.display = isLib ? 'flex' : 'none';
-    if(isLib) renderLibBar();
     window.scrollTo(0, 0);
-    if(v === 'words'){ renderCatBar(); renderWords(true); }
-    if(v === 'library') renderCatTree();
-    if(v === 'course') renderCourse();
-    if(v === 'favs') renderFavs();
+    if(v === 'library'){ updateLibList(); }
     if(v === 'stats') renderStats();
     if(v === 'settings') renderSettings();
     if(v === 'practice') renderPracticeHome();
   };
 
-  // 旧页面先淡出 120ms，再切到新页面淡入
+  // 旧页面先淡出，再切到新页面淡入
   const curView = $$('.view').find(s => s.classList.contains('on'));
   const nextView = document.getElementById(showId);
   if(curView && nextView && curView !== nextView){
@@ -3010,10 +3209,10 @@ $$('.libBar button').forEach(b => {
   b.onclick = () => {
     libSub = b.dataset.lib;
     DB.conf.libSub = libSub; saveDB();
-    if(libSub === 'gen') switchView('library');
-    else if(libSub === 'words') switchView('words');
-    else if(libSub === 'fav') switchView('favs');
-    else switchView('course');
+    if(libSub === 'gen') openSub('gen');
+    else if(libSub === 'words') openSub('words');
+    else if(libSub === 'fav') openSub('favs');
+    else openSub('course');
   };
 });
 
@@ -4569,7 +4768,7 @@ function renderCatTree(){
     DB.conf.wordCatSet = true;
     saveDB();
     libSub = 'words';
-    switchView('words');
+    openSub('words');
     toast(id ? '已筛选：' + catName(id) : '只看未分类的词');
   });
 }
@@ -5646,9 +5845,20 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = DB.conf.theme || 'auto';
-  $('#aboutBox').textContent = '单词卡 · v5.9.8（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '单词卡 · v6.1.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。';
+
+  // 列表行的当前值摘要
+  const set = (id, txt) => { const el = $('#' + id); if(el) el.textContent = txt; };
+  set('rvLang', curLang().name);
+  set('rvTheme', DB.conf.theme === 'light' ? '白色' : (DB.conf.theme === 'dark' ? '深色' : '跟随系统'));
+  set('rvGoal', (DB.conf.goal || 20) + ' 题 / 天');
+  set('rvVoice', '语速 ' + DB.conf.rate + '%');
+  set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
+  set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
+  set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
+  set('rvVer', 'v6.1.0');
 }
 $('#themeSel').onchange = () => {
   DB.conf.theme = $('#themeSel').value;
