@@ -2239,6 +2239,7 @@ function openStudy(){
   if(!s) return;
   s.style.display = 'block';
   s.scrollTop = 0;
+  bindTapToBlur(s);
   if(!cur) loadNext();
   else renderBar();
 }
@@ -2246,9 +2247,27 @@ function openStudy(){
 function closeStudy(){
   stopAudio();
   if('speechSynthesis' in window) speechSynthesis.cancel();
+  blurInput();
   const s = $('#study');
   if(s) s.style.display = 'none';
   renderPracticeHome();
+}
+
+/* 点输入框以外的地方就收起键盘（iOS 上去掉系统表单助手条后，得自己给一个收键盘的出口） */
+function blurInput(){
+  const a = document.activeElement;
+  if(a && a !== document.body && typeof a.blur === 'function' && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur();
+}
+
+function bindTapToBlur(el){
+  if(!el || el.dataset.blurBound) return;
+  el.dataset.blurBound = '1';
+  el.addEventListener('touchend', e => {
+    const t = e.target;
+    if(!t) return;
+    if(t.closest && t.closest('input,textarea,[contenteditable="true"]')) return;
+    blurInput();
+  }, { passive: true });
 }
 
 /* ---------- 选词拼句 ---------- */

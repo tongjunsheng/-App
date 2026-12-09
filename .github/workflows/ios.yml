@@ -33,6 +33,101 @@ jobs:
       - name: 同步网页资源和原生插件
         run: npx cap sync ios
 
+      # iOS 键盘上那条「上一项 / 下一项 / 完成」是 WebKit 自己加的 inputAccessoryView，
+      # 网页层关不掉（WebKit Bug 319762 明确说 web content 没有开关），只能改原生。
+      # 这里给 WKContentView 动态建一个子类，让 inputAccessoryView 返回 nil。
+      - name: 关掉键盘上方的表单助手条
+        working-directory: ios/App
+        run: |
+          python3 - <<'PY'
+          import io, re, sys
+
+          path = 'App/AppDelegate.swift'
+          src = io.open(path, encoding='utf-8').read()
+
+          if 'KeyboardBarOff' in src:
+              print('已打过补丁，跳过')
+              sys.exit(0)
+
+          if 'import WebKit' not in src:
+              src = src.replace('import Capacitor', 'import Capacitor\nimport WebKit\nimport ObjectiveC', 1)
+
+          m = re.search(r'didFinishLaunchingWithOptions[^{]*\{', src)
+          if not m:
+              print('找不到 didFinishLaunchingWithOptions，AppDelegate 结构和预期不同')
+              sys.exit(1)
+
+          body_start = m.end()
+          ret = src.find('return true', body_start)
+          if ret < 0:
+              print('找不到 didFinishLaunching 里的 return true')
+              sys.exit(1)
+
+          indent = re.search(r'\n([ \t]*)return true', src[body_start:ret + 20])
+          pad = indent.group(1) if indent else '        '
+          src = src[:ret] + 'KeyboardBarOff.install()\n' + pad + src[ret:]
+
+          src += '''
+
+          // ---- 去掉 iOS 键盘上方的「上一项 / 下一项 / 完成」横条 ----
+          final class KeyboardBarOff {
+              private static var tries = 0
+
+              static func install() {
+                  strip()
+                  DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { KeyboardBarOff.strip() }
+                  DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { KeyboardBarOff.strip() }
+              }
+
+              static func strip() {
+                  if tries > 40 { return }
+                  tries += 1
+                  guard let web = findWebView(),
+                        let content = web.scrollView.subviews.first(where: {
+                            String(describing: type(of: $0)).hasPrefix("WKContent")
+                        }) else {
+                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { KeyboardBarOff.strip() }
+                      return
+                  }
+                  let base: AnyClass = type(of: content)
+                  let name = NSStringFromClass(base) + "_NoAccessoryBar"
+                  if let cls = NSClassFromString(name) {
+                      object_setClass(content, cls)
+                      return
+                  }
+                  guard let cls = objc_allocateClassPair(base, name, 0) else { return }
+                  let block: @convention(block) (AnyObject) -> UIView? = { _ in nil }
+                  let imp = imp_implementationWithBlock(block)
+                  class_addMethod(cls, NSSelectorFromString("inputAccessoryView"), imp, "@@:")
+                  objc_registerClassPair(cls)
+                  object_setClass(content, cls)
+              }
+
+              private static func findWebView() -> WKWebView? {
+                  for scene in UIApplication.shared.connectedScenes {
+                      guard let ws = scene as? UIWindowScene else { continue }
+                      for w in ws.windows {
+                          if let hit = search(w) { return hit }
+                      }
+                  }
+                  return nil
+              }
+
+              private static func search(_ view: UIView) -> WKWebView? {
+                  if let wv = view as? WKWebView { return wv }
+                  for sub in view.subviews {
+                      if let hit = search(sub) { return hit }
+                  }
+                  return nil
+              }
+          }
+          '''
+
+          io.open(path, 'w', encoding='utf-8').write(src)
+          print('补丁已写入 AppDelegate.swift')
+          PY
+          grep -c KeyboardBarOff App/AppDelegate.swift
+
       - name: 编译（不签名）
         working-directory: ios/App
         run: |
