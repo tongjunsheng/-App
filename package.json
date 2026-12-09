@@ -1,6 +1,6 @@
 {
   "name": "dancika-ios",
-  "version": "5.9.7",
+  "version": "5.9.8",
   "private": true,
   "description": "单词卡 - iOS 打包工程（Capacitor 套壳）",
   "scripts": {
