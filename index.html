@@ -210,6 +210,7 @@
   /* ---------- 练习：连连看 / 拼句 ---------- */
   .practice{position:fixed;inset:0;z-index:80;background:var(--bg);
     padding:calc(14px + var(--safe-t)) 18px calc(110px + var(--safe-b));overflow-y:auto}
+  .studyWrap{padding-bottom:calc(34px + var(--safe-b))}
   .pHead{display:flex;align-items:center;gap:10px;margin-bottom:16px}
   .pHead b{font-size:17px;flex:1}
   .matchCols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -440,19 +441,6 @@
     font-family:inherit;font-size:12.5px;padding:7px 12px;border-radius:9px;cursor:pointer}
   .favItem .favActs button.blue{color:var(--blue);border-color:rgba(47,107,255,.35)}
   .favItem .favActs button.del{color:#e5484d;margin-left:auto}
-  /* ---------- 练习：拼写单词 ---------- */
-  .spellBox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px}
-  .spellMean{font-size:20px;font-weight:600;line-height:1.5;word-break:break-word}
-  .spellPos{font-size:12px;color:var(--dim);margin-top:5px}
-  .spellMask{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:19px;letter-spacing:6px;
-    color:var(--dim);margin:12px 0 4px;word-break:break-all;line-height:1.7}
-  .spellInp{font-size:17px;text-align:center;letter-spacing:1px;margin-top:4px}
-  .spellRes{margin-top:14px;font-size:14px;line-height:1.7;padding:13px 14px;border-radius:14px}
-  .spellRes.ok{background:rgba(16,185,129,.1);color:#0f8a68}
-  .spellRes.no{background:rgba(229,72,77,.08);color:#c53a3f}
-  .spellRes b{font-size:16px}
-  .spellYour{font-size:12.5px;color:var(--dim);margin-top:5px;word-break:break-word}
-  .spellEx{font-size:12.5px;color:var(--dim);margin-top:6px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -462,12 +450,16 @@
 </header>
 
 <main>
-  <!-- 背单词 -->
-  <section class="view on" id="v-study">
+  <!-- 拼写单词（原「学习」页，作为练习页的一个模块，点进去就是这页） -->
+  <section id="study" class="practice studyWrap" style="display:none">
+    <div class="pHead">
+      <button class="btn ghost" id="stBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
+      <b>拼写单词</b>
+      <span class="badge gray" id="stTag">背单词</span>
+    </div>
     <div class="bar"><span id="todayBar">今日 0 / 20</span><span id="queueBar"></span></div>
     <div class="langRow">
       <select id="langSel" class="langSel" aria-label="学习语言"></select>
-      <button class="linkBtn" id="goPractice">练一练 ›</button>
     </div>
     <div class="prog" style="margin-bottom:14px"><i id="dayProg"></i></div>
 
@@ -518,6 +510,7 @@
     <div class="empty" id="doneBox" style="display:none">
       <div style="font-size:34px;margin-bottom:10px">🎉</div>
       这个词库今天刷完了<br><span style="font-size:12.5px">去「内容库」导入更多，或明天再来</span>
+      <div class="row" style="margin-top:16px"><button class="btn primary" id="stDoneBack">回练习首页</button></div>
     </div>
   </section>
 
@@ -543,7 +536,7 @@
   </section>
 
   <!-- 练习首页 -->
-  <section class="view" id="v-practice">
+  <section class="view on" id="v-practice">
     <div class="pHome">
       <button class="pCard" id="pMatchBtn" data-p="match">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg></div>
@@ -562,7 +555,7 @@
       </button>
       <button class="pCard" id="pSpellBtn" data-p="spell">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.5 2.5 0 0 0-3.5-3.5L4.5 16.5 4 20Z"/><path d="M14 6.5 17.5 10"/></svg></div>
-        <div class="pinfo"><b>拼写单词</b><span id="pStatSpell">看中文和提示，敲出正确拼写</span></div>
+        <div class="pinfo"><b>拼写单词</b><span id="pStatSpell">今日 0 / 20 · 点进来就是背单词</span></div>
         <div class="arr">›</div>
       </button>
     </div>
@@ -831,11 +824,7 @@
 
 <nav>
   <div class="wrap">
-    <button data-v="study" class="on">
-      <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5"/></svg>
-      学习
-    </button>
-    <button data-v="practice">
+    <button data-v="practice" class="on">
       <svg viewBox="0 0 24 24"><path d="M8 5.5l10 6.5-10 6.5z"/></svg>
       练习
     </button>
@@ -2024,7 +2013,7 @@ function openPractice(mode, opt){
   pStartTs = Date.now();
   pTimer = setInterval(tickClock, 1000);
   $('#practice').style.display = 'block';
-  $('#pTitle').textContent = ({ match: '听音配对', textmatch: '单词连连看', sent: '选词拼句', spell: '拼写单词' }[mode] || '练习')
+  $('#pTitle').textContent = ({ match: '听音配对', textmatch: '单词连连看', sent: '选词拼句' }[mode] || '练习')
     + (pWrongOnly ? ' · 错题回炉' : '');
   renderScoreBar();
   startRound();
@@ -2051,13 +2040,12 @@ function pracHit(mode, ok){
   renderPracticeHome();
 }
 function renderPracticeHome(){
-  const map = { match: '#pStatMatch', textmatch: '#pStatText', sent: '#pStatSent', spell: '#pStatSpell' };
+  const map = { match: '#pStatMatch', textmatch: '#pStatText', sent: '#pStatSent' };
   const sentN = sentPoolLang().length;
   const def = {
     match: '左列只听发音，右列选释义',
     textmatch: '左列英文，右列中文，点词发音',
-    sent: sentN ? ('打乱词块，拼出正确句子 · 素材 ' + sentN + ' 句') : '素材 0 句，去「内容库 → AI 生成 → 句子」先出一批',
-    spell: '看中文和提示敲拼写 · 每 10 个词一组'
+    sent: sentN ? ('打乱词块，拼出正确句子 · 素材 ' + sentN + ' 句') : '素材 0 句，去「内容库 → AI 生成 → 句子」先出一批'
   };
   Object.keys(map).forEach(m => {
     const el = $(map[m]);
@@ -2068,6 +2056,12 @@ function renderPracticeHome(){
     el.textContent = '已练 ' + (r.rounds || 0) + ' 组 · 正确 ' + r.ok + ' / ' + total
       + '（' + Math.round(100 * r.ok / total) + '%）';
   });
+  // 拼写单词（原学习页）的统计
+  const st = $('#pStatSpell');
+  if(st){
+    const s0 = stats();
+    st.textContent = '今日 ' + s0.todayCount + ' / ' + s0.goal + ' 词 · 点进来就是背单词';
+  }
   // 素材范围：跟着词库的分类筛选走
   const scope = $('#pScope');
   if(scope){
@@ -2146,8 +2140,7 @@ function startRound(){
   pCombo = 0;
   renderScoreBar();
   tickClock();
-  if(pMode === 'spell') startSpellRound();
-  else if(pMode === 'sent') renderSent();
+  if(pMode === 'sent') renderSent();
   else renderMatch();
 }
 
@@ -2240,143 +2233,22 @@ function renderMatch(){
   });
 }
 
-/* ---------- 拼写单词（学习页的拼写练习，搬到练习里做成一个模块） ---------- */
-let pSpell = { list: [], idx: 0, locked: false, cur: null, revealed: false };
-
-function spellPool(){
-  let pool = langWords();
-  if(pWrongOnly){
-    const ids = wrongIds();
-    pool = pool.filter(w => ids.includes(w.id));
-  }else if(DB.conf.wordCatSet){
-    const cat = DB.conf.wordCat || '';
-    pool = pool.filter(w => (w.cat || '') === cat);
-  }
-  return pool;
+/* ---------- 拼写单词：就是原来的「学习」页，作为练习页的一个模块整页打开 ---------- */
+function openStudy(){
+  const s = $('#study');
+  if(!s) return;
+  s.style.display = 'block';
+  s.scrollTop = 0;
+  if(!cur) loadNext();
+  else renderBar();
 }
 
-function spellMask(w, revealed){
-  const s = String(w.w || '');
-  return Array.from(s).map(ch => {
-    if(/\s/.test(ch)) return '&nbsp;&nbsp;';
-    if(/[-']/.test(ch)) return ch;
-    if(revealed) return escapeHtml(ch);
-    return '_';
-  }).join(' ');
-}
-
-function startSpellRound(){
-  const pool = spellPool();
-  if(!pool.length){
-    toast(pWrongOnly ? '错题本里没有这个词库的词了' : '这个范围还没有单词，先去内容库导入或换个分类');
-    closePractice();
-    return;
-  }
-  const n = Math.min(10, pool.length);
-  pSpell.list = pShuffle(pool).slice(0, n);
-  pSpell.idx = 0;
-  pSpell.locked = false;
-  pSpell.revealed = false;
-  $('#pProg').textContent = '第 ' + pRound + ' 组 · ' + n + ' 词';
-  renderSpell();
-}
-
-function renderSpell(){
-  const body = $('#pBody');
-  const w = pSpell.list[pSpell.idx];
-  if(!w){ finishSpell(); return; }
-  pSpell.cur = w;
-  pSpell.locked = false;
-  pSpell.revealed = false;
-  const isEn = (DB.conf.lang || 'en') === 'en';
-  body.innerHTML = '<div class="spellBox">'
-    + '<div class="pTip" style="margin:0 0 12px">看中文，拼出' + escapeHtml(curLang().name) + '单词'
-    + ' · 第 ' + (pSpell.idx + 1) + ' / ' + pSpell.list.length + ' 个</div>'
-    + '<div class="spellMean">' + escapeHtml(w.m || '（无释义）') + '</div>'
-    + (w.pos ? '<div class="spellPos">' + escapeHtml(w.pos) + '</div>' : '')
-    + '<div class="spellMask" id="spellMask">' + spellMask(w, false) + '</div>'
-    + '<div class="row" style="margin:10px 0 4px">'
-    + '<button class="btn ghost" id="spellSay" style="flex:0 0 auto;padding:9px 14px">🔊 听发音</button>'
-    + '<button class="btn ghost" id="spellHint" style="flex:0 0 auto;padding:9px 14px">💡 看首字母</button></div>'
-    + '<input class="inp spellInp" id="spellIn" placeholder="' + (isEn ? '输入英文单词' : '输入' + escapeHtml(curLang().name) + '单词') + '"'
-    + ' autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">'
-    + '<div class="row" style="margin-top:10px">'
-    + '<button class="btn primary" id="spellCheck" style="flex:1">检查</button>'
-    + '<button class="btn ghost" id="spellSkip" style="flex:0 0 auto;padding:11px 16px">不会</button></div>'
-    + '<div id="spellFb"></div></div>';
-
-  const inp = $('#spellIn');
-  $('#spellSay').onclick = () => speak(w.w);
-  $('#spellHint').onclick = () => {
-    if(pSpell.locked) return;
-    pSpell.revealed = true;
-    $('#spellMask').innerHTML = spellMask(w, true);
-    $('#spellHint').textContent = '💡 ' + hintOf(w.w);
-  };
-  $('#spellCheck').onclick = () => {
-    const val = inp.value.trim();
-    if(!val){ inp.focus(); toast('先写出你记得的拼写'); return; }
-    spellJudge(checkAnswer(val, w.w), val);
-  };
-  $('#spellSkip').onclick = () => { if(!pSpell.locked) spellJudge(false, ''); };
-  inp.addEventListener('keydown', e => {
-    if(e.key === 'Enter'){ e.preventDefault(); $('#spellCheck').click(); }
-  });
-}
-
-function spellJudge(ok, val){
-  if(pSpell.locked) return;
-  pSpell.locked = true;
-  const w = pSpell.cur;
-  const inp = $('#spellIn');
-  if(inp) inp.disabled = true;
-  const chk = $('#spellCheck');
-  if(chk) chk.disabled = true;
-
-  gradeWord(w, ok);
-  pracHit(pMode, ok);
-  playFeedback(ok);
-  if(ok){
-    markRight(w);
-    pScore += 10 + pCombo * 5;
-    pCombo++;
-    if(pCombo > pBestCombo) pBestCombo = pCombo;
-  }else{
-    markWrong(w);
-    pScore = Math.max(0, pScore - 5);
-    pCombo = 0;
-    pErr++;
-  }
-  renderScoreBar();
-  speak(w.w);
-  const mk = $('#spellMask');
-  if(mk) mk.innerHTML = spellMask(w, true);
-
-  const last = pSpell.idx >= pSpell.list.length - 1;
-  const fb = $('#spellFb');
-  if(fb){
-    fb.innerHTML = '<div class="spellRes ' + (ok ? 'ok' : 'no') + '">'
-      + (ok ? '✅ 拼对了，' + escapeHtml(w.w) : '❌ 正确拼写：<b>' + escapeHtml(w.w) + '</b>')
-      + (!ok && val ? '<div class="spellYour">你写的：' + escapeHtml(val) + '</div>' : '')
-      + '<div class="spellEx">' + escapeHtml(w.m || '') + (w.ex ? ' · ' + escapeHtml(w.ex) : '') + '</div></div>'
-      + '<div class="row" style="margin-top:12px"><button class="btn primary" id="spellNext">'
-      + (last ? '看本组结果' : '下一个') + '</button></div>';
-    const nb = $('#spellNext');
-    if(nb) nb.onclick = () => {
-      pSpell.idx++;
-      if(pSpell.idx >= pSpell.list.length) finishSpell();
-      else renderSpell();
-    };
-  }
-}
-
-function finishSpell(){
-  const sec = Math.round((Date.now() - pStartTs) / 1000);
-  DB.conf.bestScore = DB.conf.bestScore || {};
-  if(!DB.conf.bestScore.spell || pScore > DB.conf.bestScore.spell){ DB.conf.bestScore.spell = pScore; }
-  saveDB();
-  pDonePanel('这一组 ' + pSpell.list.length + ' 个词拼完了',
-    '本组 ' + pScore + ' 分 · 最高连击 ' + pBestCombo + ' · 错 ' + pErr + ' 次 · 用时 ' + sec + 's');
+function closeStudy(){
+  stopAudio();
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  const s = $('#study');
+  if(s) s.style.display = 'none';
+  renderPracticeHome();
 }
 
 /* ---------- 选词拼句 ---------- */
@@ -2780,14 +2652,15 @@ function bindPractice(){
   $('#pMatchBtn').onclick = () => openPractice('match');
   $('#pTextMatchBtn').onclick = () => openPractice('textmatch');
   $('#pSentBtn').onclick = () => openPractice('sent');
-  $('#pSpellBtn').onclick = () => openPractice('spell');
+  $('#pSpellBtn').onclick = openStudy;
+  if($('#stBack')) $('#stBack').onclick = closeStudy;
   $('#pBack').onclick = closePractice;
   window.addEventListener('load', () => {
     try {
       if(location.hash === '#pmatch') openPractice('match');
       if(location.hash === '#ptext') openPractice('textmatch');
       if(location.hash === '#psent') openPractice('sent');
-      if(location.hash === '#pspell') openPractice('spell');
+      if(location.hash === '#pspell') openStudy();
     } catch(e){ $('#pBody').textContent = 'ERR: ' + (e && e.message); }
   });
 }
@@ -2872,7 +2745,7 @@ function addRows(rows, mode, langCode, catId){
 }
 
 /* ==================== 视图切换 ==================== */
-let currentView = 'study';
+let currentView = 'practice';
 let libSub = 'gen';
 $$('nav button').forEach(b => {
   b.onclick = () => switchView(b.dataset.v);
@@ -2907,11 +2780,6 @@ function switchView(v, sub){
   if(v === 'stats') renderStats();
   if(v === 'settings') renderSettings();
   if(v === 'practice') renderPracticeHome();
-  if(v === 'study'){
-    // 词库可能刚变过（导入了词包 / 删了词），这里必须重新取一次卡
-    if(!cur) loadNext();
-    // 切到背单词不抢焦点，避免键盘自己弹出来
-  }
 }
 
 $$('.libBar button').forEach(b => {
@@ -2924,7 +2792,6 @@ $$('.libBar button').forEach(b => {
     else switchView('course');
   };
 });
-if($('#goPractice')) $('#goPractice').onclick = () => switchView('practice');
 
 /* ==================== 生存英语 · 阶段一 ==================== */
 const COURSE = [
@@ -4253,11 +4120,14 @@ function loadNext(){
     $('#card').style.display = 'none';
     $('#answerBox').style.display = 'none';
     $('#doneBox').style.display = 'block';
-    $('#doneBox').innerHTML = DB.words.length
+    $('#doneBox').innerHTML = (DB.words.length
       ? '<div style="font-size:34px;margin-bottom:10px">🎉</div>这个词库今天刷完了'
         + '<br><span style="font-size:12.5px">去「内容库」导入更多，或明天再来</span>'
       : '<div style="font-size:34px;margin-bottom:10px">📖</div>还没有' + curLang().name + '单词'
-        + '<br><span style="font-size:12.5px">去「内容库」点「内置词包」一秒钟就能开始</span>';
+        + '<br><span style="font-size:12.5px">去「内容库」点「内置词包」一秒钟就能开始</span>')
+      + '<div class="row" style="margin-top:16px"><button class="btn primary" id="stDoneBack">回练习首页</button></div>';
+    const dback = $('#stDoneBack');
+    if(dback) dback.onclick = closeStudy;
     renderBar();
     return;
   }
