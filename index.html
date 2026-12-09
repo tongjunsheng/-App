@@ -211,7 +211,16 @@
   .practice{position:fixed;inset:0;z-index:80;background:var(--bg);
     padding:calc(14px + var(--safe-t)) 18px calc(110px + var(--safe-b));overflow-y:auto;
     overscroll-behavior:contain}
-  .studyWrap{padding-bottom:calc(34px + var(--safe-b));overflow-anchor:none}
+  .studyWrap{padding:calc(14px + var(--safe-t)) 18px 0;display:flex;flex-direction:column;overflow:hidden}
+  .studyMain{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+  .studyMain .cardWrap{margin-bottom:10px}
+  .studyDock{flex:0 0 auto;background:var(--bg);border-top:1px solid var(--line);
+    padding:10px 0 calc(10px + var(--safe-b));
+    transform:translateY(calc(var(--kb,0px) * -1));
+    transition:transform .12s linear;will-change:transform}
+  .studyDock #stContinueRow{display:none}
+  .studyDock.answered #answerBox{display:none!important}
+  .studyDock.answered #stContinueRow{display:flex!important}
   .pHead{display:flex;align-items:center;gap:10px;margin-bottom:16px}
   .pHead b{font-size:17px;flex:1}
   .matchCols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -453,65 +462,74 @@
 <main>
   <!-- 拼写单词（原「学习」页，作为练习页的一个模块，点进去就是这页） -->
   <section id="study" class="practice studyWrap" style="display:none">
-    <div class="pHead">
-      <button class="btn ghost" id="stBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
-      <b>拼写单词</b>
-      <span class="badge gray" id="stTag">背单词</span>
-    </div>
-    <div class="bar"><span id="todayBar">今日 0 / 20</span><span id="queueBar"></span></div>
-    <div class="langRow">
-      <select id="langSel" class="langSel" aria-label="学习语言"></select>
-    </div>
-    <div class="prog" style="margin-bottom:14px"><i id="dayProg"></i></div>
+    <div class="studyMain">
+      <div class="pHead">
+        <button class="btn ghost" id="stBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
+        <b>拼写单词</b>
+        <span class="badge gray" id="stTag">背单词</span>
+      </div>
+      <div class="bar"><span id="todayBar">今日 0 / 20</span><span id="queueBar"></span></div>
+      <div class="langRow">
+        <select id="langSel" class="langSel" aria-label="学习语言"></select>
+      </div>
+      <div class="prog" style="margin-bottom:14px"><i id="dayProg"></i></div>
 
-    <div class="cardWrap">
-      <div class="stackB"></div>
-      <div class="stackA"></div>
-      <div class="card" id="card">
-        <div class="cardInner">
-          <div class="face front">
-            <div class="okMark">✅</div>
-            <div class="tag" id="tag">新词</div>
-            <div class="meaning" id="meaning">加载中…</div>
-            <div class="hint" id="hint"></div>
-          </div>
-          <div class="face back">
-            <div class="backWord" id="backWord"></div>
-            <div class="backMean" id="backMean"></div>
-            <div class="backEx" id="backEx"></div>
-            <button class="backSpeak" id="backSpeak">🔊 再听一遍</button>
+      <div class="cardWrap">
+        <div class="stackB"></div>
+        <div class="stackA"></div>
+        <div class="card" id="card">
+          <div class="cardInner">
+            <div class="face front">
+              <div class="okMark">✅</div>
+              <div class="tag" id="tag">新词</div>
+              <div class="meaning" id="meaning">加载中…</div>
+              <div class="hint" id="hint"></div>
+            </div>
+            <div class="face back">
+              <div class="backWord" id="backWord"></div>
+              <div class="backMean" id="backMean"></div>
+              <div class="backEx" id="backEx"></div>
+              <button class="backSpeak" id="backSpeak">🔊 再听一遍</button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div id="answerBox">
-      <input type="text" id="ans" placeholder="使用英语键入" autocomplete="off" autocorrect="off"
-             autocapitalize="none" spellcheck="false" enterkeyhint="done">
-      <div class="row">
-        <button class="btn ghost" id="shuffleBtn" title="换一个">⟳</button>
-        <button class="btn ghost" id="dunno">不会</button>
-        <button class="btn" id="submit">检查</button>
+      <div class="empty" id="doneBox" style="display:none">
+        <div style="font-size:34px;margin-bottom:10px">🎉</div>
+        这个词库今天刷完了<br><span style="font-size:12.5px">去「内容库」导入更多，或明天再来</span>
+        <div class="row" style="margin-top:16px"><button class="btn primary" id="stDoneBack">回练习首页</button></div>
       </div>
     </div>
 
-    <div class="fb" id="fb">
-      <div class="head" id="fbHead"></div>
-      <div class="ans" id="fbAns"></div>
-      <div class="mine" id="fbMine"></div>
-      <div class="ex" id="fbEx"></div>
-      <div class="mini">
-        <button id="playAgain">🔊 再听一遍</button>
-        <button id="askLLM">🤖 讲讲这个词</button>
+    <!-- 底部输入区：键盘弹起时只有这一块跟着上移，页面整体不动 -->
+    <div class="studyDock" id="studyDock">
+      <div id="answerBox">
+        <input type="text" id="ans" placeholder="使用英语键入" autocomplete="off" autocorrect="off"
+               autocapitalize="none" spellcheck="false" enterkeyhint="done">
+        <div class="row">
+          <button class="btn ghost" id="shuffleBtn" title="换一个">⟳</button>
+          <button class="btn ghost" id="dunno">不会</button>
+          <button class="btn" id="submit">检查</button>
+        </div>
       </div>
-      <div class="explain" id="explain"></div>
-      <div class="row"><button class="btn primary" id="nextBtn">继续</button></div>
-    </div>
 
-    <div class="empty" id="doneBox" style="display:none">
-      <div style="font-size:34px;margin-bottom:10px">🎉</div>
-      这个词库今天刷完了<br><span style="font-size:12.5px">去「内容库」导入更多，或明天再来</span>
-      <div class="row" style="margin-top:16px"><button class="btn primary" id="stDoneBack">回练习首页</button></div>
+      <div class="row" id="stContinueRow" style="display:none;margin-top:0">
+        <button class="btn primary" id="stContinue" style="flex:1">继续 ›</button>
+      </div>
+
+      <div class="fb" id="fb">
+        <div class="head" id="fbHead"></div>
+        <div class="ans" id="fbAns"></div>
+        <div class="mine" id="fbMine"></div>
+        <div class="ex" id="fbEx"></div>
+        <div class="mini">
+          <button id="playAgain">🔊 再听一遍</button>
+          <button id="askLLM">🤖 讲讲这个词</button>
+        </div>
+        <div class="explain" id="explain"></div>
+        <div class="row"><button class="btn primary" id="nextBtn">继续</button></div>
+      </div>
     </div>
   </section>
 
@@ -2238,29 +2256,25 @@ function renderMatch(){
 function openStudy(){
   const s = $('#study');
   if(!s) return;
-  s.style.display = 'block';
+  s.style.display = 'flex';
   bindTapToBlur(s);
-  s.scrollTop = 0;
+  const m = $('.studyMain');
+  if(m) m.scrollTop = 0;
+  updateKb();
   if(!cur) loadNext();
   else renderBar();
 }
 
-/* 键盘弹起时页面高度一律不动（动了就会在键盘动画过程中反复重排，看着像卡一下）。
-   只有万一输入框被键盘挡住，才在键盘动画结束后补一次最小滚动。 */
-function keepAnswerVisible(){
-  const el = $('#study');
-  if(!el || el.style.display === 'none') return;
+/* 只把底部输入区顶到键盘上方：算出键盘高度写进 --kb，由 .studyDock 用 transform 跟上，
+   页面主体不重排、不滚动，返回键始终留在原地。 */
+function updateKb(){
   const vv = window.visualViewport;
-  if(!vv) return;
-  if(el.scrollHeight <= el.clientHeight + 1){
-    if(el.scrollTop !== 0) el.scrollTop = 0;
-    return;
+  let kb = 0;
+  if(vv){
+    kb = Math.round(window.innerHeight - vv.height - vv.offsetTop);
+    if(kb < 0) kb = 0;
   }
-  const a = $('#ans');
-  if(!a) return;
-  const r = a.getBoundingClientRect();
-  const bottom = vv.offsetTop + vv.height;
-  if(r.bottom > bottom - 12) el.scrollTop += Math.ceil(r.bottom - bottom + 16);
+  document.documentElement.style.setProperty('--kb', kb + 'px');
 }
 
 function closeStudy(){
@@ -2269,6 +2283,7 @@ function closeStudy(){
   blurInput();
   const s = $('#study');
   if(s) s.style.display = 'none';
+  document.documentElement.style.setProperty('--kb', '0px');
   renderPracticeHome();
 }
 
@@ -4148,6 +4163,7 @@ function loadNext(){
   $('#explain').classList.remove('on');
   $('#explain').textContent = '';
   $('#answerBox').style.display = 'block';
+  if($('#studyDock')){ $('#studyDock').classList.remove('answered'); $('#studyDock').style.display = ''; }
   $('#doneBox').style.display = 'none';
   $('#ans').value = '';
   $('#ans').disabled = false;
@@ -4157,6 +4173,7 @@ function loadNext(){
     cur = null;
     $('#card').style.display = 'none';
     $('#answerBox').style.display = 'none';
+    if($('#studyDock')) $('#studyDock').style.display = 'none';
     $('#doneBox').style.display = 'block';
     $('#doneBox').innerHTML = (DB.words.length
       ? '<div style="font-size:34px;margin-bottom:10px">🎉</div>这个词库今天刷完了'
@@ -4270,7 +4287,13 @@ function submitAnswer(forceWrong){
   $('#explain').classList.remove('on');
   $('#explain').textContent = '';
   renderBar();
-  $('#nextBtn').scrollIntoView({block:'nearest', behavior:'smooth'});
+  // 判完把键盘收起，底部输入区整块换成「继续」，不用猜点哪里
+  const a0 = $('#ans');
+  if(a0) a0.blur();
+  $('#studyDock').classList.add('answered');
+  // 只把学习区滚回顶部，别让判分把头部推走
+  const sm = $('.studyMain');
+  if(sm && sm.scrollTop !== 0) sm.scrollTop = 0;
 }
 
 $('#submit').onclick = () => submitAnswer(false);
@@ -4287,6 +4310,7 @@ $('#shuffleBtn').onclick = () => {
 $('#card').onclick = () => { if(answered) loadNext(); };
 $('#ans').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); submitAnswer(); } });
 $('#nextBtn').onclick = () => { loadNext(); };
+if($('#stContinue')) $('#stContinue').onclick = () => loadNext();
 $('#playAgain').onclick = () => speak(cur && cur.word ? cur.word.w : '');
 $('#backSpeak').onclick = (e) => { e.stopPropagation(); speak(cur && cur.word ? cur.word.w : ''); };
 
@@ -5533,12 +5557,15 @@ renderBar();
 renderPracticeHome();
 if($('#packBase')) $('#packBase').value = DB.conf.packBase || '';
 
-// 键盘弹出/收起时不做任何布局改动；只在动画结束后按需补一次最小滚动
+// 键盘弹出/收起只更新 --kb 变量（transform 跟随，不重排、不滚动）
 if(window.visualViewport){
-  let vvTimer = 0;
+  let kbRaf = 0;
   const onVV = () => {
-    clearTimeout(vvTimer);
-    vvTimer = setTimeout(keepAnswerVisible, 220);
+    if(kbRaf) return;
+    kbRaf = requestAnimationFrame(() => {
+      kbRaf = 0;
+      updateKb();
+    });
   };
   window.visualViewport.addEventListener('resize', onVV);
   window.visualViewport.addEventListener('scroll', onVV);
