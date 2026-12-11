@@ -235,9 +235,9 @@
   .pkWheel{position:relative;height:216px;overflow:hidden;margin-top:2px}
   .pkHi{position:absolute;left:10px;right:10px;top:50%;height:44px;margin-top:-22px;
     border-radius:11px;background:var(--card2);pointer-events:none;z-index:0}
-  .pkList{position:relative;z-index:1;height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;
+  .pkList{position:relative;z-index:1;height:100%;overflow-y:scroll;overflow-x:hidden;scroll-snap-type:y mandatory;
     padding:0;-webkit-overflow-scrolling:touch;
-    overscroll-behavior:contain;scrollbar-width:none}
+    overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}
   .pkList::-webkit-scrollbar{display:none}
   .pkPad{height:86px}
   .pkItem{height:44px;line-height:44px;text-align:center;font-size:17px;color:var(--dim);
@@ -311,7 +311,8 @@
 
   /* ---------- 二级页面（无底部导航） ---------- */
   .subPage{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;
-    padding:calc(62px + var(--safe-t)) 18px calc(28px + var(--safe-b));overflow-y:auto;
+    padding:calc(62px + var(--safe-t)) 18px calc(28px + var(--safe-b));
+    overflow-y:auto;overflow-x:hidden;touch-action:pan-y;
     overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .subPage.on{display:block;animation:pgIn .2s ease}
   .subHead{position:fixed;left:0;right:0;top:0;z-index:72;display:none;align-items:center;gap:8px;
@@ -351,7 +352,8 @@
 
   /* ---------- 练习：连连看 / 拼句 ---------- */
   .practice{position:fixed;inset:0;z-index:80;background:var(--bg);
-    padding:calc(14px + var(--safe-t)) 18px calc(110px + var(--safe-b));overflow-y:auto;
+    padding:calc(14px + var(--safe-t)) 18px calc(110px + var(--safe-b));
+    overflow-y:auto;overflow-x:hidden;touch-action:pan-y;
     overscroll-behavior:contain}
   .studyWrap{padding-bottom:calc(34px + var(--safe-b));overflow-anchor:none}
   .pHead{display:flex;align-items:center;gap:10px;margin-bottom:16px}
@@ -6261,7 +6263,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '单词卡 · v6.7.1（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '单词卡 · v6.7.2（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。';
 
@@ -6274,7 +6276,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.7.1');
+  set('rvVer', 'v6.7.2');
 }
 $('#themeSel').onchange = () => {
   DB.conf.theme = $('#themeSel').value;
