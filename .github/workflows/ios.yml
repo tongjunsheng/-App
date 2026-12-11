@@ -128,6 +128,41 @@ jobs:
           PY
           grep -c KeyboardBarOff App/AppDelegate.swift
 
+      - name: 换成App图标
+        working-directory: ios/App
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+
+          d = 'App/App/Assets.xcassets/AppIcon.appiconset'
+          src = '../../../icons/icon-1024.png'
+          if not os.path.exists(src):
+              sys.exit('找不到源图标: ' + os.path.abspath(src))
+          if not os.path.isdir(d):
+              sys.exit('找不到 AppIcon 目录')
+
+          data = json.load(open(os.path.join(d, 'Contents.json'), encoding='utf-8'))
+          made = 0
+          for img in data.get('images', []):
+              fn, size, scale = img.get('filename'), img.get('size', ''), img.get('scale', '1x')
+              if not fn or 'x' not in size:
+                  continue
+              pt = float(size.split('x')[0])
+              px = int(round(pt * float(scale.rstrip('x'))))
+              if px <= 0 or px > 1024:
+                  continue
+              out = os.path.join(d, fn)
+              subprocess.check_call(['sips', '-s', 'format', 'png', '-z', str(px), str(px), src, '--out', out],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+              made += 1
+          for extra in ('AppIcon60x60@2x.png', 'AppIcon76x76@2x~ipad.png'):
+              p = os.path.join('App', extra)
+              if os.path.exists(p):
+                  subprocess.check_call(['sips', '-s', 'format', 'png', '-z', '120', '120', src, '--out', p],
+                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          print('已按模板生成图标:', made, '张')
+          PY
+          ls -la App/App/Assets.xcassets/AppIcon.appiconset | head -n 30
       - name: 编译（不签名）
         working-directory: ios/App
         run: |
