@@ -1,10 +1,10 @@
 {
   "appId": "com.tongjunsheng.dancika",
-  "appName": "单词卡",
+  "appName": "译学",
   "webDir": "www",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#0f1220",
+    "backgroundColor": "#ffffff",
     "scrollEnabled": true,
     "limitsNavigationsToAppBoundDomains": false
   },
