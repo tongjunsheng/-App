@@ -751,6 +751,12 @@
         <span class="rt"><b>课程</b><span>生存英语 · 分单元精讲</span></span>
         <span class="ra">›</span>
       </button>
+      <button class="rowItem" data-open="art">
+        <span class="ri"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 16h4"/></svg></span>
+        <span class="rt"><b>文章翻译</b><span>整篇译成任意语言 · 自动归集生词短语</span></span>
+        <span class="rv" id="libArtCnt"></span>
+        <span class="ra">›</span>
+      </button>
       <button class="rowItem" data-open="fav">
         <span class="ri"><svg viewBox="0 0 24 24"><path d="m12 4 2.5 5.2 5.5.8-4 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4-3.9 5.5-.8L12 4Z"/></svg></span>
         <span class="rt"><b>收藏与生成历史</b><span>收起来的词和句子都在这</span></span>
@@ -825,6 +831,44 @@
       <button data-ft="hist">🕘 生成历史</button>
     </div>
     <div id="favList"></div>
+  </section>
+
+  <!-- 文章翻译（内容库 → 文章翻译）：整篇译文 + 自动归档生词 / 短语 / 句子 -->
+  <section class="subPage" id="v-art">
+    <div id="artListView">
+      <div class="rowList" id="artRows"></div>
+      <p class="sub" id="artEmpty" style="margin:10px 2px;font-size:12.5px;line-height:1.7;display:none">还没有翻译过文章。点下面的按钮，把整篇文章粘进来就行。</p>
+      <button class="btn primary" id="artNewBtn" style="width:100%;margin-top:14px">＋ 翻译一篇新文章</button>
+    </div>
+
+    <div id="artNewView" style="display:none">
+      <div class="panel">
+        <p class="sub" style="margin:0 0 10px">粘贴整篇文章，选好译成的语言。完成后会建一个以文章标题命名的标签，里面放这篇的生词、短语和句子。</p>
+        <input class="inp" id="artTitle" placeholder="文章标题（留空由模型起）">
+        <select id="artTo" data-pk="译成" style="margin-top:10px"></select>
+        <textarea id="artText" style="margin-top:10px;min-height:200px" placeholder="在这里粘贴文章全文…"></textarea>
+        <button class="btn primary" id="artRun" style="width:100%;margin-top:12px">开始翻译</button>
+        <button class="btn ghost" id="artCancel" style="width:100%;margin-top:10px">返回列表</button>
+        <div class="prog" id="artProgWrap" style="display:none"><i id="artProg"></i></div>
+        <div class="sub" id="artStatus" style="margin:10px 0 0;white-space:pre-wrap;word-break:break-word"></div>
+      </div>
+    </div>
+
+    <div id="artDetailView" style="display:none">
+      <div class="panel">
+        <h3 id="artDTitle" style="margin:0 0 6px"></h3>
+        <p class="sub" id="artDMeta" style="margin:0 0 12px"></p>
+        <div class="favTabs" id="artTabs">
+          <button data-at="text" class="on">原文 / 译文</button>
+          <button data-at="words">词库</button>
+          <button data-at="phrases">短语</button>
+          <button data-at="sents">句子</button>
+        </div>
+        <div id="artBody"></div>
+      </div>
+      <button class="btn ghost" id="artDel" style="width:100%;margin-top:12px">删除这篇文章</button>
+      <button class="btn ghost" id="artBack" style="width:100%;margin-top:10px">返回文章列表</button>
+    </div>
   </section>
 
   <!-- 我的词库（内容库 → 我的词库） -->
@@ -1685,6 +1729,10 @@ function catInfo(id){
   return CAT_FLAT.find(x => x.id === id) || null;
 }
 function catName(id){
+  if(/^art:/.test(id || '')){
+    const a = (DB.arts || []).find(x => 'art:' + x.id === id);
+    return a ? a.title : '文章';
+  }
   const c = catInfo(id);
   return c ? c.name : '未分类';
 }
@@ -1700,7 +1748,7 @@ function catOptions(selected, allLabel){
   });
   return html;
 }
-let DB = { words: [], logs: [], conf: Object.assign({}, DEFAULT_CONF), seq: 1, gen: { items: [], favs: [], hist: [], sents: [] } };
+let DB = { words: [], logs: [], conf: Object.assign({}, DEFAULT_CONF), seq: 1, gen: { items: [], favs: [], hist: [], sents: [] }, arts: [] };
 
 function loadDB(){
   try{
@@ -1719,6 +1767,7 @@ function loadDB(){
       DB.gen   = s.gen && typeof s.gen === 'object'
         ? { items: s.gen.items || [], favs: s.gen.favs || [], hist: s.gen.hist || [], sents: s.gen.sents || [] }
         : { items: [], favs: [], hist: [], sents: [] };
+      DB.arts  = Array.isArray(s.arts) ? s.arts : [];
     }
   }catch(e){ console.warn('读取本地数据失败', e); }
 }
@@ -3203,7 +3252,7 @@ if(navWrap && navThumb){
 
 /* ==================== 二级页面（无底部导航） ==================== */
 let currentSub = null, returnPanel = null;
-const SUB_TITLES = {gen:'AI 生成', words:'我的词库', course:'课程', favs:'收藏与生成历史'};
+const SUB_TITLES = {gen:'AI 生成', words:'我的词库', course:'课程', favs:'收藏与生成历史', art:'文章翻译'};
 
 function showSubHead(title){
   const t = $('#subTitle'); if(t) t.textContent = title || '';
@@ -3229,6 +3278,7 @@ function openSub(v){
   if(v === 'words'){ renderCatBar(); renderWords(true); }
   if(v === 'course') renderCourse();
   if(v === 'favs') renderFavs();
+  if(v === 'art') artShowList();
 }
 
 function openSetPanel(pid, title){
@@ -3269,6 +3319,8 @@ if($('#subBack')) $('#subBack').onclick = closeSub;
 function updateLibList(){
   const c = $('#libWordsCnt');
   if(c) c.textContent = DB.words.length + ' 词';
+  const ac = $('#libArtCnt');
+  if(ac) ac.textContent = (DB.arts && DB.arts.length) ? DB.arts.length + ' 篇' : '';
 }
 
 $$('#libList .rowItem').forEach(b => {
@@ -4878,6 +4930,7 @@ function renderCatBar(){
   const cnt = countByCat();
   const cur = DB.conf.wordCatSet ? (DB.conf.wordCat || '__none') : '';
   const ids = CAT_FLAT.filter(s => cnt[s.id]).map(s => s.id);
+  (DB.arts || []).forEach(a => { const k = 'art:' + a.id; if(cnt[k]) ids.push(k); });
   if(cur && cur !== '__none' && !ids.includes(cur)) ids.push(cur);
   let html = '<button data-cat=""' + (cur === '' ? ' class="on"' : '') + '>全部 ' + langWords().length + '</button>';
   ids.forEach(id => {
@@ -5244,7 +5297,7 @@ async function callLLM(system, user, opt){
   const base = (DB.conf.llmBase || DEFAULT_CONF.llmBase).replace(/\/+$/, '');
   const ctrl = new AbortController();
   genAbort = ctrl;
-  const timer = setTimeout(() => ctrl.abort(), 30000);
+  const timer = setTimeout(() => ctrl.abort(), opt.timeout || 30000);
   try{
     const res = await fetch(base + '/chat/completions', {
       method: 'POST',
@@ -5794,6 +5847,235 @@ function renderFavs(){
   };
 }
 
+/* ==================== 文章翻译：整篇译文 + 自动归档生词 / 短语 / 句子 ==================== */
+const ART_TO_LANGS = [{ code: 'zh', name: '简体中文' }, { code: 'zhTW', name: '繁體中文' }]
+  .concat(LANGS.map(l => ({ code: l.code, name: l.name })));
+let curArtId = null, artTabView = 'text', artBusy = false;
+
+function artToName(code){
+  const t = ART_TO_LANGS.find(x => x.code === code);
+  return t ? t.name : '简体中文';
+}
+function artFillSelects(){
+  const to = $('#artTo');
+  if(!to) return;
+  if(!to.options.length){
+    to.innerHTML = ART_TO_LANGS.map(l => '<option value="' + l.code + '">译成：' + l.name + '</option>').join('');
+    to.value = 'zh';
+  }
+}
+function artShowList(){
+  curArtId = null;
+  if($('#artListView')) $('#artListView').style.display = '';
+  if($('#artNewView')) $('#artNewView').style.display = 'none';
+  if($('#artDetailView')) $('#artDetailView').style.display = 'none';
+  artRenderList();
+}
+function artShowNew(){
+  if(artBusy) return;
+  if($('#artListView')) $('#artListView').style.display = 'none';
+  if($('#artNewView')) $('#artNewView').style.display = '';
+  if($('#artDetailView')) $('#artDetailView').style.display = 'none';
+  if($('#artStatus')) $('#artStatus').textContent = '';
+  if($('#artProgWrap')) $('#artProgWrap').style.display = 'none';
+  if($('#artProg')) $('#artProg').style.width = '0';
+  artFillSelects();
+}
+function artRenderList(){
+  const box = $('#artRows');
+  if(!box) return;
+  const arr = (DB.arts || []).slice().reverse();
+  if($('#libArtCnt')) $('#libArtCnt').textContent = DB.arts && DB.arts.length ? DB.arts.length + ' 篇' : '';
+  if($('#artEmpty')) $('#artEmpty').style.display = arr.length ? 'none' : '';
+  box.innerHTML = arr.map(a =>
+    '<button class="rowItem" data-art="' + escapeHtml(a.id) + '">'
+    + '<span class="ri"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 16h4"/></svg></span>'
+    + '<span class="rt"><b>' + escapeHtml(a.title || '未命名文章') + '</b>'
+    + '<span>' + escapeHtml(artMeta(a)) + '</span></span>'
+    + '<span class="ra">›</span></button>'
+  ).join('');
+  box.querySelectorAll('[data-art]').forEach(b => b.onclick = () => artOpenDetail(b.dataset.art));
+}
+function artMeta(a){
+  const d = String(a.ts || '').slice(5, 10).replace('-', '/');
+  return (d ? d + ' · ' : '') + artToName(a.to)
+    + ' · 生词 ' + ((a.words || []).length)
+    + ' · 短语 ' + ((a.phrases || []).length)
+    + ' · 句子 ' + ((a.sents || []).length);
+}
+function artOpenDetail(id){
+  const a = (DB.arts || []).find(x => x.id === id);
+  if(!a) return;
+  curArtId = id; artTabView = 'text';
+  if($('#artListView')) $('#artListView').style.display = 'none';
+  if($('#artNewView')) $('#artNewView').style.display = 'none';
+  if($('#artDetailView')) $('#artDetailView').style.display = '';
+  if($('#artDTitle')) $('#artDTitle').textContent = a.title || '未命名文章';
+  if($('#artDMeta')) $('#artDMeta').textContent = artMeta(a);
+  $$('#artTabs button').forEach(b => b.classList.toggle('on', b.dataset.at === 'text'));
+  artRenderBody();
+}
+function artRenderBody(){
+  const a = (DB.arts || []).find(x => x.id === curArtId);
+  const box = $('#artBody');
+  if(!a || !box) return;
+  const pStyle = 'margin:0 0 10px;font-size:14px;line-height:1.8;white-space:pre-wrap;word-break:break-word';
+  if(artTabView === 'text'){
+    box.innerHTML = '<p class="sub" style="margin:0 0 6px">原文</p>'
+      + '<div style="' + pStyle + '">' + escapeHtml(a.src || '') + '</div>'
+      + '<p class="sub" style="margin:18px 0 6px">译文（' + escapeHtml(artToName(a.to)) + '）</p>'
+      + '<div style="' + pStyle + '">' + escapeHtml(a.trans || '') + '</div>';
+    return;
+  }
+  const list = artTabView === 'words' ? (a.words || []) : artTabView === 'phrases' ? (a.phrases || []) : (a.sents || []);
+  if(!list.length){
+    box.innerHTML = '<p class="sub" style="margin:0">这一块还没有内容。</p>';
+    return;
+  }
+  const key = artTabView === 'words' ? 'w' : artTabView === 'phrases' ? 'p' : 's';
+  box.innerHTML = list.map(it =>
+    '<div class="favItem" style="margin-bottom:8px"><b>' + escapeHtml(it[key] || '') + '</b>'
+    + '<p class="favSum" style="margin:6px 0 0">' + escapeHtml(it.m || '') + '</p></div>'
+  ).join('');
+  box.querySelectorAll('.favItem b').forEach((b, i) => {
+    b.style.cursor = 'pointer';
+    b.onclick = () => speak(list[i][key] || '');
+  });
+}
+
+/* 把长文按段落聚成块，单块约 1000 字符 */
+function artChunks(text, size){
+  const paras = String(text || '').replace(/\r/g, '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+  const out = []; let buf = '';
+  for(const p of paras){
+    if(buf && buf.length + p.length + 1 > size){ out.push(buf); buf = p; }
+    else buf = buf ? buf + '\n' + p : p;
+  }
+  if(buf) out.push(buf);
+  const res = [];
+  for(let c of out){
+    while(c.length > size * 1.8){ res.push(c.slice(0, size)); c = c.slice(size); }
+    if(c) res.push(c);
+  }
+  return res;
+}
+function artParse(res){
+  const o = parseJSONContent(res);
+  if(!o || typeof o !== 'object') return null;
+  return o;
+}
+async function artStart(){
+  if(artBusy) return;
+  if(!(DB.conf.llmKey || '').trim()){ toast('先去「我的 → 设置 → AI 接口」填好 API Key'); return; }
+  const raw = ($('#artText') || {}).value || '';
+  const text = raw.trim();
+  if(text.length < 40){ toast('文章太短了，至少贴几十个字'); return; }
+  const toCode = ($('#artTo') || {}).value || 'zh';
+  const toName = artToName(toCode);
+  const studyName = curLang().name, studyCode = curLang().code;
+  const chunks = artChunks(text, 1000);
+  if(chunks.length > 20){ toast('文章太长了（约 ' + chunks.length + ' 段），先分成两半再翻'); return; }
+
+  artBusy = true;
+  const btn = $('#artRun');
+  if(btn){ btn.disabled = true; btn.textContent = '翻译中…'; }
+  if($('#artProgWrap')) $('#artProgWrap').style.display = '';
+  const st = $('#artStatus');
+  const setSt = t => { if(st) st.textContent = t; };
+  const setProg = pct => { if($('#artProg')) $('#artProg').style.width = Math.max(0, Math.min(100, pct)) + '%'; };
+
+  const transParts = [], wordBag = [], phraseBag = [], sentBag = [];
+  const seenP = new Set(), seenS = new Set();
+  let autoTitle = '';
+
+  try{
+    for(let i = 0; i < chunks.length; i++){
+      setSt('正在翻译第 ' + (i + 1) + ' / ' + chunks.length + ' 段…');
+      setProg(Math.round(i / chunks.length * 100));
+      const sys = '你是专业的翻译与语言学习素材整理助手。你只输出一个 JSON 对象，不要任何解释文字，不要代码块标记。';
+      const user = '任务：把下面这段原文翻译成' + toName + '，同时整理学习素材（学习语言是' + studyName + '）。\n'
+        + '严格按这个 JSON 结构输出：\n'
+        + '{"title":"这篇文章的中文短标题，不超过 16 字","translation":"完整译文，保留段落换行",'
+        + '"words":[{"w":"词","m":"' + toName + '释义"}],'
+        + '"phrases":[{"p":"短语","m":"' + toName + '释义"}],'
+        + '"sentences":[{"s":"原句","m":"译文"}]}\n'
+        + '规则：\n'
+        + '1. translation 必须完整忠实，不省略、不总结、不添加解说。\n'
+        + '2. words 挑 10–14 个最值得学的实词（名词 / 动词 / 形容词 / 副词），跳过 a、the、of 这类虚词以及人名地名；w 给原形，m 给' + toName + '释义（不超过 10 个字）。\n'
+        + '3. phrases 给 5–8 个常用短语或固定搭配。\n'
+        + '4. sentences 给 3–5 个值得背的句子，m 是它的译文。\n'
+        + '5. 学习语言（' + studyName + '）是哪一侧，就从那一侧抽词和句：原文本来就是' + studyName + '就从原文抽，否则从你写的译文抽。\n'
+        + '原文：\n"""\n' + chunks[i] + '\n"""';
+      let res = '';
+      try{
+        res = await callLLM(sys, user, { temp: 0.3, max: 2400, timeout: 90000 });
+      }catch(e1){
+        if(String(e1.message) === 'TIMEOUT'){
+          res = await callLLM(sys, user, { temp: 0.3, max: 2400, timeout: 120000 });
+        }else throw e1;
+      }
+      let o = artParse(res);
+      if(!o){
+        res = await callLLM(sys, user + '\n\n注意：只输出 JSON 本身。', { temp: 0.1, max: 2400, timeout: 90000 });
+        o = artParse(res);
+      }
+      if(!o || !o.translation) throw new Error('BAD_JSON');
+      if(!autoTitle && o.title) autoTitle = String(o.title).slice(0, 30);
+      transParts.push(String(o.translation).trim());
+      (Array.isArray(o.words) ? o.words : []).forEach(x => { if(x && x.w) wordBag.push({ w: String(x.w).trim(), m: String(x.m || '').trim() }); });
+      (Array.isArray(o.phrases) ? o.phrases : []).forEach(x => {
+        const p = String((x && x.p) || '').trim(), m = String((x && x.m) || '').trim();
+        const k = p.toLowerCase();
+        if(p && !seenP.has(k)){ seenP.add(k); phraseBag.push({ p, m }); }
+      });
+      (Array.isArray(o.sentences) ? o.sentences : []).forEach(x => {
+        const s = String((x && x.s) || '').trim(), m = String((x && x.m) || '').trim();
+        const k = s.toLowerCase();
+        if(s && !seenS.has(k)){ seenS.add(k); sentBag.push({ s, m }); }
+      });
+      setProg(Math.round((i + 1) / chunks.length * 100));
+    }
+
+    // 只保留「总词库里还没有」的生词，逐条落库
+    const bank = new Set(DB.words.map(x => String(x.w || '').toLowerCase()));
+    const seenW = new Set();
+    const newRows = [], kept = [];
+    for(const it of wordBag){
+      const k = it.w.toLowerCase();
+      if(!k || bank.has(k) || seenW.has(k)) continue;
+      seenW.add(k);
+      newRows.push([it.w, it.m]);
+      kept.push(it);
+    }
+
+    setSt('正在入库…');
+    const id = 'a' + Date.now().toString(36);
+    const title = (($('#artTitle') || {}).value || '').trim() || autoTitle || ('文章 ' + todayStr().slice(5));
+    let added = 0;
+    if(newRows.length){
+      const r = addRows(newRows, 'merge', studyCode, 'art:' + id);
+      added = r.added || 0;
+    }
+    DB.arts = Array.isArray(DB.arts) ? DB.arts : [];
+    DB.arts.push({
+      id, title, lang: studyCode, to: toCode,
+      src: text, trans: transParts.join('\n\n'),
+      words: kept, phrases: phraseBag, sents: sentBag,
+      added, ts: nowStamp(0)
+    });
+    saveDB();
+    setSt('完成：译文 ' + transParts.length + ' 段，新增生词 ' + added + ' 个，短语 ' + phraseBag.length + ' 条，句子 ' + sentBag.length + ' 句。');
+    toast('已生成文章标签「' + title + '」');
+    setTimeout(() => { artBusy = false; if(btn){ btn.disabled = false; btn.textContent = '开始翻译'; } artOpenDetail(id); }, 700);
+  }catch(e){
+    const msg = String(e && e.message || e);
+    setSt('出错了：' + (genErrText ? genErrText(msg) : msg));
+    toast('翻译失败：' + (genErrText ? genErrText(msg) : msg));
+    artBusy = false;
+    if(btn){ btn.disabled = false; btn.textContent = '开始翻译'; }
+  }
+}
+
 function openReader(p){
   const rd = $('#reader');
   if(!rd || !p) return;
@@ -5805,6 +6087,24 @@ function openReader(p){
 }
 
 $$('#favTabs button').forEach(b => b.onclick = () => { favTab = b.dataset.ft; renderFavs(); });
+
+/* 绑定文章翻译 */
+if($('#artNewBtn')) $('#artNewBtn').onclick = artShowNew;
+if($('#artCancel')) $('#artCancel').onclick = () => { if(!artBusy) artShowList(); };
+if($('#artRun')) $('#artRun').onclick = artStart;
+if($('#artBack')) $('#artBack').onclick = artShowList;
+if($('#artDel')) $('#artDel').onclick = () => {
+  const a = (DB.arts || []).find(x => x.id === curArtId);
+  if(!a) return;
+  if(!confirm('删除文章「' + (a.title || '') + '」？已经入到词库里的生词会保留。')) return;
+  DB.arts = (DB.arts || []).filter(x => x.id !== curArtId);
+  saveDB(); artShowList(); toast('已删除这篇文章');
+};
+$$('#artTabs button').forEach(b => b.onclick = () => {
+  artTabView = b.dataset.at;
+  $$('#artTabs button').forEach(x => x.classList.toggle('on', x === b));
+  artRenderBody();
+});
 if($('#rdBack')) $('#rdBack').onclick = () => { const rd = $('#reader'); if(rd) rd.style.display = 'none'; };
 
 /* 绑定生成中心 */
@@ -5944,7 +6244,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '单词卡 · v6.6.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '单词卡 · v6.7.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。';
 
@@ -5957,7 +6257,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.6.0');
+  set('rvVer', 'v6.7.0');
 }
 $('#themeSel').onchange = () => {
   DB.conf.theme = $('#themeSel').value;
