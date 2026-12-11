@@ -93,16 +93,19 @@
   html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
     -webkit-text-size-adjust:100%}
-  body{min-height:100%;display:block;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  /* 滚动只发生在 main 内部：滚动条不会画到底部导航栏上 */
+  html,body{height:100%;overflow:hidden}
+  body{display:flex;flex-direction:column;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch}
   input,textarea,select{-webkit-user-select:text;user-select:text}
 
-  header{padding:calc(10px + var(--safe-t)) 18px 0;max-width:620px;margin:0 auto;width:100%}
+  header{padding:calc(10px + var(--safe-t)) 18px 0;max-width:620px;margin:0 auto;width:100%;flex:0 0 auto}
   .brand{display:flex;align-items:baseline;gap:9px}
   .brand h1{font-size:19px;margin:0;letter-spacing:.5px}
   .brand span{font-size:11.5px;color:var(--dim)}
 
   main{max-width:620px;margin:0 auto;width:100%;padding:14px 18px 0;
-    padding-bottom:calc(110px + var(--safe-b))}
+    padding-bottom:calc(110px + var(--safe-b));flex:1 1 auto;min-height:0;
+    overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
   .view{display:none}
   .view.on{display:block}
   /* 页面切换：新页面淡入，旧页面先淡出再撤 */
@@ -202,6 +205,14 @@
   select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
     font-size:15px;padding:12px 38px 12px 13px;border-radius:11px;outline:none;font-family:inherit;margin-bottom:9px;
     -webkit-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b93a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;background-size:17px 17px}
+
+  /* 伪装成下拉框的按钮：点击走 iOS 滚轮，不唤起系统原生菜单（原生菜单会跟着手指横向拖动） */
+  .selBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:var(--card2);border:1px solid var(--line);color:var(--txt);
+    font-size:15px;font-family:inherit;padding:12px 38px 12px 13px;border-radius:11px;
+    text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b93a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 12px center;background-size:17px 17px}
 
@@ -845,7 +856,7 @@
       <div class="panel">
         <p class="sub" style="margin:0 0 10px">粘贴整篇文章，选好译成的语言。完成后会建一个以文章标题命名的标签，里面放这篇的生词、短语和句子。</p>
         <input class="inp" id="artTitle" placeholder="文章标题（留空由模型起）">
-        <select id="artTo" data-pk="译成" style="margin-top:10px"></select>
+        <button class="selBtn" id="artToBtn" style="margin-top:10px"><span id="artToTxt">译成：简体中文</span></button>
         <textarea id="artText" style="margin-top:10px;min-height:200px" placeholder="在这里粘贴文章全文…"></textarea>
         <button class="btn primary" id="artRun" style="width:100%;margin-top:12px">开始翻译</button>
         <button class="btn ghost" id="artCancel" style="width:100%;margin-top:10px">返回列表</button>
@@ -3323,6 +3334,12 @@ function updateLibList(){
   if(ac) ac.textContent = (DB.arts && DB.arts.length) ? DB.arts.length + ' 篇' : '';
 }
 
+/* 主页面滚动容器是 <main>，回到顶部要滚它（body 本身不再滚动） */
+function scrollMainTop(){
+  const m = document.querySelector('main');
+  if(m) m.scrollTop = 0;
+}
+
 $$('#libList .rowItem').forEach(b => {
   b.onclick = () => {
     const k = b.dataset.open;
@@ -3358,7 +3375,7 @@ function switchView(v, sub){
 
   const commit = () => {
     $$('.view').forEach(s => s.classList.toggle('on', s.id === showId));
-    window.scrollTo(0, 0);
+    scrollMainTop();
     if(v === 'library'){ updateLibList(); }
     if(v === 'stats') renderStats();
     if(v === 'settings') renderSettings();
@@ -4457,7 +4474,7 @@ async function openUnitById(id){
   if(Array.isArray(u.sents) && u.sents.length){
     cuDetail = id;
     renderCourse();
-    window.scrollTo(0, 0);
+    scrollMainTop();
     return;
   }
   // 在线单元：先下载内容再进
@@ -4523,7 +4540,7 @@ function startQuiz(){
   items.sort((a, b) => (wrongSet.has(b.k) ? 1 : 0) - (wrongSet.has(a.k) ? 1 : 0));
   cQuiz = { unit: u, items: items, idx: 0, ok: 0, wrong: [], locked: false, picked: null, input: '', correct: false };
   renderQuiz();
-  window.scrollTo(0, 0);
+  scrollMainTop();
 }
 
 function renderQuiz(){
@@ -4608,13 +4625,13 @@ function nextQuestion(){
   Q.idx++;
   Q.locked = false; Q.picked = null; Q.input = ''; Q.correct = false;
   renderQuiz();
-  window.scrollTo(0, 0);
+  scrollMainTop();
 }
 
 function quitQuiz(){
   cQuiz = null;
   renderCourse();
-  window.scrollTo(0, 0);
+  scrollMainTop();
 }
 
 function renderQuizEnd(){
@@ -4647,7 +4664,7 @@ function renderQuizEnd(){
     + '<button class="btn primary" data-act="quit">回这一课</button>'
     + '</div>'
     + '<button class="btn" data-act="import" style="width:100%">➕ 把这课的词加进词库</button>';
-  window.scrollTo(0, 0);
+  scrollMainTop();
 }
 
 $('#courseBox').addEventListener('click', function(e){
@@ -4662,7 +4679,7 @@ $('#courseBox').addEventListener('click', function(e){
     saveDB();
     renderCourse();
   }
-  else if(act === 'back'){ cuDetail = null; cQuiz = null; renderCourse(); window.scrollTo(0, 0); }
+  else if(act === 'back'){ cuDetail = null; cQuiz = null; renderCourse(); scrollMainTop(); }
   else if(act === 'pull'){ pullCourses(); }
   else if(act === 'aipull'){ aiUpdateCourses(); }
   else if(act === 'say'){ speak(b.dataset.text); }
@@ -5141,7 +5158,7 @@ $('#genBtn').onclick = async () => {
     saveDB();
     renderWords(true);
     renderCatBar();
-    if(currentView === 'words') window.scrollTo(0, 0);
+    if(currentView === 'words') scrollMainTop();
     const preview = rows.slice(0, 6).map(a => a[0] + '（' + a[1] + '）').join('、');
     genStatus('✅ 已加入 ' + r.added + ' 个' + (r.skipped ? '（跳过重复 ' + r.skipped + ' 个）' : '')
       + '\n' + preview + (rows.length > 6 ? ' …' : ''));
@@ -5850,19 +5867,15 @@ function renderFavs(){
 /* ==================== 文章翻译：整篇译文 + 自动归档生词 / 短语 / 句子 ==================== */
 const ART_TO_LANGS = [{ code: 'zh', name: '简体中文' }, { code: 'zhTW', name: '繁體中文' }]
   .concat(LANGS.map(l => ({ code: l.code, name: l.name })));
-let curArtId = null, artTabView = 'text', artBusy = false;
+let curArtId = null, artTabView = 'text', artBusy = false, artToCode = 'zh';
 
 function artToName(code){
   const t = ART_TO_LANGS.find(x => x.code === code);
   return t ? t.name : '简体中文';
 }
-function artFillSelects(){
-  const to = $('#artTo');
-  if(!to) return;
-  if(!to.options.length){
-    to.innerHTML = ART_TO_LANGS.map(l => '<option value="' + l.code + '">译成：' + l.name + '</option>').join('');
-    to.value = 'zh';
-  }
+function renderArtTo(){
+  const t = $('#artToTxt');
+  if(t) t.textContent = '译成：' + artToName(artToCode);
 }
 function artShowList(){
   curArtId = null;
@@ -5879,7 +5892,7 @@ function artShowNew(){
   if($('#artStatus')) $('#artStatus').textContent = '';
   if($('#artProgWrap')) $('#artProgWrap').style.display = 'none';
   if($('#artProg')) $('#artProg').style.width = '0';
-  artFillSelects();
+  renderArtTo();
 }
 function artRenderList(){
   const box = $('#artRows');
@@ -5970,7 +5983,7 @@ async function artStart(){
   const raw = ($('#artText') || {}).value || '';
   const text = raw.trim();
   if(text.length < 40){ toast('文章太短了，至少贴几十个字'); return; }
-  const toCode = ($('#artTo') || {}).value || 'zh';
+  const toCode = artToCode;
   const toName = artToName(toCode);
   const studyName = curLang().name, studyCode = curLang().code;
   const chunks = artChunks(text, 1000);
@@ -6083,7 +6096,7 @@ function openReader(p){
   renderPassage(p, p.cat || '', $('#rdBody'));
   rd.style.display = 'block';
   rd.scrollTop = 0;
-  window.scrollTo(0, 0);
+  scrollMainTop();
 }
 
 $$('#favTabs button').forEach(b => b.onclick = () => { favTab = b.dataset.ft; renderFavs(); });
@@ -6092,6 +6105,10 @@ $$('#favTabs button').forEach(b => b.onclick = () => { favTab = b.dataset.ft; re
 if($('#artNewBtn')) $('#artNewBtn').onclick = artShowNew;
 if($('#artCancel')) $('#artCancel').onclick = () => { if(!artBusy) artShowList(); };
 if($('#artRun')) $('#artRun').onclick = artStart;
+if($('#artToBtn')) $('#artToBtn').onclick = () => openPickerItems(
+  ART_TO_LANGS.map(l => ({ v: l.code, t: l.name })), artToCode, '译成',
+  v => { artToCode = v; renderArtTo(); }
+);
 if($('#artBack')) $('#artBack').onclick = artShowList;
 if($('#artDel')) $('#artDel').onclick = () => {
   const a = (DB.arts || []).find(x => x.id === curArtId);
@@ -6244,7 +6261,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '单词卡 · v6.7.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '单词卡 · v6.7.1（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。';
 
@@ -6257,7 +6274,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.7.0');
+  set('rvVer', 'v6.7.1');
 }
 $('#themeSel').onchange = () => {
   DB.conf.theme = $('#themeSel').value;
@@ -6331,7 +6348,7 @@ $('#saveLLM').onclick = () => {
 /* ==================== iOS 风格滚轮选择器 ==================== */
 const PK_ITEM = 44;
 const pkMaskEl = $('#pkMask'), pkListEl = $('#pkList'), pkTitleEl = $('#pkTitle');
-let pkTarget = null, pkIdx = 0, pkOn = false;
+let pkTarget = null, pkIdx = 0, pkOn = false, pkItems = [], pkCustomCb = null;
 
 function pkTitleOf(sel){
   if(sel.dataset && sel.dataset.pk) return sel.dataset.pk;
@@ -6359,6 +6376,8 @@ function openPicker(sel){
   if(pkOn) closePicker(false);
   const items = Array.from(sel.options).map(o => ({ v: o.value, t: (o.textContent || '').trim() }));
   if(!items.length) return;
+  pkItems = items;
+  pkCustomCb = null;
   pkTarget = sel;
   pkListEl.innerHTML = '<div class="pkPad"></div>'
     + items.map(it => '<div class="pkItem">' + it.t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>').join('')
@@ -6375,9 +6394,15 @@ function closePicker(apply){
   if(!pkOn) return;
   pkOn = false;
   pkMaskEl.classList.remove('on');
-  const sel = pkTarget, idx = pkIdx;
-  pkTarget = null;
-  if(!apply || !sel) return;
+  const sel = pkTarget, idx = pkIdx, cb = pkCustomCb;
+  pkTarget = null; pkCustomCb = null;
+  if(!apply) return;
+  if(cb){
+    const it = pkItems[idx];
+    if(it) cb(it.v, it.t);
+    return;
+  }
+  if(!sel) return;
   const opt = sel.options[idx];
   if(!opt) return;
   if(sel.value !== opt.value){
@@ -6386,6 +6411,25 @@ function closePicker(apply){
   }else{
     sel.selectedIndex = idx;
   }
+}
+
+/* 给按钮用：不依赖原生 select，直接喂选项列表 */
+function openPickerItems(items, curVal, title, onPick){
+  if(!items || !items.length || !pkListEl) return;
+  if(pkOn) closePicker(false);
+  pkTarget = null;
+  pkCustomCb = typeof onPick === 'function' ? onPick : null;
+  pkItems = items;
+  pkListEl.innerHTML = '<div class="pkPad"></div>'
+    + items.map(it => '<div class="pkItem">' + String(it.t).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>').join('')
+    + '<div class="pkPad"></div>';
+  pkTitleEl.textContent = title || '请选择';
+  pkMaskEl.classList.add('on');
+  pkOn = true;
+  let cur = items.findIndex(it => it.v === curVal);
+  if(cur < 0) cur = 0;
+  pkListEl.scrollTop = cur * PK_ITEM;
+  pkPaint(cur);
 }
 
 if(pkListEl){
