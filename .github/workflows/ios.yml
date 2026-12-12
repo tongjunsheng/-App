@@ -130,16 +130,24 @@ jobs:
 
       - name: 换成App图标
         working-directory: ios/App
+        continue-on-error: true
         run: |
           python3 - <<'PY'
           import json, os, subprocess, sys
 
-          d = 'App/App/Assets.xcassets/AppIcon.appiconset'
-          src = '../../../icons/icon-1024.png'
+          root = os.environ.get('GITHUB_WORKSPACE') or os.path.abspath('../..')
+          src = os.path.join(root, 'icons', 'icon-1024.png')
+          print('workspace =', root)
+          print('源图标 =', src, os.path.exists(src))
           if not os.path.exists(src):
-              sys.exit('找不到源图标: ' + os.path.abspath(src))
-          if not os.path.isdir(d):
-              sys.exit('找不到 AppIcon 目录')
+              sys.exit('找不到源图标')
+
+          cands = ['App/App/Assets.xcassets/AppIcon.appiconset',
+                   'App/Assets.xcassets/AppIcon.appiconset']
+          d = next((c for c in cands if os.path.isdir(c)), None)
+          print('图标目录 =', d)
+          if not d:
+              sys.exit('找不到 AppIcon.appiconset')
 
           data = json.load(open(os.path.join(d, 'Contents.json'), encoding='utf-8'))
           made = 0
@@ -155,14 +163,15 @@ jobs:
               subprocess.check_call(['sips', '-s', 'format', 'png', '-z', str(px), str(px), src, '--out', out],
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
               made += 1
-          for extra in ('AppIcon60x60@2x.png', 'AppIcon76x76@2x~ipad.png'):
+              print('  ', fn, px)
+          for extra, px in (('AppIcon60x60@2x.png', 120), ('AppIcon76x76@2x~ipad.png', 152)):
               p = os.path.join('App', extra)
               if os.path.exists(p):
-                  subprocess.check_call(['sips', '-s', 'format', 'png', '-z', '120', '120', src, '--out', p],
+                  subprocess.check_call(['sips', '-s', 'format', 'png', '-z', str(px), str(px), src, '--out', p],
                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-          print('已按模板生成图标:', made, '张')
+                  print('  ', extra, px)
+          print('已生成图标:', made, '张')
           PY
-          ls -la App/App/Assets.xcassets/AppIcon.appiconset | head -n 30
       - name: 编译（不签名）
         working-directory: ios/App
         run: |

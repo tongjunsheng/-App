@@ -4,3 +4,4 @@ ios/
 *.ipa
 .DS_Store
 _selftest.js
+tools/
