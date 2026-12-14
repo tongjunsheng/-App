@@ -381,6 +381,13 @@
     font-size:14px;cursor:pointer;font-family:inherit;color:var(--txt);white-space:nowrap;flex:0 0 auto;min-width:0;max-width:100%}
   .chip.on{border-color:var(--blue);background:rgba(91,140,255,.14)}
   .chipPool{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;width:100%}
+  /* 练习页 / 拼写页的分类选择条 */
+  .pCatBar{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+    padding:0 18px 10px;margin:0 -18px;scrollbar-width:none;white-space:nowrap}
+  .pCatBar::-webkit-scrollbar{display:none;height:0}
+  .pCatBar button{flex:0 0 auto;background:var(--card);border:1.5px solid var(--line);color:var(--txt);
+    border-radius:999px;padding:7px 13px;font-size:12.5px;font-family:inherit;white-space:nowrap;cursor:pointer}
+  .pCatBar button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
   .pTip{font-size:13px;color:var(--dim);line-height:1.7;margin:2px 0 12px}
   #practiceRow{display:flex;flex-direction:column;gap:10px}
   #practiceRow .btn{width:100%;min-width:0}
@@ -894,6 +901,7 @@
       <span id="pProg" class="badge gray"></span>
     </div>
     <div class="pScore" id="pScoreBar" style="display:none"></div>
+    <div class="pCatBar" id="pCatBar"></div>
     <div id="pBody"></div>
   </section>
 
@@ -906,6 +914,7 @@
       <span class="badge gray" id="stTag">背单词</span>
     </div>
     <div class="bar"><span id="todayBar">今日 0 / 20</span><span id="queueBar"></span></div>
+    <div class="pCatBar" id="stCatBar"></div>
     <div class="langRow">
       <select id="langSel" class="langSel" aria-label="学习语言" data-pk="学习语言"></select>
     </div>
@@ -1841,7 +1850,11 @@ function pickNext(){
   const cutoff = nowStamp(90);                       // 同一个词 90 秒内不重复出现
   // 只刷当前学习语言：老词没有 lang 字段，默认当英语
   const code = DB.conf.lang || 'en';
-  const scope = DB.words.filter(w => (w.lang || 'en') === code);
+  // 练习分类：拼写页选了某类就只在那类里出词
+  const pSel = DB.conf.pWordCat || '';
+  const pKey = pSel === '__none' ? '' : pSel;
+  const scope = DB.words.filter(w => (w.lang || 'en') === code
+    && (!pSel || (w.cat || '') === pKey));
   const learned = scope.filter(w => w.box !== null && w.box !== undefined);
   const ready = w => !(w.gap > 0);                   // 答错的词先“退到后面”，等 gap 张卡之后再出现
 
@@ -2386,9 +2399,19 @@ function sentencePool(){
   return dedupeSents(courseSentPool().concat(aiSentPool(), allArtSentPool()));
 }
 // 当前语言可用的句子（课程 + AI 生成 + 文章标签）：[原文, 中文, 语言]
+// 当前语言的句子，可按「练习分类」限定来源
+function sentPoolAll(){
+  return sentencePool().filter(x => x[2] === (DB.conf.lang || 'en'));
+}
 function sentPoolLang(){
   const lang = DB.conf.lang || 'en';
-  return sentencePool().filter(x => x[2] === lang);
+  const sel = DB.conf.pSentCat || 'all';
+  let pool;
+  if(sel === 'course') pool = dedupeSents(courseSentPool());
+  else if(sel === 'ai') pool = dedupeSents(aiSentPool());
+  else if(sel.indexOf('art:') === 0) pool = dedupeSents(artSentPool(sel.slice(4)));
+  else pool = sentencePool();
+  return pool.filter(x => x[2] === lang);
 }
 function tokenizeEn(en){
   return String(en).trim().split(/\s+/)
@@ -2417,6 +2440,7 @@ function openPractice(mode, opt){
   $('#practice').style.display = 'block';
   $('#pTitle').textContent = ({ match: '听音配对', textmatch: '单词连连看', sent: '选词拼句' }[mode] || '练习')
     + (pWrongOnly ? ' · 错题回炉' : '');
+  renderPCatBar();
   renderScoreBar();
   startRound();
 }
@@ -2431,6 +2455,83 @@ function closePractice(){
 }
 
 /* ---------- 练习统计与练习首页 ---------- */
+/* ---------- 练习 / 拼写页里的分类选择 ---------- */
+function pracCatIds(){
+  const cnt = countByCat();
+  const ids = CAT_FLAT.filter(s => cnt[s.id]).map(s => s.id);
+  (DB.arts || []).forEach(a => { const k = 'art:' + a.id; if(cnt[k]) ids.push(k); });
+  return ids;
+}
+function wordCatBarHtml(){
+  const cnt = countByCat();
+  const cur = DB.conf.pWordCat || '';
+  let html = '<button data-pw=""' + (cur === '' ? ' class="on"' : '') + '>全部 ' + langWords().length + '</button>';
+  pracCatIds().forEach(id => {
+    html += '<button data-pw="' + id + '"' + (cur === id ? ' class="on"' : '') + '>'
+      + catName(id) + ' ' + (cnt[id] || 0) + '</button>';
+  });
+  const n = cnt[''] || 0;
+  if(n || cur === '__none') html += '<button data-pw="__none"' + (cur === '__none' ? ' class="on"' : '') + '>未分类 ' + n + '</button>';
+  return html;
+}
+function sentCatBarHtml(){
+  const lang = DB.conf.lang || 'en';
+  const cur = DB.conf.pSentCat || 'all';
+  const cntOf = arr => dedupeSents(arr).filter(x => x[2] === lang).length;
+  const btn = (v, label) => '<button data-ps="' + v + '"' + (cur === v ? ' class="on"' : '') + '>' + label + '</button>';
+  let html = btn('all', '全部句子 ' + sentPoolAll().length);
+  html += btn('course', '课程 ' + cntOf(courseSentPool()));
+  html += btn('ai', 'AI ' + cntOf(aiSentPool()));
+  (DB.arts || []).forEach(a => {
+    const n = artSentPool(a.id).filter(x => x[2] === lang).length;
+    if(n || cur === 'art:' + a.id) html += btn('art:' + a.id, (a.title || '文章') + ' ' + n);
+  });
+  return html;
+}
+// 单词范围：''=全部，'__none'=未分类，其它=分类 id / 文章标签
+function pracWordScope(){
+  const sel = DB.conf.pWordCat || '';
+  const list = langWords();
+  if(!sel) return list;
+  const key = sel === '__none' ? '' : sel;
+  return list.filter(w => (w.cat || '') === key);
+}
+function renderStCatBar(){
+  const bar = $('#stCatBar');
+  if(!bar) return;
+  bar.innerHTML = wordCatBarHtml();
+  bar.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const old = DB.conf.pWordCat || '';
+    DB.conf.pWordCat = b.dataset.pw || '';
+    saveDB();
+    if(!pracWordScope().length){ DB.conf.pWordCat = old; saveDB(); toast('这个分类下还没有单词'); renderStCatBar(); return; }
+    renderStCatBar();
+    loadNext();
+    toast(DB.conf.pWordCat ? '只练：' + catName(DB.conf.pWordCat === '__none' ? '' : DB.conf.pWordCat) : '练习全部词库');
+  });
+}
+function renderPCatBar(){
+  const bar = $('#pCatBar');
+  if(!bar) return;
+  const isSent = pMode === 'sent';
+  bar.innerHTML = isSent ? sentCatBarHtml() : wordCatBarHtml();
+  bar.querySelectorAll('button').forEach(b => b.onclick = () => {
+    if(isSent){
+      const old = DB.conf.pSentCat || 'all';
+      DB.conf.pSentCat = b.dataset.ps || 'all';
+      saveDB();
+      if(!sentPoolLang().length){ DB.conf.pSentCat = old; saveDB(); toast('这个分类下还没有句子'); renderPCatBar(); return; }
+      renderPCatBar(); renderSent();
+    }else{
+      const old = DB.conf.pWordCat || '';
+      DB.conf.pWordCat = b.dataset.pw || '';
+      saveDB();
+      if(pracWordScope().length < 2){ DB.conf.pWordCat = old; saveDB(); toast('这个分类的单词太少，凑不够一组'); renderPCatBar(); return; }
+      renderPCatBar(); renderMatch();
+    }
+  });
+}
+
 function pracRec(mode){
   if(!DB.conf.pracStats || typeof DB.conf.pracStats !== 'object') DB.conf.pracStats = {};
   if(!DB.conf.pracStats[mode]) DB.conf.pracStats[mode] = { ok: 0, bad: 0, rounds: 0 };
@@ -2473,7 +2574,7 @@ function renderPracticeHome(){
     const courseN = cntOf(courseSentPool());
     const aiN = cntOf(aiSentPool());
     const artN = cntOf(allArtSentPool());
-    const total = sentPoolLang().length;
+    const total = sentPoolAll().length;
     info.innerHTML = '拼句素材：' + total + ' 句（课程 ' + courseN + ' · AI ' + aiN + (artN ? ' · 文章 ' + artN : '') + '）'
       + (aiN ? ' · <button id="pSentClear" style="background:none;border:0;color:var(--blue);font-family:inherit;font-size:12.5px;padding:0;cursor:pointer">清空 AI 句子</button>' : '');
     const clr = $('#pSentClear');
@@ -2539,13 +2640,13 @@ function startRound(){
 /* ---------- 连连看：听音 ↔ 中文释义 ---------- */
 function renderMatch(){
   const body = $('#pBody');
-  let pool = langWords();
+  let pool = pracWordScope();
   if(pWrongOnly){
     const ids = wrongIds();
     pool = pool.filter(w => ids.includes(w.id));
     if(!pool.length){ toast('错题本已经空了，回去练正常的吧'); closePractice(); return; }
   }
-  if(pool.length < 2){ toast('至少要有 2 个词才能配对，去内容库导入一些词吧'); closePractice(); return; }
+  if(pool.length < 2){ toast('这个分类至少要有 2 个词才能配对，换一个吧'); closePractice(); return; }
   const need = pDiffCfg().pairs;
   pWords = pShuffle(pool).slice(0, Math.min(need, pool.length));
   pLeftSel = null; pMatched = 0;
@@ -2630,6 +2731,7 @@ function openStudy(){
   document.body.classList.add('navOff');
   s.classList.remove('typing');
   syncInputLang();
+  renderStCatBar();
   bindTapToBlur(s);
   s.scrollTop = 0;
   if(!cur) loadNext();
@@ -6283,7 +6385,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.9.6（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.9.7（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。';
 
@@ -6296,7 +6398,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.9.6');
+  set('rvVer', 'v6.9.7');
 }
 $('#themeSel').onchange = () => {
   DB.conf.theme = $('#themeSel').value;
