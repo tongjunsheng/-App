@@ -220,6 +220,15 @@
   .pRange{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
   .pRange .selBtn{margin:0}
 
+  /* 练习进行中的紧凑范围胶囊（每个练习页里都能切分类） */
+  .pRangeMini{display:flex;margin:0 0 10px}
+  .miniRange{display:inline-flex;align-items:center;gap:6px;max-width:100%;
+    background:var(--card2);border:1px solid var(--line);color:var(--txt);font-family:inherit;
+    font-size:12.5px;line-height:1.2;padding:7px 27px 7px 12px;border-radius:20px;cursor:pointer;
+    -webkit-user-select:none;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b93a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 9px center;background-size:14px 14px}
+
   /* ---------- iOS 风格滚轮选择器 ---------- */
   .pkMask{position:fixed;inset:0;z-index:200;background:rgba(8,10,20,.42);
     opacity:0;pointer-events:none;transition:opacity .22s ease}
@@ -707,6 +716,9 @@
       <button class="btn ghost" id="pBack" style="flex:0 0 auto;padding:9px 14px">← 返回</button>
       <b id="pTitle">练习</b>
       <span id="pProg" class="badge gray"></span>
+    </div>
+    <div class="pRangeMini" id="pRangeMini" style="display:none">
+      <button class="miniRange" id="pMiniRangeBtn"><span id="pMiniRangeTxt">全部词库</span></button>
     </div>
     <div class="pScore" id="pScoreBar" style="display:none"></div>
     <div id="pBody"></div>
@@ -2430,6 +2442,10 @@ function openPractice(mode, opt){
   $('#practice').style.display = 'block';
   $('#pTitle').textContent = ({ match: '听音配对', textmatch: '单词连连看', sent: '选词拼句' }[mode] || '练习')
     + (pWrongOnly ? ' · 错题回炉' : '');
+  // 练习页里的分类胶囊：错题回炉时范围固定在错题本，不显示
+  const mini = $('#pRangeMini');
+  if(mini) mini.style.display = pWrongOnly ? 'none' : 'flex';
+  renderPracRange();
   renderScoreBar();
   startRound();
 }
@@ -2595,6 +2611,18 @@ function renderPracRange(){
   const a = $('#pWordRangeTxt'); if(a) a.textContent = pracWordLabel();
   const b = $('#pSentRangeTxt'); if(b) b.textContent = pracSentLabel();
   const c = $('#stRangeTxt'); if(c) c.textContent = pracWordLabel();
+  const m = $('#pMiniRangeTxt');
+  if(m) m.textContent = (pMode === 'sent')
+    ? pracSentLabel().replace('句子范围：', '')
+    : pracWordLabel().replace('单词范围：', '');
+}
+/* 范围改完：在练习中就直接重开一组，在拼写页就换下一张卡，在首页就刷新文案 */
+function afterRangePick(){
+  const pg = $('#practice');
+  const st = $('#study');
+  if(pg && pg.style.display === 'block' && pMode){ openPractice(pMode, {}); return; }
+  if(st && st.style.display === 'block'){ cur = null; loadNext(); return; }
+  renderPracticeHome();
 }
 function pickPracWordRange(){
   openPickerItems(pracWordItems(),
@@ -2604,7 +2632,8 @@ function pickPracWordRange(){
       if(v === ''){ DB.conf.wordCatSet = false; DB.conf.wordCat = ''; }
       else { DB.conf.wordCat = (v === '__none' ? '' : v); DB.conf.wordCatSet = true; }
       saveDB();
-      renderPracticeHome(); renderCatBar(); renderWords(true);
+      renderCatBar(); renderWords(true);
+      afterRangePick();
       toast('单词范围：' + (DB.conf.wordCatSet ? catName(DB.conf.wordCat) : '全部词库'));
     });
 }
@@ -2612,13 +2641,16 @@ function pickPracSentRange(){
   openPickerItems(pracSentItems(), DB.conf.pracSent || 'all', '选择句子范围', v => {
     DB.conf.pracSent = v;
     saveDB();
-    renderPracticeHome();
+    afterRangePick();
     toast(pracSentLabel());
   });
 }
 if($('#pWordRange')) $('#pWordRange').onclick = pickPracWordRange;
 if($('#pSentRange')) $('#pSentRange').onclick = pickPracSentRange;
 if($('#stRangeBtn')) $('#stRangeBtn').onclick = pickPracWordRange;
+if($('#pMiniRangeBtn')) $('#pMiniRangeBtn').onclick = () => {
+  if(pMode === 'sent') pickPracSentRange(); else pickPracWordRange();
+};
 
 function startRound(){
   pRound++;
@@ -6381,7 +6413,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.9.3（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.9.4（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。';
 
@@ -6394,7 +6426,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.9.3');
+  set('rvVer', 'v6.9.4');
 }
 $('#themeSel').onchange = () => {
   DB.conf.theme = $('#themeSel').value;
