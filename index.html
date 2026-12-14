@@ -275,7 +275,7 @@
     padding:6px 8px calc(6px + var(--safe-b));
     background:rgba(16,19,33,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
     border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:center;
-    transition:transform .22s ease}
+    transition:transform .22s ease,opacity .18s ease,visibility 0s}
   nav .wrap{display:flex;width:100%;max-width:620px;position:relative}
   .navThumb{position:absolute;left:0;top:2px;bottom:2px;width:calc(100% / 4);border-radius:17px;
     background:var(--thumbbg);
@@ -325,7 +325,9 @@
   .subHead .back i{font-size:19px;line-height:1;font-style:normal;color:var(--blue)}
   .subHead b{flex:1;font-size:16px;font-weight:600;text-align:center;margin-right:40px;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  body.subOpen nav{transform:translateY(130%);transition:transform .22s ease;pointer-events:none}
+  /* 二级页打开时底部导航彻底不显示（下滑 + 淡出，动画结束后 visibility 关掉，避免任何 WebView 残留） */
+  body.subOpen nav{transform:translateY(130%);opacity:0;visibility:hidden;pointer-events:none;
+    transition:transform .22s ease,opacity .18s ease,visibility 0s linear .22s}
   #subBody .panel > h3:first-child{display:none}
   #subBody .panel{margin-top:2px}
   #setPanels{display:none}
@@ -778,6 +780,183 @@
     </div>
   </section>
 
+
+  <!-- 进度 -->
+  <section class="view" id="v-stats">
+    <div class="grid">
+      <div class="stat"><div class="n" id="sTotal">0</div><div class="l">词库总量</div></div>
+      <div class="stat"><div class="n" id="sLearned">0</div><div class="l">已开课</div></div>
+      <div class="stat"><div class="n" id="sDue">0</div><div class="l">今天待巩固</div></div>
+      <div class="stat"><div class="n" id="sStreak">0</div><div class="l">连续打卡（天）</div></div>
+      <div class="stat"><div class="n" id="sToday">0</div><div class="l">今日答题</div></div>
+      <div class="stat"><div class="n" id="sAcc">0%</div><div class="l">总正确率</div></div>
+    </div>
+    <div class="panel">
+      <h3>今日进度</h3>
+      <div class="prog" style="margin-top:2px"><i id="statProg"></i></div>
+      <p class="sub" id="statTip" style="margin:10px 0 0"></p>
+    </div>
+    <div class="panel">
+      <h3>数据</h3>
+      <p class="sub">词库和进度都存在这台手机上，不上传。换手机或重装前先导出一份备份。</p>
+      <div class="split">
+        <button class="btn" id="exportBtn">导出备份</button>
+        <button class="btn" id="importBtn">恢复备份</button>
+      </div>
+      <input type="file" id="backupFile" accept=".json,application/json" style="display:none">
+      <button class="btn" id="resetBtn" style="margin-top:10px;color:#ff8b93">清空学习进度</button>
+    </div>
+  </section>
+
+<!-- 我的：列表入口，点进去是独立二级页（无底部导航） -->
+  <section class="view" id="v-settings">
+    <div class="secTitle">学习</div>
+    <div class="rowList">
+      <button class="rowItem" data-set="setLang">
+        <span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c4.8 4.8 4.8 12.2 0 17"/><path d="M12 3.5c-4.8 4.8-4.8 12.2 0 17"/></svg></span>
+        <span class="rt"><b>学习语言</b></span>
+        <span class="rv" id="rvLang"></span>
+        <span class="ra">›</span>
+      </button>
+      <button class="rowItem" data-set="setTheme">
+        <span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg></span>
+        <span class="rt"><b>外观</b></span>
+        <span class="rv" id="rvTheme"></span>
+        <span class="ra">›</span>
+      </button>
+      <button class="rowItem" data-set="setGoal">
+        <span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></span>
+        <span class="rt"><b>每日目标</b></span>
+        <span class="rv" id="rvGoal"></span>
+        <span class="ra">›</span>
+      </button>
+    </div>
+
+    <div class="secTitle">发音</div>
+    <div class="rowList">
+      <button class="rowItem" data-set="setVoice">
+        <span class="ri"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l4.5 3.5v-11L7 10H4Z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></svg></span>
+        <span class="rt"><b>系统发音</b></span>
+        <span class="rv" id="rvVoice"></span>
+        <span class="ra">›</span>
+      </button>
+      <button class="rowItem" data-set="setTTS">
+        <span class="ri"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 14V9.5l6-2.5V12"/><circle cx="8" cy="14.5" r="1.6"/><circle cx="14" cy="12.5" r="1.6"/></svg></span>
+        <span class="rt"><b>AI 语音</b></span>
+        <span class="rv" id="rvTTS"></span>
+        <span class="ra">›</span>
+      </button>
+      <button class="rowItem" data-set="setDiag">
+        <span class="ri"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg></span>
+        <span class="rt"><b>发音诊断</b></span>
+        <span class="rv" id="rvDiag"></span>
+        <span class="ra">›</span>
+      </button>
+    </div>
+
+    <div class="secTitle">AI</div>
+    <div class="rowList">
+      <button class="rowItem" data-set="setLLM">
+        <span class="ri"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3.5"/><path d="M12 3.5V7"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/></svg></span>
+        <span class="rt"><b>大模型讲解</b></span>
+        <span class="rv" id="rvLLM"></span>
+        <span class="ra">›</span>
+      </button>
+    </div>
+
+    <div class="secTitle">其他</div>
+    <div class="rowList">
+      <button class="rowItem" data-set="setAbout">
+        <span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v6"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg></span>
+        <span class="rt"><b>关于</b></span>
+        <span class="rv" id="rvVer"></span>
+        <span class="ra">›</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 设置项内容：点击上面某一行时搬进二级页显示，平时不渲染 -->
+  <div id="setPanels">
+    <div class="panel" id="setLang">
+      <h3>学习语言</h3>
+      <select id="langSel2"></select>
+      <p class="sub" style="margin:0">背单词、发音、AI 生成都跟着这门语言走。</p>
+    </div>
+
+    <div class="panel" id="setTheme">
+      <h3>外观</h3>
+      <select id="themeSel">
+        <option value="light">白色（默认）</option>
+        <option value="dark">暗色系</option>
+        <option value="eye">护眼模式</option>
+      </select>
+      <p class="sub" style="margin:0">三套主题只换配色，卡片、按钮、导航的位置和逻辑完全一致。</p>
+    </div>
+
+    <div class="panel" id="setGoal">
+      <h3>每日目标</h3>
+      <input class="inp" id="goal" type="number" min="5" max="300" step="5" inputmode="numeric">
+      <button class="btn primary" id="saveGoal">保存</button>
+    </div>
+
+    <div class="panel" id="setVoice">
+      <h3>系统发音</h3>
+      <p class="lbl">音色</p>
+      <select id="voice"></select>
+      <p class="lbl">语速 <span id="rateVal" style="color:var(--txt)">0%</span></p>
+      <input type="range" id="rate" min="-40" max="30" step="5">
+      <div class="split">
+        <button class="btn" id="testVoice">试听</button>
+        <button class="btn primary" id="saveVoice">保存</button>
+      </div>
+    </div>
+
+    <div class="panel" id="setTTS">
+      <h3>AI 语音（大模型合成）</h3>
+      <p class="lbl">发音引擎</p>
+      <select id="ttsEngine">
+        <option value="sys">系统语音（离线、不要钱、机器腔）</option>
+        <option value="ai">大模型语音（联网、接近真人、按量计费）</option>
+      </select>
+      <p class="lbl">接口地址（OpenAI 兼容的 /audio/speech）</p>
+      <input class="inp" id="ttsBase" placeholder="https://api.siliconflow.cn/v1" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="lbl">API Key</p>
+      <input class="inp" id="ttsKey" type="password" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="lbl">模型</p>
+      <input class="inp" id="ttsModel" placeholder="FunAudioLLM/CosyVoice2-0.5B" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="lbl">音色</p>
+      <input class="inp" id="ttsVoice" placeholder="FunAudioLLM/CosyVoice2-0.5B:alex" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <div class="split">
+        <button class="btn" id="testTTS">试听一句</button>
+        <button class="btn primary" id="saveTTS">保存</button>
+      </div>
+      <p class="sub" style="margin:12px 0 0">音色 alex 男声、anna 女声，改冒号后的名字即可。</p>
+    </div>
+
+    <div class="panel" id="setDiag">
+      <h3>发音诊断</h3>
+      <p class="sub" id="audioStatus" style="margin:0 0 10px;white-space:pre-wrap;word-break:break-word">…</p>
+      <button class="btn primary" id="diagSpeak" style="width:100%">说一个词试试</button>
+      <p class="sub" style="margin:10px 0 0">没声音先看静音开关和音量键。</p>
+    </div>
+
+    <div class="panel" id="setLLM">
+      <h3>大模型讲解（可选）</h3>
+      <p class="sub">填了 Key 之后，答错时点「讲讲这个词」会调用大模型解释。Key 只存在这台手机上。</p>
+      <input class="inp" id="llmKey" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
+      <input class="inp" id="llmBase" placeholder="接口地址，默认 https://api.deepseek.com" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <input class="inp" id="llmModel" placeholder="模型名，默认 deepseek-chat" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <button class="btn primary" id="saveLLM">保存</button>
+    </div>
+
+    <div class="panel" id="setAbout">
+      <h3>关于</h3>
+      <p class="sub" id="aboutBox" style="margin:0"></p>
+      <p class="sub" style="margin:10px 0 0">账号：以后登录可在多台设备同步词库、进度和收藏（即将支持），现在数据只存这台手机上。</p>
+    </div>
+  </div>
+</main>
+
   <!-- AI 生成（内容库 → AI 生成） -->
   <section class="subPage" id="v-gen">
     <div class="genTypes" id="genTypes">
@@ -958,182 +1137,6 @@
       <button class="btn" id="moreBtn" style="display:none;margin-top:10px">加载更多</button>
     </div>
   </section>
-
-  <!-- 进度 -->
-  <section class="view" id="v-stats">
-    <div class="grid">
-      <div class="stat"><div class="n" id="sTotal">0</div><div class="l">词库总量</div></div>
-      <div class="stat"><div class="n" id="sLearned">0</div><div class="l">已开课</div></div>
-      <div class="stat"><div class="n" id="sDue">0</div><div class="l">今天待巩固</div></div>
-      <div class="stat"><div class="n" id="sStreak">0</div><div class="l">连续打卡（天）</div></div>
-      <div class="stat"><div class="n" id="sToday">0</div><div class="l">今日答题</div></div>
-      <div class="stat"><div class="n" id="sAcc">0%</div><div class="l">总正确率</div></div>
-    </div>
-    <div class="panel">
-      <h3>今日进度</h3>
-      <div class="prog" style="margin-top:2px"><i id="statProg"></i></div>
-      <p class="sub" id="statTip" style="margin:10px 0 0"></p>
-    </div>
-    <div class="panel">
-      <h3>数据</h3>
-      <p class="sub">词库和进度都存在这台手机上，不上传。换手机或重装前先导出一份备份。</p>
-      <div class="split">
-        <button class="btn" id="exportBtn">导出备份</button>
-        <button class="btn" id="importBtn">恢复备份</button>
-      </div>
-      <input type="file" id="backupFile" accept=".json,application/json" style="display:none">
-      <button class="btn" id="resetBtn" style="margin-top:10px;color:#ff8b93">清空学习进度</button>
-    </div>
-  </section>
-
-<!-- 我的：列表入口，点进去是独立二级页（无底部导航） -->
-  <section class="view" id="v-settings">
-    <div class="secTitle">学习</div>
-    <div class="rowList">
-      <button class="rowItem" data-set="setLang">
-        <span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c4.8 4.8 4.8 12.2 0 17"/><path d="M12 3.5c-4.8 4.8-4.8 12.2 0 17"/></svg></span>
-        <span class="rt"><b>学习语言</b></span>
-        <span class="rv" id="rvLang"></span>
-        <span class="ra">›</span>
-      </button>
-      <button class="rowItem" data-set="setTheme">
-        <span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg></span>
-        <span class="rt"><b>外观</b></span>
-        <span class="rv" id="rvTheme"></span>
-        <span class="ra">›</span>
-      </button>
-      <button class="rowItem" data-set="setGoal">
-        <span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></span>
-        <span class="rt"><b>每日目标</b></span>
-        <span class="rv" id="rvGoal"></span>
-        <span class="ra">›</span>
-      </button>
-    </div>
-
-    <div class="secTitle">发音</div>
-    <div class="rowList">
-      <button class="rowItem" data-set="setVoice">
-        <span class="ri"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l4.5 3.5v-11L7 10H4Z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></svg></span>
-        <span class="rt"><b>系统发音</b></span>
-        <span class="rv" id="rvVoice"></span>
-        <span class="ra">›</span>
-      </button>
-      <button class="rowItem" data-set="setTTS">
-        <span class="ri"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 14V9.5l6-2.5V12"/><circle cx="8" cy="14.5" r="1.6"/><circle cx="14" cy="12.5" r="1.6"/></svg></span>
-        <span class="rt"><b>AI 语音</b></span>
-        <span class="rv" id="rvTTS"></span>
-        <span class="ra">›</span>
-      </button>
-      <button class="rowItem" data-set="setDiag">
-        <span class="ri"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg></span>
-        <span class="rt"><b>发音诊断</b></span>
-        <span class="rv" id="rvDiag"></span>
-        <span class="ra">›</span>
-      </button>
-    </div>
-
-    <div class="secTitle">AI</div>
-    <div class="rowList">
-      <button class="rowItem" data-set="setLLM">
-        <span class="ri"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3.5"/><path d="M12 3.5V7"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/></svg></span>
-        <span class="rt"><b>大模型讲解</b></span>
-        <span class="rv" id="rvLLM"></span>
-        <span class="ra">›</span>
-      </button>
-    </div>
-
-    <div class="secTitle">其他</div>
-    <div class="rowList">
-      <button class="rowItem" data-set="setAbout">
-        <span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v6"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg></span>
-        <span class="rt"><b>关于</b></span>
-        <span class="rv" id="rvVer"></span>
-        <span class="ra">›</span>
-      </button>
-    </div>
-  </section>
-
-  <!-- 设置项内容：点击上面某一行时搬进二级页显示，平时不渲染 -->
-  <div id="setPanels">
-    <div class="panel" id="setLang">
-      <h3>学习语言</h3>
-      <select id="langSel2"></select>
-      <p class="sub" style="margin:0">背单词、发音、AI 生成都跟着这门语言走。</p>
-    </div>
-
-    <div class="panel" id="setTheme">
-      <h3>外观</h3>
-      <select id="themeSel">
-        <option value="light">白色（默认）</option>
-        <option value="dark">暗色系</option>
-        <option value="eye">护眼模式</option>
-      </select>
-      <p class="sub" style="margin:0">三套主题只换配色，卡片、按钮、导航的位置和逻辑完全一致。</p>
-    </div>
-
-    <div class="panel" id="setGoal">
-      <h3>每日目标</h3>
-      <input class="inp" id="goal" type="number" min="5" max="300" step="5" inputmode="numeric">
-      <button class="btn primary" id="saveGoal">保存</button>
-    </div>
-
-    <div class="panel" id="setVoice">
-      <h3>系统发音</h3>
-      <p class="lbl">音色</p>
-      <select id="voice"></select>
-      <p class="lbl">语速 <span id="rateVal" style="color:var(--txt)">0%</span></p>
-      <input type="range" id="rate" min="-40" max="30" step="5">
-      <div class="split">
-        <button class="btn" id="testVoice">试听</button>
-        <button class="btn primary" id="saveVoice">保存</button>
-      </div>
-    </div>
-
-    <div class="panel" id="setTTS">
-      <h3>AI 语音（大模型合成）</h3>
-      <p class="lbl">发音引擎</p>
-      <select id="ttsEngine">
-        <option value="sys">系统语音（离线、不要钱、机器腔）</option>
-        <option value="ai">大模型语音（联网、接近真人、按量计费）</option>
-      </select>
-      <p class="lbl">接口地址（OpenAI 兼容的 /audio/speech）</p>
-      <input class="inp" id="ttsBase" placeholder="https://api.siliconflow.cn/v1" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <p class="lbl">API Key</p>
-      <input class="inp" id="ttsKey" type="password" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
-      <p class="lbl">模型</p>
-      <input class="inp" id="ttsModel" placeholder="FunAudioLLM/CosyVoice2-0.5B" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <p class="lbl">音色</p>
-      <input class="inp" id="ttsVoice" placeholder="FunAudioLLM/CosyVoice2-0.5B:alex" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <div class="split">
-        <button class="btn" id="testTTS">试听一句</button>
-        <button class="btn primary" id="saveTTS">保存</button>
-      </div>
-      <p class="sub" style="margin:12px 0 0">音色 alex 男声、anna 女声，改冒号后的名字即可。</p>
-    </div>
-
-    <div class="panel" id="setDiag">
-      <h3>发音诊断</h3>
-      <p class="sub" id="audioStatus" style="margin:0 0 10px;white-space:pre-wrap;word-break:break-word">…</p>
-      <button class="btn primary" id="diagSpeak" style="width:100%">说一个词试试</button>
-      <p class="sub" style="margin:10px 0 0">没声音先看静音开关和音量键。</p>
-    </div>
-
-    <div class="panel" id="setLLM">
-      <h3>大模型讲解（可选）</h3>
-      <p class="sub">填了 Key 之后，答错时点「讲讲这个词」会调用大模型解释。Key 只存在这台手机上。</p>
-      <input class="inp" id="llmKey" placeholder="sk-..." autocapitalize="none" autocorrect="off" spellcheck="false">
-      <input class="inp" id="llmBase" placeholder="接口地址，默认 https://api.deepseek.com" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <input class="inp" id="llmModel" placeholder="模型名，默认 deepseek-chat" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <button class="btn primary" id="saveLLM">保存</button>
-    </div>
-
-    <div class="panel" id="setAbout">
-      <h3>关于</h3>
-      <p class="sub" id="aboutBox" style="margin:0"></p>
-      <p class="sub" style="margin:10px 0 0">账号：以后登录可在多台设备同步词库、进度和收藏（即将支持），现在数据只存这台手机上。</p>
-    </div>
-  </div>
-</main>
 
 <!-- 二级页通用标题栏 + 设置详情容器 -->
 <div class="subHead" id="subHead">
@@ -6268,7 +6271,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.9.1（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.9.2（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。';
 
@@ -6281,7 +6284,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.9.0');
+  set('rvVer', 'v6.9.2');
 }
 $('#themeSel').onchange = () => {
   DB.conf.theme = $('#themeSel').value;
