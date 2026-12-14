@@ -216,19 +216,6 @@
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b93a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 12px center;background-size:17px 17px}
 
-  /* 练习首页的范围选择（单词 / 句子） */
-  .pRange{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
-  .pRange .selBtn{margin:0}
-
-  /* 练习进行中的紧凑范围胶囊（每个练习页里都能切分类） */
-  .pRangeMini{display:flex;margin:0 0 10px}
-  .miniRange{display:inline-flex;align-items:center;gap:6px;max-width:100%;
-    background:var(--card2);border:1px solid var(--line);color:var(--txt);font-family:inherit;
-    font-size:12.5px;line-height:1.2;padding:7px 27px 7px 12px;border-radius:20px;cursor:pointer;
-    -webkit-user-select:none;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b93a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;background-position:right 9px center;background-size:14px 14px}
-
   /* ---------- iOS 风格滚轮选择器 ---------- */
   .pkMask{position:fixed;inset:0;z-index:200;background:rgba(8,10,20,.42);
     opacity:0;pointer-events:none;transition:opacity .22s ease}
@@ -654,10 +641,6 @@
 
   <!-- 练习首页 -->
   <section class="view on" id="v-practice">
-    <div class="pRange">
-      <button class="selBtn" id="pWordRange"><span id="pWordRangeTxt">单词范围：全部词库</span></button>
-      <button class="selBtn" id="pSentRange"><span id="pSentRangeTxt">句子范围：全部句子</span></button>
-    </div>
     <div class="pHome">
       <button class="pCard" id="pMatchBtn" data-p="match">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg></div>
@@ -680,7 +663,6 @@
         <div class="arr">›</div>
       </button>
     </div>
-    <p class="sub" id="pScope" style="margin:14px 2px 0;font-size:12.5px;color:var(--dim);line-height:1.7"></p>
     <p class="sub" id="pSentInfo" style="margin:8px 2px 0;font-size:12.5px;color:var(--dim);line-height:1.7"></p>
     <div class="diffRow" id="pDiffRow"></div>
     <p class="wrongRow" id="pWrongRow"></p>
@@ -911,9 +893,6 @@
       <b id="pTitle">练习</b>
       <span id="pProg" class="badge gray"></span>
     </div>
-    <div class="pRangeMini" id="pRangeMini" style="display:none">
-      <button class="miniRange" id="pMiniRangeBtn"><span id="pMiniRangeTxt">全部词库</span></button>
-    </div>
     <div class="pScore" id="pScoreBar" style="display:none"></div>
     <div id="pBody"></div>
   </section>
@@ -930,7 +909,6 @@
     <div class="langRow">
       <select id="langSel" class="langSel" aria-label="学习语言" data-pk="学习语言"></select>
     </div>
-    <button class="selBtn" id="stRangeBtn" style="margin-bottom:12px"><span id="stRangeTxt">单词范围：全部词库</span></button>
     <div class="prog" style="margin-bottom:14px"><i id="dayProg"></i></div>
     </div>
 
@@ -1693,8 +1671,6 @@ const DEFAULT_CONF = {
   // v5 M2：分类筛选（wordCatSet=false 表示看全部）
   wordCat: '',
   wordCatSet: false,
-  // 练习：句子素材范围（all / course / ai / art:文章id）
-  pracSent: 'all',
   importCat: '',
   genCat: '',
   // v5 M6：练习难度、错题集、最好成绩
@@ -1865,10 +1841,7 @@ function pickNext(){
   const cutoff = nowStamp(90);                       // 同一个词 90 秒内不重复出现
   // 只刷当前学习语言：老词没有 lang 字段，默认当英语
   const code = DB.conf.lang || 'en';
-  // 练习范围：选了某个分类（含文章标签 / 未分类）就只刷这一类
-  const catSel = DB.conf.wordCatSet ? (DB.conf.wordCat || '') : null;
-  const scope = DB.words.filter(w => (w.lang || 'en') === code
-    && (catSel === null || (w.cat || '') === catSel));
+  const scope = DB.words.filter(w => (w.lang || 'en') === code);
   const learned = scope.filter(w => w.box !== null && w.box !== undefined);
   const ready = w => !(w.gap > 0);                   // 答错的词先“退到后面”，等 gap 张卡之后再出现
 
@@ -2412,16 +2385,10 @@ function dedupeSents(pool){
 function sentencePool(){
   return dedupeSents(courseSentPool().concat(aiSentPool(), allArtSentPool()));
 }
-// 当前语言 + 当前句子范围可用的句子：[原文, 中文, 语言]
+// 当前语言可用的句子（课程 + AI 生成 + 文章标签）：[原文, 中文, 语言]
 function sentPoolLang(){
   const lang = DB.conf.lang || 'en';
-  const r = DB.conf.pracSent || 'all';
-  let pool;
-  if(r === 'course') pool = courseSentPool();
-  else if(r === 'ai') pool = aiSentPool();
-  else if(/^art:/.test(r)) pool = artSentPool(r.slice(4));
-  else pool = sentencePool();
-  return dedupeSents(pool).filter(x => x[2] === lang);
+  return sentencePool().filter(x => x[2] === lang);
 }
 function tokenizeEn(en){
   return String(en).trim().split(/\s+/)
@@ -2450,10 +2417,6 @@ function openPractice(mode, opt){
   $('#practice').style.display = 'block';
   $('#pTitle').textContent = ({ match: '听音配对', textmatch: '单词连连看', sent: '选词拼句' }[mode] || '练习')
     + (pWrongOnly ? ' · 错题回炉' : '');
-  // 练习页里的分类胶囊：错题回炉时范围固定在错题本，不显示
-  const mini = $('#pRangeMini');
-  if(mini) mini.style.display = pWrongOnly ? 'none' : 'flex';
-  renderPracRange();
   renderScoreBar();
   startRound();
 }
@@ -2502,14 +2465,6 @@ function renderPracticeHome(){
     const s0 = stats();
     st.textContent = '今日 ' + s0.todayCount + ' / ' + s0.goal + ' 词 · 点进来就是背单词';
   }
-  // 练习范围：单词 / 句子都能在首页直接选
-  renderPracRange();
-  const scopeEl = $('#pScope');
-  if(scopeEl){
-    const n = pracWordCount();
-    scopeEl.textContent = n >= 2 ? ''
-      : ('这个范围只有 ' + n + ' 个词，配对和拼写暂时练不了，换一个范围或先去导入词。');
-  }
   // 拼句素材来源
   const info = $('#pSentInfo');
   if(info){
@@ -2518,8 +2473,8 @@ function renderPracticeHome(){
     const courseN = cntOf(courseSentPool());
     const aiN = cntOf(aiSentPool());
     const artN = cntOf(allArtSentPool());
-    info.innerHTML = pracSentLabel()
-      + '（课程 ' + courseN + ' · AI ' + aiN + (artN ? ' · 文章 ' + artN : '') + '）'
+    const total = sentPoolLang().length;
+    info.innerHTML = '拼句素材：' + total + ' 句（课程 ' + courseN + ' · AI ' + aiN + (artN ? ' · 文章 ' + artN : '') + '）'
       + (aiN ? ' · <button id="pSentClear" style="background:none;border:0;color:var(--blue);font-family:inherit;font-size:12.5px;padding:0;cursor:pointer">清空 AI 句子</button>' : '');
     const clr = $('#pSentClear');
     if(clr) clr.onclick = () => {
@@ -2567,99 +2522,6 @@ function renderPracticeHome(){
   }
 }
 
-/* ---------- 练习范围选择：单词（分类 / 文章标签）与句子（课程 / AI / 文章） ---------- */
-function pracWordCount(){
-  const code = DB.conf.lang || 'en';
-  const catSel = DB.conf.wordCatSet ? (DB.conf.wordCat || '') : null;
-  return DB.words.filter(w => (w.lang || 'en') === code
-    && (catSel === null || (w.cat || '') === catSel)).length;
-}
-function pracWordItems(){
-  const cnt = countByCat();
-  const items = [{ v: '', t: '全部词库 · ' + langWords().length + ' 词' }];
-  (CAT_FLAT || []).forEach(s => {
-    if(cnt[s.id]) items.push({ v: s.id, t: s.name + ' · ' + cnt[s.id] + ' 词' });
-  });
-  if(cnt['']) items.push({ v: '__none', t: '未分类 · ' + cnt[''] + ' 词' });
-  (DB.arts || []).forEach(a => {
-    const k = 'art:' + a.id, n = cnt[k] || 0;
-    if(n) items.push({ v: k, t: '📄 ' + a.title + ' · ' + n + ' 词' });
-  });
-  return items;
-}
-function pracWordLabel(){
-  if(!DB.conf.wordCatSet) return '单词范围：全部词库 · ' + langWords().length + ' 词';
-  return '单词范围：' + catName(DB.conf.wordCat || '') + ' · ' + pracWordCount() + ' 词';
-}
-function pracSentItems(){
-  const lang = DB.conf.lang || 'en';
-  const cntOf = p => dedupeSents(p).filter(x => x[2] === lang).length;
-  const items = [
-    { v: 'all', t: '全部句子 · ' + cntOf(sentencePool()) + ' 句' },
-    { v: 'course', t: '课程句子 · ' + cntOf(courseSentPool()) + ' 句' },
-    { v: 'ai', t: 'AI 生成句子 · ' + cntOf(aiSentPool()) + ' 句' }
-  ];
-  (DB.arts || []).forEach(a => {
-    const n = cntOf(artSentPool(a.id));
-    if(n) items.push({ v: 'art:' + a.id, t: '📄 ' + a.title + ' · ' + n + ' 句' });
-  });
-  return items;
-}
-function pracSentLabel(){
-  const r = DB.conf.pracSent || 'all';
-  let name = '全部句子';
-  if(r === 'course') name = '课程句子';
-  else if(r === 'ai') name = 'AI 生成句子';
-  else if(/^art:/.test(r)){
-    const a = (DB.arts || []).find(x => 'art:' + x.id === r);
-    name = '📄 ' + ((a && a.title) || '文章句子');
-  }
-  return '句子范围：' + name + ' · ' + sentPoolLang().length + ' 句';
-}
-function renderPracRange(){
-  const a = $('#pWordRangeTxt'); if(a) a.textContent = pracWordLabel();
-  const b = $('#pSentRangeTxt'); if(b) b.textContent = pracSentLabel();
-  const c = $('#stRangeTxt'); if(c) c.textContent = pracWordLabel();
-  const m = $('#pMiniRangeTxt');
-  if(m) m.textContent = (pMode === 'sent')
-    ? pracSentLabel().replace('句子范围：', '')
-    : pracWordLabel().replace('单词范围：', '');
-}
-/* 范围改完：在练习中就直接重开一组，在拼写页就换下一张卡，在首页就刷新文案 */
-function afterRangePick(){
-  const pg = $('#practice');
-  const st = $('#study');
-  if(pg && pg.style.display === 'block' && pMode){ openPractice(pMode, {}); return; }
-  if(st && st.style.display === 'block'){ cur = null; loadNext(); return; }
-  renderPracticeHome();
-}
-function pickPracWordRange(){
-  openPickerItems(pracWordItems(),
-    DB.conf.wordCatSet ? (DB.conf.wordCat === '' ? '__none' : DB.conf.wordCat) : '',
-    '选择单词范围',
-    v => {
-      if(v === ''){ DB.conf.wordCatSet = false; DB.conf.wordCat = ''; }
-      else { DB.conf.wordCat = (v === '__none' ? '' : v); DB.conf.wordCatSet = true; }
-      saveDB();
-      renderCatBar(); renderWords(true);
-      afterRangePick();
-      toast('单词范围：' + (DB.conf.wordCatSet ? catName(DB.conf.wordCat) : '全部词库'));
-    });
-}
-function pickPracSentRange(){
-  openPickerItems(pracSentItems(), DB.conf.pracSent || 'all', '选择句子范围', v => {
-    DB.conf.pracSent = v;
-    saveDB();
-    afterRangePick();
-    toast(pracSentLabel());
-  });
-}
-if($('#pWordRange')) $('#pWordRange').onclick = pickPracWordRange;
-if($('#pSentRange')) $('#pSentRange').onclick = pickPracSentRange;
-if($('#stRangeBtn')) $('#stRangeBtn').onclick = pickPracWordRange;
-if($('#pMiniRangeBtn')) $('#pMiniRangeBtn').onclick = () => {
-  if(pMode === 'sent') pickPracSentRange(); else pickPracWordRange();
-};
 
 function startRound(){
   pRound++;
@@ -2682,11 +2544,8 @@ function renderMatch(){
     const ids = wrongIds();
     pool = pool.filter(w => ids.includes(w.id));
     if(!pool.length){ toast('错题本已经空了，回去练正常的吧'); closePractice(); return; }
-  }else if(DB.conf.wordCatSet){
-    const cat = DB.conf.wordCat || '';
-    pool = pool.filter(w => (w.cat || '') === cat);
   }
-  if(pool.length < 2){ toast('这个范围至少要有 2 个词才能配对，换个分类或去内容库导入'); closePractice(); return; }
+  if(pool.length < 2){ toast('至少要有 2 个词才能配对，去内容库导入一些词吧'); closePractice(); return; }
   const need = pDiffCfg().pairs;
   pWords = pShuffle(pool).slice(0, Math.min(need, pool.length));
   pLeftSel = null; pMatched = 0;
@@ -6401,7 +6260,6 @@ function applyLang(code){
   cur = null;
   loadNext();
   renderBar();
-  renderPracRange();
   if(currentView === 'stats') renderStats();
   if(currentView === 'practice') renderPracticeHome();
   if(currentView === 'library') renderCatTree();
@@ -6425,7 +6283,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.9.5（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.9.6（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。';
 
@@ -6438,7 +6296,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.9.5');
+  set('rvVer', 'v6.9.6');
 }
 $('#themeSel').onchange = () => {
   DB.conf.theme = $('#themeSel').value;

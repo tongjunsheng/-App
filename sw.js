@@ -1,4 +1,4 @@
-const CACHE = 'dancika-v6-9-5';
+const CACHE = 'dancika-v6-9-6';
 const ASSETS = [
   './',
   './index.html',
