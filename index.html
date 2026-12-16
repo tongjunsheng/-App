@@ -706,7 +706,7 @@
       </button>
       <button class="rowItem" data-open="course">
         <span class="ri"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 4l9 3.5-9 3.5-9-3.5Z"/><path d="M7 10.5V15c0 1.7 2.2 3 5 3s5-1.3 5-3v-4.5"/></svg></span>
-        <span class="rt"><b>课程</b><span>生存英语 · 分单元精讲</span></span>
+        <span class="rt"><b>课程</b><span>从零基础到带团讲解 · 分单元</span></span>
         <span class="ra">›</span>
       </button>
       <button class="rowItem" data-open="art">
@@ -4307,12 +4307,178 @@ const STAGE3 = [
   }
 ];
 
+/* 阶段 0：零基础起步（A0）——从第一个字母开始，走完能应付最简单的对话 */
+const STAGE0 = [
+  {
+    id: "s0u1", no: 1, title: "26 个字母与拼读",
+    goal: "认全 26 个字母，看到生词能照拼读规则念个大概；别人拼名字，你能记下来。",
+    core: ["字母名 vs 字母音", "元音 a e i o u", "th / sh / ch 组合", "How do you spell…?"],
+    sents: [
+      ["Hello, my name is Li Ming.", "你好，我叫李明。"],
+      ["Nice to meet you.", "很高兴认识你。"],
+      ["How do you spell your name?", "你的名字怎么拼？"],
+      ["Could you say it again, please?", "能再说一遍吗？"],
+      ["Please speak a little slower.", "请说慢一点。"],
+      ["I'm learning English.", "我在学英语。"],
+      ["Thank you very much.", "非常感谢。"],
+      ["You're welcome.", "不客气。"],
+      ["Good morning, teacher.", "老师早上好。"],
+      ["See you tomorrow.", "明天见。"],
+    ],
+    words: [
+      ["letter", "字母"], ["spell", "拼写"], ["name", "名字"], ["again", "再一次"], ["slower", "更慢"], ["learn", "学习"], ["welcome", "欢迎"], ["please", "请"], ["tomorrow", "明天"], ["meet", "认识；见面"]
+    ],
+    quiz: [
+      { type: "choice", q: "How do you spell your name?", say: "How do you spell your name?", a: 0,
+        opts: ["你的名字怎么拼？", "你的名字是什么？", "你叫什么？"] },
+      { type: "fill", q: "很高兴认识你。", a: "Nice to meet you", say: "Nice to meet you." },
+      { type: "choice", q: "Please speak a little slower.", say: "Please speak a little slower.", a: 1,
+        opts: ["请说大声一点。", "请说慢一点。", "请再说一次。"] },
+      { type: "fill", q: "能再说一遍吗？", a: "Could you say it again|Can you say it again|Could you say that again", say: "Could you say it again, please?" },
+      { type: "choice", q: "I'm learning English.", say: "I'm learning English.", a: 1,
+        opts: ["我在教英语。", "我在学英语。", "我会说英语。"] },
+      { type: "fill", q: "不客气。", a: "You're welcome|You are welcome", say: "You're welcome." },
+    ]
+  },
+  {
+    id: "s0u2", no: 2, title: "第一句说自己：am / is / are",
+    goal: "用 be 动词说清「我是谁、他是什么、你在哪」，会否定也会提问。",
+    core: ["I am…", "You are…", "He / She is…", "I'm not…", "Are you…?"],
+    sents: [
+      ["I am a student.", "我是学生。"],
+      ["I am from Beijing.", "我来自北京。"],
+      ["She is my teacher.", "她是我的老师。"],
+      ["We are friends.", "我们是朋友。"],
+      ["He is not here today.", "他今天不在。"],
+      ["Are you ready?", "你准备好了吗？"],
+      ["Yes, I am.", "是的。"],
+      ["No, I'm not.", "不，我不是。"],
+      ["Is this your bag?", "这是你的包吗？"],
+      ["It is very cold today.", "今天很冷。"],
+    ],
+    words: [
+      ["student", "学生"], ["teacher", "老师"], ["friend", "朋友"], ["ready", "准备好的"], ["cold", "冷的"], ["hot", "热的"], ["here", "这里"], ["from", "来自"], ["very", "非常"], ["today", "今天"]
+    ],
+    quiz: [
+      { type: "fill", q: "我是学生。", a: "I am a student|I'm a student", say: "I am a student." },
+      { type: "choice", q: "She is my teacher.", say: "She is my teacher.", a: 0,
+        opts: ["她是我的老师。", "她是我的同学。", "她是我的妈妈。"] },
+      { type: "fill", q: "你准备好了吗？", a: "Are you ready", say: "Are you ready?" },
+      { type: "choice", q: "He is not here today.", say: "He is not here today.", a: 0,
+        opts: ["他今天不在这里。", "他今天在这里。", "他明天不在这里。"] },
+      { type: "fill", q: "今天很冷。", a: "It is very cold today|It's very cold today|It is cold today", say: "It is very cold today." },
+      { type: "choice", q: "I am from Beijing.", say: "I am from Beijing.", a: 1,
+        opts: ["我住在北京。", "我来自北京。", "我要去北京。"] },
+      { type: "fill", q: "我们是朋友。", a: "We are friends|We're friends", say: "We are friends." },
+    ]
+  },
+  {
+    id: "s0u3", no: 3, title: "数字、时间、钱",
+    goal: "听懂价格，说清几点几分，报得出电话号码和数量。",
+    core: ["1–100", "What time is it?", "How much is it?", "o'clock / half past", "电话号码逐位念"],
+    sents: [
+      ["What time is it?", "几点了？"],
+      ["It's three o'clock.", "三点。"],
+      ["It's half past seven.", "七点半。"],
+      ["How much is this?", "这个多少钱？"],
+      ["It's twenty-five dollars.", "二十五美元。"],
+      ["I need two tickets.", "我要两张票。"],
+      ["We have ten minutes.", "我们有十分钟。"],
+      ["The train leaves at nine fifteen.", "火车九点十五开。"],
+      ["My phone number is one three eight.", "我的电话是 1 3 8。"],
+      ["That's too expensive.", "太贵了。"],
+    ],
+    words: [
+      ["time", "时间"], ["hour", "小时"], ["minute", "分钟"], ["half", "一半；半"], ["dollar", "美元"], ["ticket", "票"], ["train", "火车"], ["number", "号码"], ["expensive", "贵的"], ["leave", "离开；出发"]
+    ],
+    quiz: [
+      { type: "fill", q: "这个多少钱？", a: "How much is this|How much is it", say: "How much is this?" },
+      { type: "choice", q: "It's half past seven.", say: "It's half past seven.", a: 1,
+        opts: ["七点。", "七点半。", "六点半。"] },
+      { type: "fill", q: "几点了？", a: "What time is it|What's the time", say: "What time is it?" },
+      { type: "choice", q: "I need two tickets.", say: "I need two tickets.", a: 0,
+        opts: ["我要两张票。", "我要两张桌子。", "我有两张票。"] },
+      { type: "fill", q: "太贵了。", a: "That's too expensive|It's too expensive|Too expensive", say: "That's too expensive." },
+      { type: "choice", q: "The train leaves at nine fifteen.", say: "The train leaves at nine fifteen.", a: 1,
+        opts: ["火车九点五十开。", "火车九点十五开。", "火车九点开。"] },
+      { type: "fill", q: "我们有十分钟。", a: "We have ten minutes", say: "We have ten minutes." },
+    ]
+  },
+  {
+    id: "s0u4", no: 4, title: "指着东西问：this / that",
+    goal: "不会的词就用 this、that 指着问；想要什么用 I want、I'd like 说。",
+    core: ["What's this?", "this–that–these–those", "I want…", "I'd like…"],
+    sents: [
+      ["What is this?", "这是什么？"],
+      ["This is a cup.", "这是一个杯子。"],
+      ["What are those?", "那些是什么？"],
+      ["Those are apples.", "那些是苹果。"],
+      ["How do you say this in English?", "这个用英语怎么说？"],
+      ["I don't know this word.", "我不认识这个词。"],
+      ["I want some water.", "我要一点水。"],
+      ["I'd like a cup of coffee.", "我要一杯咖啡。"],
+      ["Can I have the menu?", "能给我菜单吗？"],
+      ["Here you are.", "给你。"],
+    ],
+    words: [
+      ["cup", "杯子"], ["water", "水"], ["coffee", "咖啡"], ["menu", "菜单"], ["apple", "苹果"], ["word", "单词"], ["know", "知道；认识"], ["want", "想要"], ["some", "一些"], ["say", "说"]
+    ],
+    quiz: [
+      { type: "fill", q: "这是什么？", a: "What is this|What's this", say: "What is this?" },
+      { type: "choice", q: "Those are apples.", say: "Those are apples.", a: 0,
+        opts: ["那些是苹果。", "这些是苹果。", "那是一个苹果。"] },
+      { type: "fill", q: "这个用英语怎么说？", a: "How do you say this in English", say: "How do you say this in English?" },
+      { type: "choice", q: "I'd like a cup of coffee.", say: "I'd like a cup of coffee.", a: 0,
+        opts: ["我要一杯咖啡。", "我不喝咖啡。", "这是一杯咖啡。"] },
+      { type: "fill", q: "能给我菜单吗？", a: "Can I have the menu|May I have the menu|Could I have the menu", say: "Can I have the menu?" },
+      { type: "choice", q: "I don't know this word.", say: "I don't know this word.", a: 0,
+        opts: ["我不认识这个词。", "我不会拼这个词。", "我认识这个词。"] },
+      { type: "fill", q: "我要一点水。", a: "I want some water|I'd like some water", say: "I want some water." },
+    ]
+  },
+  {
+    id: "s0u5", no: 5, title: "听不懂时的救命四句",
+    goal: "没听清、对方太快、意思不懂，用这几句把对话拉回来，不至于当场卡住。",
+    core: ["Sorry, I didn't catch that.", "Could you repeat that?", "What does it mean?", "Could you write it down?"],
+    sents: [
+      ["Sorry, I didn't catch that.", "抱歉，我没听清。"],
+      ["Could you repeat that, please?", "能再说一遍吗？"],
+      ["What does this word mean?", "这个词是什么意思？"],
+      ["How do you spell it?", "怎么拼？"],
+      ["Could you write it down?", "能写下来吗？"],
+      ["Please speak more slowly.", "请说慢一点。"],
+      ["I don't understand.", "我不明白。"],
+      ["Do you mean this one?", "你的意思是这个吗？"],
+      ["Let me try again.", "我再试一次。"],
+      ["Thank you for your patience.", "谢谢你的耐心。"],
+    ],
+    words: [
+      ["catch", "听清；抓住"], ["repeat", "重复"], ["mean", "意思是"], ["write down", "写下来"], ["slowly", "慢地"], ["understand", "明白"], ["try", "尝试"], ["patience", "耐心"], ["again", "再一次"], ["more", "更"]
+    ],
+    quiz: [
+      { type: "fill", q: "我没听清。", a: "Sorry, I didn't catch that|I didn't catch that", say: "Sorry, I didn't catch that." },
+      { type: "choice", q: "Could you repeat that, please?", say: "Could you repeat that, please?", a: 0,
+        opts: ["能再说一遍吗？", "能写下来吗？", "能说慢点吗？"] },
+      { type: "fill", q: "这个词是什么意思？", a: "What does this word mean|What does it mean", say: "What does this word mean?" },
+      { type: "choice", q: "Could you write it down?", say: "Could you write it down?", a: 1,
+        opts: ["能读一下吗？", "能写下来吗？", "能拼一下吗？"] },
+      { type: "fill", q: "我不明白。", a: "I don't understand|I do not understand", say: "I don't understand." },
+      { type: "choice", q: "Let me try again.", say: "Let me try again.", a: 1,
+        opts: ["让我再想一下。", "让我再试一次。", "让我先走了。"] },
+      { type: "fill", q: "请说慢一点。", a: "Please speak more slowly|Please speak slowly|Speak more slowly", say: "Please speak more slowly." },
+    ]
+  },
+];
+
 const STAGES = [
-  { id: 's1', no: 1, title: '基础生存英语', lvl: 'A1–A2 · 打地基',
+  { id: 's0', no: 1, title: '零基础起步', lvl: 'A0 · 从第一个字母开始',
+    desc: '字母怎么念、第一句怎么开口、数字时间价格、指着东西问、听不懂时的救命四句。'
+      + '学法：每课先点每句听三遍 → 跟读 → 做后面的题 → 错了的词会进错题本，第二天用「听音配对」和「拼写单词」过一遍。五课走完，能应付最简单的对话。', units: STAGE0 },
+  { id: 's1', no: 2, title: '基础生存英语', lvl: 'A1–A2 · 打地基',
     desc: '问候、介绍自己、时间数字、方向、基础问答，听懂简单提问。', units: COURSE },
-  { id: 's2', no: 2, title: '导游通用业务流程', lvl: 'A2–B1 · 带团主线',
+  { id: 's2', no: 3, title: '导游通用业务流程', lvl: 'A2–B1 · 带团主线',
     desc: '接团、行程通知、安全提醒、车上讲解、吃饭、住店、费用、道别——走完一趟标准带团流程的全部话术。', units: STAGE2 },
-  { id: 's3', no: 3, title: '出行实务英语', lvl: 'A2 · 走得住',
+  { id: 's3', no: 4, title: '出行实务英语', lvl: 'A2 · 走得住',
     desc: '机场、酒店、交通、购物、突发求助——游客真正会遇到的五件事。', units: STAGE3 }
 ];
 
@@ -4358,7 +4524,7 @@ function renderCourse(){
   const pct = Math.round(doneCount / Math.max(units.length, 1) * 100);
 
   let html = '<div class="stageCard">'
-    + '<div class="stitle">生存英语 · 全部课程 <em>' + units.length + ' 个单元</em></div>'
+    + '<div class="stitle">英语学习路线 <em>' + units.length + ' 个单元</em></div>'
     + '<p class="sdesc">点阶段标题折叠／展开；点下面「AI 更新课程」，会按你的错词给每个阶段补新单元。</p>'
     + '<div class="prog"><i style="width:' + pct + '%"></i></div>'
     + '<p class="sdesc" style="margin-top:8px">已学完 ' + doneCount + ' / ' + units.length + ' 个单元</p>'
@@ -6639,7 +6805,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.9.8（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.9.9（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + (Cloud.logged() ? '已登录 ' + Cloud.st.email + '，词库与进度会自动同步到云端。'
         : '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。');
@@ -6653,7 +6819,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.9.8');
+  set('rvVer', 'v6.9.9');
   set('rvAccount', Cloud.logged() ? (Cloud.st.email || '已登录') : '未登录');
   set('accSub', Cloud.logged() ? '已开启云同步' : '登录后词库和进度跟着账号走');
 }
