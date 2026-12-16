@@ -905,6 +905,107 @@
     box-shadow:0 8px 18px -12px rgba(28,138,93,.75)}
   .diffRow button.on{color:#fff;font-weight:600}
   .opt,.option,.choice{border-radius:16px}
+
+  /* ================= 课程：闯关地图 ================= */
+  .mapHead{position:relative;overflow:hidden;border-radius:22px;padding:16px 18px;margin-bottom:13px;
+    background:linear-gradient(135deg,#EAFBF1 0%,#E7F2FF 58%,#F2EDFE 100%);
+    border:1px solid rgba(91,155,243,.16);box-shadow:var(--sh)}
+  body.dark .mapHead{background:linear-gradient(135deg,#14291F 0%,#17243B 58%,#221E3B)}
+  body.eye .mapHead{background:linear-gradient(135deg,#E6F1E2 0%,#E2E9E2 58%,#E7E3EF)}
+  .mhTop{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .mhTop b{font-size:18px;font-weight:600;display:block;letter-spacing:-.2px;color:var(--txt)}
+  .mhTop span{font-size:11.5px;color:var(--dim);display:block;margin-top:3px}
+  .mhPct{font-size:24px;font-weight:600;color:var(--gd);letter-spacing:-.6px;flex:0 0 auto}
+  .mhPct s{text-decoration:none;font-size:12px;font-weight:500}
+  .mhBar{height:9px;border-radius:99px;background:rgba(255,255,255,.72);overflow:hidden;
+    margin:12px 0 9px;position:relative}
+  body.dark .mhBar{background:rgba(255,255,255,.1)}
+  .mhBar i{display:block;height:100%;border-radius:99px;position:relative;overflow:hidden;
+    background:linear-gradient(90deg,#7BD5A8,#4CC38A 62%,#EFC24B);transition:width .5s ease}
+  .mhBar i::after{content:'';position:absolute;inset:0;width:36%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);
+    animation:shim 2.6s ease-in-out infinite}
+  .mhFoot{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--dim)}
+  .mhFoot button{background:none;border:0;font-family:inherit;font-size:11px;font-weight:600;
+    color:var(--gd);padding:2px 0;cursor:pointer}
+
+  .chap{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);
+    border-radius:22px;box-shadow:var(--sh);margin-bottom:11px}
+  .chap::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;
+    background:linear-gradient(90deg,var(--c),rgba(255,255,255,0) 88%)}
+  .chap.s1{--c:var(--c1);--cb:var(--c1bg);--cd:var(--c1d)}
+  .chap.s2{--c:var(--c2);--cb:var(--c2bg);--cd:var(--c2d)}
+  .chap.s3{--c:var(--c3);--cb:var(--c3bg);--cd:var(--c3d)}
+  .chap.s4{--c:var(--c4);--cb:var(--c4bg);--cd:var(--c4d)}
+  .chHead{display:flex;align-items:center;gap:11px;width:100%;padding:15px 15px 14px;
+    background:none;border:0;font-family:inherit;text-align:left;cursor:pointer}
+  .chNo{width:38px;height:38px;flex:0 0 38px;border-radius:13px;display:flex;align-items:center;
+    justify-content:center;font-size:12.5px;font-weight:600;color:var(--cd);background:var(--cb);
+    letter-spacing:.5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+  .chT{flex:1;min-width:0}
+  .chT b{font-size:14.5px;font-weight:600;display:block;color:var(--txt);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chT em{font-style:normal;font-size:11px;color:var(--dim);display:block;margin-top:3px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chRing{position:relative;width:34px;height:34px;flex:0 0 34px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:conic-gradient(var(--c) var(--p,0%),var(--card2) 0)}
+  .chRing::before{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--card)}
+  .chRing s{position:relative;text-decoration:none;font-size:9px;font-weight:600;color:var(--cd);letter-spacing:-.2px}
+  .chHead .chev{flex:0 0 auto;color:var(--dim);font-size:12px;transition:transform .22s ease}
+  .chHead.open .chev{transform:rotate(180deg)}
+  .chBody{padding:0 15px 13px}
+  .chCan{margin:0 0 11px;padding:10px 12px;border-radius:13px;background:var(--cb);color:var(--cd);
+    font-size:11.5px;line-height:1.6}
+  .chCan b{font-weight:600}
+  .path{position:relative}
+
+  .node{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:9px 8px 9px 0;
+    background:none;border:0;font-family:inherit;text-align:left;cursor:pointer;
+    transition:transform .16s ease}
+  .node:active{transform:scale(.985)}
+  .nDot{position:relative;width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:flex;
+    align-items:center;justify-content:center;font-size:14px;font-weight:600;
+    background:var(--card2);color:var(--dim);border:2px solid transparent}
+  .node.done .nDot{background:linear-gradient(150deg,var(--c),var(--cd));border-color:transparent;
+    box-shadow:0 10px 18px -10px var(--cd)}
+  .node.done .nDot svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2.6;
+    stroke-linecap:round;stroke-linejoin:round}
+  .node.now .nDot{background:linear-gradient(150deg,#fff,var(--cb));color:var(--cd);
+    border-color:var(--c);border-width:2.5px;animation:nodePulse 2.4s ease-in-out infinite}
+  @keyframes nodePulse{0%,100%{box-shadow:0 0 0 0 rgba(76,195,138,.3)}50%{box-shadow:0 0 0 9px rgba(76,195,138,0)}}
+  .node.now .nDot::after{content:'';position:absolute;inset:-7px;border-radius:50%;
+    border:1.5px dashed var(--c);opacity:.45}
+  .nMain{flex:1;min-width:0}
+  .nMain b{font-size:14px;font-weight:600;display:block;color:var(--txt);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .node.next .nMain b{color:var(--dim);font-weight:500}
+  .nMain em{font-style:normal;font-size:11px;color:var(--dim);display:block;margin-top:2px}
+  .nStars{display:flex;gap:2.5px;margin-top:5px}
+  .nStars i{width:11px;height:11px;background:#E1E8E1;
+    clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+  body.dark .nStars i{background:#2C3350}
+  .nStars i.on{background:#EFC24B}
+  .nGo{flex:0 0 auto;color:var(--dim);font-size:16px;opacity:.55}
+  .node.now .nGo{font-size:0;opacity:1}
+  .node.now .nGo::after{content:'开始';display:inline-flex;align-items:center;font-size:10.5px;font-weight:600;color:#fff;
+    background:linear-gradient(150deg,var(--c),var(--cd));padding:6px 12px;border-radius:99px;
+    box-shadow:0 8px 14px -9px var(--cd)}
+  .node + .node::before{content:'';position:absolute;left:20.5px;top:-15px;width:3px;height:19px;
+    border-radius:3px;opacity:.45;
+    background:repeating-linear-gradient(180deg,var(--c) 0 4px,rgba(255,255,255,0) 4px 8px)}
+  .node.done + .node::before{opacity:1;
+    background:linear-gradient(180deg,var(--cd),var(--c))}
+
+  .aiCard{margin-top:2px;background:var(--card);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--sh);padding:0 16px;overflow:hidden}
+  .aiCard summary{padding:14px 0;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--txt);
+    list-style:none;display:flex;align-items:center;justify-content:space-between}
+  .aiCard summary::-webkit-details-marker{display:none}
+  .aiCard summary::after{content:'▾';font-size:12px;color:var(--dim);transition:transform .2s}
+  .aiCard[open] summary::after{transform:rotate(180deg)}
+  .aiCard[open] summary{border-bottom:1px solid var(--line);margin-bottom:13px}
+  .aiCard .inr{padding-bottom:14px}
   .bigIcon{width:66px;height:66px;border-radius:50%;margin:0 auto 12px;display:flex;
     align-items:center;justify-content:center;background:linear-gradient(150deg,#54CC93,#1C8A5D);
     box-shadow:0 14px 26px -14px rgba(28,138,93,.7)}
@@ -4582,73 +4683,73 @@ function renderCourse(){
     saveDB();
   }
 
-  // 路线总览：一屏看全每个阶段学什么、学完能干什么、要多久
-  let road = '<div class="stageCard s1">'
-    + '<div class="stitle">学习路线 <em>' + stages.length + ' 个阶段 · ' + units.length + ' 课</em></div>'
-    + '<p class="sdesc">从零基础一路走到能用英语出门。想从哪个阶段开始都行，点一行直接跳过去。</p>'
-    + '<div class="prog" style="margin:12px 0 4px"><i style="width:' + pct + '%"></i></div>'
-    + '<p class="sdesc" style="margin:6px 0 4px">已学完 ' + doneCount + ' / ' + units.length + ' 课</p>';
-  stages.forEach((s, si) => {
-    const su = s.units || [];
-    const sid = s.id || ('st' + si);
-    const stDone = su.filter(u => courseRec(u.id).best >= 0).length;
-    const allDone = su.length && stDone === su.length;
-    road += '<button class="roadRow road-' + ((si % 4) + 1) + (allDone ? ' done' : '') + '" data-act="jump" data-id="' + sid + '">'
-      + '<span class="rn">' + (allDone ? '✓' : (s.no || si + 1)) + '</span>'
-      + '<span class="rt2"><b>' + s.title + (s.online ? ' · 在线' : '') + '</b>'
-      + '<span>' + (s.lvl || '') + ' · ' + su.length + ' 课 · ' + (s.week || '') + '</span></span>'
-      + '<span class="rp">' + stDone + '/' + su.length + '</span>'
-      + '<span class="chev">›</span>'
-      + '</button>';
-  });
   const anyOpen = stages.some((s, si) => (DB.conf.stageOpen || {})[s.id || ('st' + si)]);
-  road += '<button class="btn ghost" style="width:100%;margin-top:12px" data-act="alltoggle">'
-    + (anyOpen ? '全部收起' : '全部展开') + '</button>'
+
+  let html = '<div class="mapHead">'
+    + '<div class="mhTop"><div><b>学习地图</b><span>' + stages.length + ' 个章节 · ' + units.length + ' 关</span></div>'
+    + '<div class="mhPct">' + pct + '<s>%</s></div></div>'
+    + '<div class="mhBar"><i style="width:' + pct + '%"></i></div>'
+    + '<div class="mhFoot"><span>已通关 ' + doneCount + ' / ' + units.length + ' 关</span>'
+    + '<button data-act="alltoggle">' + (anyOpen ? '全部收起' : '全部展开') + '</button></div>'
     + '</div>';
 
-  let html = road;
+  let seenCurrent = false;
 
   stages.forEach((s, si) => {
     const su = s.units || [];
     const sid = s.id || ('st' + si);
     const stDone = su.filter(u => courseRec(u.id).best >= 0).length;
     const open = !!(DB.conf.stageOpen || {})[sid];
-    html += '<div class="stageCard s' + ((si % 4) + 1) + '" data-stage="' + sid + '">'
-      + '<button class="stageHead' + (open ? ' open' : '') + '" data-act="toggle" data-id="' + sid + '">'
-      + '<span class="st">阶段 ' + (s.no || si + 1) + ' · ' + s.title
-      + '<em>' + (s.online ? '在线 · ' : '') + (s.lvl || '') + '</em></span>'
-      + '<span class="cnt">' + su.length + ' 课 · 已练 ' + stDone + '</span>'
+    const ringP = su.length ? Math.round(stDone / su.length * 100) : 0;
+    html += '<div class="chap s' + ((si % 4) + 1) + '" data-stage="' + sid + '">'
+      + '<button class="chHead' + (open ? ' open' : '') + '" data-act="toggle" data-id="' + sid + '">'
+      + '<span class="chNo">' + ('0' + (s.no || si + 1)).slice(-2) + '</span>'
+      + '<span class="chT"><b>' + s.title + '</b>'
+      + '<em>' + (s.lvl || '') + ' · ' + su.length + ' 关' + (s.week ? ' · 约 ' + s.week : '')
+      + (s.online ? ' · 在线' : '') + '</em></span>'
+      + '<span class="chRing" style="--p:' + ringP + '%"><s>' + stDone + '/' + su.length + '</s></span>'
       + '<span class="chev">▾</span>'
-      + '</button>'
-      + (open ? ((s.can ? '<p class="sdesc" style="color:var(--txt)"><b>学完能干什么：</b>' + s.can + '</p>' : '')
-          + (s.desc ? '<p class="sdesc">' + s.desc + '</p>' : '')
-          + (s.week ? '<p class="sdesc">建议用时 ' + s.week + '，每天 15 分钟</p>' : '')
-          + '<div class="unitbox">') : '');
+      + '</button>';
     if(open){
-      for(const meta of su){
+      html += '<div class="chBody">';
+      if(s.can) html += '<p class="chCan"><b>学完能做到：</b>' + s.can + '</p>';
+      html += '<div class="path">';
+      su.forEach((meta, ui) => {
         const u = unitById(meta.id) || meta;
         const rec = courseRec(u.id);
         const done = rec.best >= 0;
-        const loaded = Array.isArray(u.sents) && u.sents.length;
         const total = (u.quiz && u.quiz.length) || (u.quizCount || 0);
-        const w = done && total ? Math.round(rec.best / total * 100) : 0;
-        const right = done ? ('最好 ' + rec.best + '/' + total)
-          : (loaded ? (u.sents.length + ' 句 · ' + total + ' 题') : '点开下载');
-        html += '<button class="unit' + (done ? ' done' : '') + (u.ai ? ' ai' : '') + '" data-act="open" data-id="' + u.id + '">'
-          + '<div class="uh"><span class="uno">' + (u.no || '') + '</span>'
-          + '<span class="ut">' + u.title + '</span>'
-          + '<span class="uc">' + right + '</span></div>'
-          + (u.core && u.core.length ? '<div class="ug">核心：' + u.core.join('、') + '</div>' : '')
-          + '<div class="up"><i style="width:' + w + '%"></i></div>'
+        const rate = done && total ? rec.best / total : 0;
+        const stars = rate >= 0.999 ? 3 : (rate >= 0.7 ? 2 : (done ? 1 : 0));
+        const state = done ? 'done' : (seenCurrent ? 'next' : 'now');
+        if(!done && !seenCurrent) seenCurrent = true;
+        const sub = done
+          ? ('最好 ' + rec.best + ' / ' + total + ' 题')
+          : (Array.isArray(u.sents) && u.sents.length
+              ? (u.sents.length + ' 句 · ' + total + ' 题')
+              : '点开下载');
+        const tags = [];
+        if(u.ai) tags.push('AI');
+        html += '<button class="node ' + state + '" data-act="open" data-id="' + u.id + '">'
+          + '<span class="nDot">'
+          + (done
+              ? '<svg viewBox="0 0 24 24"><path d="M5.5 12.5 10 17l8.5-9"/></svg>'
+              : (state === 'now' ? (ui + 1) : (ui + 1)))
+          + '</span>'
+          + '<span class="nMain"><b>' + u.title + (u.ai ? ' <i style="font-style:normal;font-size:9.5px;font-weight:600;color:var(--c3d);background:var(--c3bg);padding:1px 5px;border-radius:99px">AI</i>' : '') + '</b>'
+          + '<em>' + sub + '</em>'
+          + '<span class="nStars"><i class="' + (stars > 0 ? 'on' : '') + '"></i><i class="' + (stars > 1 ? 'on' : '') + '"></i><i class="' + (stars > 2 ? 'on' : '') + '"></i></span>'
+          + '</span>'
+          + '<span class="nGo">›</span>'
           + '</button>';
-      }
-      html += '</div>';
+      });
+      html += '</div></div>';
     }
     html += '</div>';
   });
 
-  html += '<div class="panel"><h3>课程更新 <span class="badge gray">联网 · AI</span></h3>'
-    + '<p class="sub">点下面的按钮，按你的练习成绩和最常错的词，让大模型给<b>每个阶段各补 2 个新单元</b>（标「AI」的课）。内置课不会动，重生成会替换上一批 AI 课。</p>'
+  html += '<details class="aiCard"><summary><span>课程更新 · 让 AI 按我的进度补课</span></summary><div class="inr">'
+    + '<p class="sub">按你的练习成绩和最常错的词，给<b>每个章节各补 2 关</b>（标 AI 的关）。内置课不会动，重生成会替换上一批 AI 课。</p>'
     + '<button class="btn primary" id="aiPullBtn" data-act="aipull" style="width:100%"' + (aiJob.busy ? ' disabled' : '') + '>'
     + (aiJob.busy ? '生成中 ' + aiJob.i + ' / ' + aiJob.total : 'AI 更新课程（按我的进度）') + '</button>'
     + (aiJob.busy ? '<p class="sub" id="courseTip" style="margin:10px 0 0">' + esc(aiJob.label) + '（可以切到别的页面，回来还在这儿，别关 App）</p>'
@@ -4657,11 +4758,8 @@ function renderCourse(){
     + '<p class="sub">课程放在你仓库的 course 目录：index.json 列目录，每个单元一个 json。</p>'
     + '<input class="inp" id="courseBase" placeholder="https://cdn.jsdelivr.net/gh/用户名/仓库@main/course" value="' + esc(DB.conf.courseBase || '') + '" autocapitalize="none" autocorrect="off" spellcheck="false">'
     + '<button class="btn ghost" data-act="pull" style="width:100%">只拉仓库目录</button>'
-    + '</details>'
-    + '</div>';
+    + '</details></div></details>';
 
-  html += '<p class="sdesc" style="text-align:center;margin:14px 0 0;font-size:12px;color:var(--dim)">'
-    + '学完一课，点「把这课的词加进词库」，就能在「学习」里继续刷。</p>';
   box.innerHTML = html;
 }
 
@@ -6906,7 +7004,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.11.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.11.1（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + (Cloud.logged() ? '已登录 ' + Cloud.st.email + '，词库与进度会自动同步到云端。'
         : '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。');
@@ -6920,7 +7018,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.11.0');
+  set('rvVer', 'v6.11.1');
   set('rvAccount', Cloud.logged() ? (Cloud.st.email || '已登录') : '未登录');
   set('accSub', Cloud.logged() ? '已开启云同步' : '登录后词库和进度跟着账号走');
 }
