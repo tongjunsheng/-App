@@ -966,7 +966,7 @@
   .node:active{transform:scale(.985)}
   .nDot{position:relative;width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:flex;
     align-items:center;justify-content:center;font-size:14px;font-weight:600;
-    background:var(--card2);color:var(--dim);border:2px solid transparent}
+    background:var(--card);color:var(--cd);border:2px solid var(--cb)}
   .node.done .nDot{background:linear-gradient(150deg,var(--c),var(--cd));border-color:transparent;
     box-shadow:0 10px 18px -10px var(--cd)}
   .node.done .nDot svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2.6;
@@ -979,7 +979,7 @@
   .nMain{flex:1;min-width:0}
   .nMain b{font-size:14px;font-weight:600;display:block;color:var(--txt);
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .node.next .nMain b{color:var(--dim);font-weight:500}
+  .node.next .nMain b{color:var(--txt);font-weight:600}
   .nMain em{font-style:normal;font-size:11px;color:var(--dim);display:block;margin-top:2px}
   .nStars{display:flex;gap:2.5px;margin-top:5px}
   .nStars i{width:11px;height:11px;background:#E1E8E1;
@@ -4619,6 +4619,467 @@ const STAGE0 = [
   },
 ];
 
+/* ===== 阶段 4：进阶表达 B1 ===== */
+const STAGE4 = [
+  {
+    id: "s4u1", no: 1, title: "说出观点：I think / because",
+    goal: "能把「我觉得」和「因为」连起来，说清自己的判断和理由。",
+    core: ["I think…", "In my opinion…", "The reason is that…", "I agree / I'm not sure"],
+    sents: [
+      ["I think this plan is workable.", "我觉得这个方案可行。"],
+      ["In my opinion, the price is too high.", "在我看来，价格太高了。"],
+      ["The reason is that we don't have enough time.", "原因是我们时间不够。"],
+      ["I agree with you on that point.", "这一点我同意你。"],
+      ["I'm not sure about that, to be honest.", "说实话，那点我不太确定。"],
+      ["Let me explain why I think so.", "让我解释一下为什么这么想。"]
+    ],
+    words: [["opinion", "看法"], ["workable", "可行的"], ["agree", "同意"], ["explain", "解释"], ["point", "论点"], ["honest", "诚实的"]],
+    quiz: [
+      { type: "choice", q: "In my opinion, the price is too high.", say: "In my opinion, the price is too high.", a: 1,
+        opts: ["在我看来价格太低。", "在我看来价格太高。", "我认为价格合适。"] },
+      { type: "fill", q: "我觉得这个方案可行。", a: "I think this plan is workable|I think the plan is workable", say: "I think this plan is workable." },
+      { type: "choice", q: "I agree with you on that point.", say: "I agree with you on that point.", a: 0,
+        opts: ["这一点我同意你。", "那一点我不同意。", "我不太确定。"] },
+      { type: "fill", q: "原因是我们时间不够。", a: "The reason is that we don't have enough time|The reason is we don't have enough time", say: "The reason is that we don't have enough time." }
+    ]
+  },
+  {
+    id: "s4u2", no: 2, title: "讲过去的经历：I've done / used to",
+    goal: "能把「我做过什么、以前怎样、现在能怎样」串成一段话。",
+    core: ["I've worked…", "I used to…", "Last year I started…", "Now I can…"],
+    sents: [
+      ["I've worked in tourism for eight years.", "我在旅游行业做了八年。"],
+      ["I used to work in Europe.", "我以前在欧洲工作。"],
+      ["Last year I started learning English seriously.", "去年我开始认真学英语。"],
+      ["It was harder than I expected.", "这比我想的难。"],
+      ["I've never spoken to a foreigner before.", "我以前从没和外国人说过话。"],
+      ["Now I can handle basic conversations.", "现在我能应付基础对话了。"]
+    ],
+    words: [["experience", "经历"], ["seriously", "认真地"], ["expect", "预料"], ["handle", "应付"], ["conversation", "对话"], ["tourism", "旅游业"]],
+    quiz: [
+      { type: "choice", q: "It was harder than I expected.", say: "It was harder than I expected.", a: 1,
+        opts: ["比我想的容易。", "比我想的难。", "和我预想的一样。"] },
+      { type: "fill", q: "我以前在欧洲工作。", a: "I used to work in Europe", say: "I used to work in Europe." },
+      { type: "choice", q: "I've never spoken to a foreigner before.", say: "I've never spoken to a foreigner before.", a: 0,
+        opts: ["我以前从没和外国人说过话。", "我以前常和外国人说话。", "我现在不跟外国人说话。"] },
+      { type: "fill", q: "现在我能应付基础对话了。", a: "Now I can handle basic conversations|Now I can handle basic conversation", say: "Now I can handle basic conversations." }
+    ]
+  },
+  {
+    id: "s4u3", no: 3, title: "请求与协商：Could you / Would it be possible",
+    goal: "求人办事不生硬：改时间、请人帮忙、请人放慢，都有体面说法。",
+    core: ["Could you…?", "Would it be possible to…?", "Would you mind…?", "That works for me."],
+    sents: [
+      ["Could you help me with this form?", "你能帮我填一下这张表吗？"],
+      ["Would it be possible to change the date?", "可以改一下日期吗？"],
+      ["I'd appreciate it if you could reply today.", "如果你今天能回复，我会很感激。"],
+      ["Would you mind speaking a little slower?", "你介意说慢一点吗？"],
+      ["Let's find a time that works for both of us.", "我们找个双方都方便的时间吧。"],
+      ["That works for me.", "这个时间我可以。"]
+    ],
+    words: [["form", "表格"], ["possible", "可能的"], ["appreciate", "感激"], ["reply", "回复"], ["mind", "介意"], ["both", "双方"]],
+    quiz: [
+      { type: "choice", q: "Would you mind speaking a little slower?", say: "Would you mind speaking a little slower?", a: 2,
+        opts: ["请你大声一点。", "请你再说一遍。", "你介意说慢一点吗？"] },
+      { type: "fill", q: "可以改一下日期吗？", a: "Would it be possible to change the date|Is it possible to change the date", say: "Would it be possible to change the date?" },
+      { type: "choice", q: "That works for me.", say: "That works for me.", a: 0,
+        opts: ["这个时间我可以。", "我做不到。", "我们再约吧。"] },
+      { type: "fill", q: "你能帮我填一下这张表吗？", a: "Could you help me with this form|Can you help me with this form", say: "Could you help me with this form?" }
+    ]
+  },
+  {
+    id: "s4u4", no: 4, title: "把一件事讲清楚：顺序词",
+    goal: "用 first / after that / finally 把流程讲成一条线，别人一听就懂。",
+    core: ["First…", "After that…", "Then…", "Finally…", "To sum up…"],
+    sents: [
+      ["First, we need to confirm the details.", "首先，我们要确认细节。"],
+      ["After that, I'll send you a written summary.", "之后我给你发一份书面总结。"],
+      ["Then we can move on to the next step.", "然后我们进入下一步。"],
+      ["Finally, let's set a deadline.", "最后，定一个截止时间。"],
+      ["Before we start, let me check one thing.", "开始前我先确认一件事。"],
+      ["To sum up, we have three tasks today.", "总结一下，今天有三项任务。"]
+    ],
+    words: [["confirm", "确认"], ["detail", "细节"], ["summary", "总结"], ["deadline", "截止时间"], ["task", "任务"], ["step", "步骤"]],
+    quiz: [
+      { type: "choice", q: "Finally, let's set a deadline.", say: "Finally, let's set a deadline.", a: 1,
+        opts: ["先定一个预算。", "最后定一个截止时间。", "然后我们开始。"] },
+      { type: "fill", q: "首先，我们要确认细节。", a: "First we need to confirm the details|First, we need to confirm the details", say: "First, we need to confirm the details." },
+      { type: "choice", q: "To sum up, we have three tasks today.", say: "To sum up, we have three tasks today.", a: 0,
+        opts: ["总结一下，今天有三项任务。", "今天我们有两个任务。", "任务今天做不完。"] },
+      { type: "fill", q: "然后我们进入下一步。", a: "Then we can move on to the next step|Then we move on to the next step", say: "Then we can move on to the next step." }
+    ]
+  }
+];
+
+/* ===== 阶段 5：高阶流利 B2 ===== */
+const STAGE5 = [
+  {
+    id: "s5u1", no: 1, title: "利弊与让步：Although / However",
+    goal: "能一句话里兼顾两面：既承认对方有理，也说出自己的保留。",
+    core: ["Although…", "However…", "On the one hand…", "There's a trade-off"],
+    sents: [
+      ["Although it's convenient, it costs too much.", "虽然方便，但太贵了。"],
+      ["On the one hand it saves time; on the other hand it's risky.", "一方面省时间，另一方面有风险。"],
+      ["However, the data doesn't support that conclusion.", "不过，数据并不支持那个结论。"],
+      ["It's true that prices went up, but quality improved too.", "价格确实涨了，但质量也提升了。"],
+      ["Even so, I'd still recommend waiting.", "即便如此，我还是建议再等等。"],
+      ["There's a trade-off between speed and accuracy.", "速度与准确之间需要权衡。"]
+    ],
+    words: [["although", "虽然"], ["however", "然而"], ["recommend", "建议"], ["accuracy", "准确性"], ["improve", "改善"], ["risky", "有风险的"]],
+    quiz: [
+      { type: "choice", q: "Although it's convenient, it costs too much.", say: "Although it's convenient, it costs too much.", a: 1,
+        opts: ["又方便又便宜。", "虽然方便，但太贵了。", "不方便也不便宜。"] },
+      { type: "fill", q: "不过，数据并不支持那个结论。", a: "However the data doesn't support that conclusion|However, the data does not support that conclusion", say: "However, the data doesn't support that conclusion." },
+      { type: "choice", q: "There's a trade-off between speed and accuracy.", say: "There's a trade-off between speed and accuracy.", a: 2,
+        opts: ["速度比准确重要。", "准确比速度重要。", "速度与准确之间需要权衡。"] },
+      { type: "fill", q: "即便如此，我还是建议再等等。", a: "Even so I'd still recommend waiting|Even so, I would still recommend waiting", say: "Even so, I'd still recommend waiting." }
+    ]
+  },
+  {
+    id: "s5u2", no: 2, title: "假设与建议：If I were you",
+    goal: "会提建议、会假设后果，语气不生硬也不推责。",
+    core: ["If I were you, I'd…", "You'd better…", "You should have…", "What if…?"],
+    sents: [
+      ["If I were you, I'd talk to him first.", "如果我是你，我会先跟他谈。"],
+      ["You'd better book the ticket in advance.", "你最好提前订票。"],
+      ["You should have told me earlier.", "你早该告诉我。"],
+      ["What if we try a different approach?", "要不我们换个思路试试？"],
+      ["It might be worth asking for a second opinion.", "也许值得再听听别人的意见。"],
+      ["In that case, we'd have to start over.", "那样的话，我们得从头开始。"]
+    ],
+    words: [["approach", "方法"], ["worth", "值得"], ["advance", "提前"], ["case", "情况"], ["opinion", "意见"], ["otherwise", "否则"]],
+    quiz: [
+      { type: "choice", q: "You should have told me earlier.", say: "You should have told me earlier.", a: 0,
+        opts: ["你早该告诉我。", "你应该晚点告诉我。", "你可以不告诉我。"] },
+      { type: "fill", q: "如果我是你，我会先跟他谈。", a: "If I were you I'd talk to him first|If I were you, I would talk to him first", say: "If I were you, I'd talk to him first." },
+      { type: "choice", q: "What if we try a different approach?", say: "What if we try a different approach?", a: 1,
+        opts: ["为什么用这个方法？", "要不我们换个思路试试？", "这个方法不行。"] },
+      { type: "fill", q: "你最好提前订票。", a: "You'd better book the ticket in advance|You had better book the ticket in advance", say: "You'd better book the ticket in advance." }
+    ]
+  },
+  {
+    id: "s5u3", no: 3, title: "委婉拒绝与投诉：I'm afraid / I'd rather",
+    goal: "拒绝不得罪人，投诉也不失礼，把不满说清楚还留后路。",
+    core: ["I'm afraid I can't…", "I'd rather not…", "I'd like to complain about…", "Would it be possible to get a refund?"],
+    sents: [
+      ["I'm afraid I can't make it on Friday.", "恐怕周五我去不了。"],
+      ["I'd rather not discuss it right now.", "我更希望现在不谈这个。"],
+      ["I'd like to make a complaint about the room.", "我想投诉一下这个房间。"],
+      ["I'm not entirely satisfied with the result.", "我对结果不太满意。"],
+      ["Would it be possible to get a refund?", "可以退款吗？"],
+      ["I understand your position, but I still can't accept it.", "我理解你的立场，但我还是不能接受。"]
+    ],
+    words: [["afraid", "恐怕"], ["rather", "宁愿"], ["complaint", "投诉"], ["satisfied", "满意的"], ["refund", "退款"], ["accept", "接受"]],
+    quiz: [
+      { type: "choice", q: "I'm afraid I can't make it on Friday.", say: "I'm afraid I can't make it on Friday.", a: 2,
+        opts: ["周五我一定到。", "周五我可能晚到。", "恐怕周五我去不了。"] },
+      { type: "fill", q: "可以退款吗？", a: "Would it be possible to get a refund|Is it possible to get a refund", say: "Would it be possible to get a refund?" },
+      { type: "choice", q: "I'm not entirely satisfied with the result.", say: "I'm not entirely satisfied with the result.", a: 0,
+        opts: ["我对结果不太满意。", "我对结果非常满意。", "结果我很意外。"] },
+      { type: "fill", q: "我想投诉一下这个房间。", a: "I'd like to make a complaint about the room|I would like to make a complaint about the room", say: "I'd like to make a complaint about the room." }
+    ]
+  },
+  {
+    id: "s5u4", no: 4, title: "长句衔接：从句与比较",
+    goal: "把两个短句合成一个有从句的长句，说出来像过了 B2。",
+    core: ["The person who…", "This is the reason why…", "As long as…", "The more… the more…"],
+    sents: [
+      ["The person who called you is my manager.", "给你打电话的人是我的经理。"],
+      ["This is the reason why we changed the plan.", "这就是我们改方案的原因。"],
+      ["What surprised me most was his attitude.", "最让我意外的是他的态度。"],
+      ["As long as we prepare well, we'll be fine.", "只要准备充分，就没问题。"],
+      ["Not only did he apologize, but he also fixed it.", "他不仅道歉了，还把问题修好了。"],
+      ["The more you practise, the more confident you become.", "练得越多，你就越自信。"]
+    ],
+    words: [["attitude", "态度"], ["apologize", "道歉"], ["confident", "自信的"], ["prepare", "准备"], ["reason", "原因"], ["surprise", "使意外"]],
+    quiz: [
+      { type: "choice", q: "As long as we prepare well, we'll be fine.", say: "As long as we prepare well, we'll be fine.", a: 0,
+        opts: ["只要准备充分就没问题。", "即使准备充分也有问题。", "因为准备不足所以有问题。"] },
+      { type: "fill", q: "练得越多，你就越自信。", a: "The more you practise the more confident you become|The more you practice the more confident you become", say: "The more you practise, the more confident you become." },
+      { type: "choice", q: "What surprised me most was his attitude.", say: "What surprised me most was his attitude.", a: 1,
+        opts: ["最让我失望的是他的态度。", "最让我意外的是他的态度。", "他的态度很普通。"] },
+      { type: "fill", q: "这就是我们改方案的原因。", a: "This is the reason why we changed the plan", say: "This is the reason why we changed the plan." }
+    ]
+  }
+];
+
+/* ===== 阶段 6：四六级应试 B2 ===== */
+const STAGE6 = [
+  {
+    id: "s6u1", no: 1, title: "阅读高频：动词与逻辑",
+    goal: "看懂阅读里的「表明、导致、倾向于」这类骨架词，长句不再糊。",
+    core: ["indicate / suggest", "tend to", "contribute to", "be consistent with"],
+    sents: [
+      ["The study indicates a significant decline in air quality.", "研究显示空气质量显著下降。"],
+      ["Many students tend to underestimate the difficulty.", "很多学生倾向于低估难度。"],
+      ["This factor contributes to the overall cost.", "这个因素推高了总成本。"],
+      ["The author argues that the policy is ineffective.", "作者认为这项政策无效。"],
+      ["It is essential to distinguish fact from opinion.", "区分事实与观点很重要。"],
+      ["The results are consistent with previous findings.", "结果与以往研究一致。"]
+    ],
+    words: [["indicate", "表明"], ["significant", "显著的"], ["contribute", "促成"], ["essential", "必要的"], ["consistent", "一致的"], ["underestimate", "低估"]],
+    quiz: [
+      { type: "choice", q: "Many students tend to underestimate the difficulty.", say: "Many students tend to underestimate the difficulty.", a: 1,
+        opts: ["很多学生高估了难度。", "很多学生倾向于低估难度。", "很多学生不在意难度。"] },
+      { type: "fill", q: "研究显示空气质量显著下降。", a: "The study indicates a significant decline in air quality", say: "The study indicates a significant decline in air quality." },
+      { type: "choice", q: "The results are consistent with previous findings.", say: "The results are consistent with previous findings.", a: 0,
+        opts: ["结果与以往研究一致。", "结果与以往研究相反。", "结果还没有出来。"] },
+      { type: "fill", q: "区分事实与观点很重要。", a: "It is essential to distinguish fact from opinion", say: "It is essential to distinguish fact from opinion." }
+    ]
+  },
+  {
+    id: "s6u2", no: 2, title: "写作句式：开头、论证、结尾",
+    goal: "背下四组万能句，作文开头结尾不再卡。",
+    core: ["It is widely believed that…", "plays a vital role", "benefits outweigh drawbacks", "In conclusion…"],
+    sents: [
+      ["It is widely believed that reading shapes one's mind.", "普遍认为阅读塑造人的心智。"],
+      ["Technology plays a vital role in modern education.", "技术在现代教育中起重要作用。"],
+      ["From my perspective, the benefits outweigh the drawbacks.", "在我看来，利大于弊。"],
+      ["Only by working together can we solve this problem.", "只有合作才能解决这个问题。"],
+      ["There is no denying that pressure affects students.", "不可否认，压力会影响学生。"],
+      ["In conclusion, action should be taken immediately.", "总之，应该立即采取行动。"]
+    ],
+    words: [["perspective", "视角"], ["benefit", "益处"], ["drawback", "缺点"], ["pressure", "压力"], ["conclusion", "结论"], ["deny", "否认"]],
+    quiz: [
+      { type: "choice", q: "From my perspective, the benefits outweigh the drawbacks.", say: "From my perspective, the benefits outweigh the drawbacks.", a: 2,
+        opts: ["在我看来弊大于利。", "我认为两者差不多。", "在我看来利大于弊。"] },
+      { type: "fill", q: "技术在现代教育中起重要作用。", a: "Technology plays a vital role in modern education", say: "Technology plays a vital role in modern education." },
+      { type: "choice", q: "Only by working together can we solve this problem.", say: "Only by working together can we solve this problem.", a: 0,
+        opts: ["只有合作才能解决这个问题。", "我们单独也能解决。", "这个问题解决不了。"] },
+      { type: "fill", q: "总之，应该立即采取行动。", a: "In conclusion action should be taken immediately", say: "In conclusion, action should be taken immediately." }
+    ]
+  },
+  {
+    id: "s6u3", no: 3, title: "听力场景：校园与考试",
+    goal: "听到作业、截止、报名、奖学金这些词，立刻知道对话在讲什么。",
+    core: ["assignment is due", "miss the deadline", "apply for", "postpone"],
+    sents: [
+      ["The assignment is due next Monday.", "作业下周一截止。"],
+      ["I missed the deadline for registration.", "我错过了报名截止时间。"],
+      ["Could you repeat the lecture notes?", "你能再讲一遍讲义内容吗？"],
+      ["The library is closed during the holiday.", "假期图书馆闭馆。"],
+      ["I'd like to apply for a scholarship.", "我想申请奖学金。"],
+      ["The professor postponed the exam.", "教授把考试推迟了。"]
+    ],
+    words: [["assignment", "作业"], ["deadline", "截止时间"], ["lecture", "讲座"], ["scholarship", "奖学金"], ["postpone", "推迟"], ["registration", "报名"]],
+    quiz: [
+      { type: "choice", q: "The assignment is due next Monday.", say: "The assignment is due next Monday.", a: 0,
+        opts: ["作业下周一截止。", "作业下周一发。", "作业已经交了。"] },
+      { type: "fill", q: "我想申请奖学金。", a: "I'd like to apply for a scholarship|I would like to apply for a scholarship", say: "I'd like to apply for a scholarship." },
+      { type: "choice", q: "The professor postponed the exam.", say: "The professor postponed the exam.", a: 1,
+        opts: ["教授取消了考试。", "教授把考试推迟了。", "教授提前了考试。"] },
+      { type: "fill", q: "我错过了报名截止时间。", a: "I missed the deadline for registration", say: "I missed the deadline for registration." }
+    ]
+  },
+  {
+    id: "s6u4", no: 4, title: "翻译常考：中国话题",
+    goal: "节日、经济、文化这类翻译题，有话可说且说得像英文。",
+    core: ["traditional festival", "reunite with family", "grow rapidly", "has a long history"],
+    sents: [
+      ["The Spring Festival is the most important traditional festival in China.", "春节是中国最重要的传统节日。"],
+      ["People return home to reunite with their families.", "人们回家与家人团聚。"],
+      ["The economy has grown rapidly over the past decades.", "过去几十年经济快速增长。"],
+      ["Chinese tea culture has a long history.", "中国茶文化历史悠久。"],
+      ["More young people are interested in traditional crafts.", "越来越多年轻人对传统手工艺感兴趣。"],
+      ["The bridge connects the two sides of the river.", "这座桥连接河的两岸。"]
+    ],
+    words: [["traditional", "传统的"], ["reunite", "团聚"], ["rapidly", "迅速地"], ["craft", "手工艺"], ["connect", "连接"], ["economy", "经济"]],
+    quiz: [
+      { type: "choice", q: "Chinese tea culture has a long history.", say: "Chinese tea culture has a long history.", a: 1,
+        opts: ["中国茶文化传入很晚。", "中国茶文化历史悠久。", "中国茶文化正在消失。"] },
+      { type: "fill", q: "人们回家与家人团聚。", a: "People return home to reunite with their families", say: "People return home to reunite with their families." },
+      { type: "choice", q: "The economy has grown rapidly over the past decades.", say: "The economy has grown rapidly over the past decades.", a: 0,
+        opts: ["过去几十年经济快速增长。", "经济最近才增长。", "经济增长已经停止。"] },
+      { type: "fill", q: "春节是中国最重要的传统节日。", a: "The Spring Festival is the most important traditional festival in China", say: "The Spring Festival is the most important traditional festival in China." }
+    ]
+  }
+];
+
+/* ===== 阶段 7：商务职场 B2 ===== */
+const STAGE7 = [
+  {
+    id: "s7u1", no: 1, title: "开会发言：议程与推进",
+    goal: "会上能接话、能总结、能把跑偏的话题拉回来。",
+    core: ["go through the agenda", "I'd like to add…", "come back to this", "align on the timeline"],
+    sents: [
+      ["Let's go through the agenda first.", "我们先过一遍议程。"],
+      ["I'd like to add one point here.", "这里我想补充一点。"],
+      ["Could we come back to this later?", "这个能稍后再谈吗？"],
+      ["Let me summarize what we've agreed.", "我总结一下已达成的共识。"],
+      ["We need to align on the timeline.", "我们需要在时间表上对齐。"],
+      ["Any questions before we move on?", "进入下一项之前有问题吗？"]
+    ],
+    words: [["agenda", "议程"], ["summarize", "总结"], ["align", "对齐"], ["timeline", "时间表"], ["point", "要点"], ["agree", "达成一致"]],
+    quiz: [
+      { type: "choice", q: "Let's go through the agenda first.", say: "Let's go through the agenda first.", a: 0,
+        opts: ["我们先过一遍议程。", "我们先吃饭。", "我们直接投票。"] },
+      { type: "fill", q: "这里我想补充一点。", a: "I'd like to add one point here|I would like to add one point here", say: "I'd like to add one point here." },
+      { type: "choice", q: "Could we come back to this later?", say: "Could we come back to this later?", a: 1,
+        opts: ["这个不用谈了。", "这个能稍后再谈吗？", "这个已经定了。"] },
+      { type: "fill", q: "我们需要在时间表上对齐。", a: "We need to align on the timeline", say: "We need to align on the timeline." }
+    ]
+  },
+  {
+    id: "s7u2", no: 2, title: "邮件与跟进：附上、确认、催办",
+    goal: "一封邮件说清三件事：附了什么、要你做什么、什么时候要。",
+    core: ["Please find … attached.", "I'm following up on…", "Could you confirm…?", "Looking forward to your reply."],
+    sents: [
+      ["Please find the report attached.", "报告见附件。"],
+      ["I'm following up on my previous email.", "我就上一封邮件跟进一下。"],
+      ["Could you confirm the delivery date?", "能确认一下交货日期吗？"],
+      ["Looking forward to your reply.", "期待你的回复。"],
+      ["Let me know if anything is unclear.", "有任何不清楚的请告诉我。"],
+      ["Apologies for the late response.", "抱歉回复晚了。"]
+    ],
+    words: [["attach", "附上"], ["following up", "跟进"], ["confirm", "确认"], ["delivery", "交付"], ["reply", "回复"], ["apology", "道歉"]],
+    quiz: [
+      { type: "choice", q: "Please find the report attached.", say: "Please find the report attached.", a: 2,
+        opts: ["报告已经寄出。", "报告还没写好。", "报告见附件。"] },
+      { type: "fill", q: "期待你的回复。", a: "Looking forward to your reply|I look forward to your reply", say: "Looking forward to your reply." },
+      { type: "choice", q: "Could you confirm the delivery date?", say: "Could you confirm the delivery date?", a: 0,
+        opts: ["能确认交货日期吗？", "能改交货日期吗？", "交货已经完成了吗？"] },
+      { type: "fill", q: "我就上一封邮件跟进一下。", a: "I'm following up on my previous email|I am following up on my previous email", say: "I'm following up on my previous email." }
+    ]
+  },
+  {
+    id: "s7u3", no: 3, title: "报价与谈判：让一步也要守住底线",
+    goal: "谈价格、谈交期、谈折扣，话说得客气，条件算得清楚。",
+    core: ["quotation", "lead time", "bulk discount", "meet in the middle"],
+    sents: [
+      ["Could you give us a better price?", "能给个更好的价格吗？"],
+      ["Our quotation is valid for thirty days.", "我们的报价三十天内有效。"],
+      ["The lead time is about four weeks.", "交货期大约四周。"],
+      ["We can offer a five percent discount for bulk orders.", "大批量订单可以给百分之五的折扣。"],
+      ["That's below our cost.", "那已经低于我们的成本了。"],
+      ["Let's meet in the middle.", "我们各让一步吧。"]
+    ],
+    words: [["quotation", "报价"], ["valid", "有效的"], ["discount", "折扣"], ["bulk", "大批量"], ["cost", "成本"], ["offer", "提供"]],
+    quiz: [
+      { type: "choice", q: "Our quotation is valid for thirty days.", say: "Our quotation is valid for thirty days.", a: 1,
+        opts: ["报价长期有效。", "报价三十天内有效。", "报价已经过期。"] },
+      { type: "fill", q: "我们各让一步吧。", a: "Let's meet in the middle|Let us meet in the middle", say: "Let's meet in the middle." },
+      { type: "choice", q: "The lead time is about four weeks.", say: "The lead time is about four weeks.", a: 0,
+        opts: ["交货期大约四周。", "付款期大约四周。", "保修期大约四周。"] },
+      { type: "fill", q: "那已经低于我们的成本了。", a: "That's below our cost|That is below our cost", say: "That's below our cost." }
+    ]
+  },
+  {
+    id: "s7u4", no: 4, title: "汇报数据：涨了多少、占几成",
+    goal: "用英语念清增长、占比、对比，数字说出来不打结。",
+    core: ["increase by 12%", "account for", "compared with", "walk you through the numbers"],
+    sents: [
+      ["Sales increased by twelve percent last quarter.", "上季度销售额增长了百分之十二。"],
+      ["This segment accounts for a third of revenue.", "这块占收入的三分之一。"],
+      ["Compared with last year, costs dropped slightly.", "与去年相比，成本略有下降。"],
+      ["The trend has been stable for three months.", "这个趋势已经稳定了三个月。"],
+      ["We expect modest growth next year.", "明年预计温和增长。"],
+      ["Let me walk you through the numbers.", "我带你过一遍这些数字。"]
+    ],
+    words: [["increase", "增长"], ["revenue", "收入"], ["trend", "趋势"], ["stable", "稳定的"], ["modest", "温和的"], ["segment", "板块"]],
+    quiz: [
+      { type: "choice", q: "This segment accounts for a third of revenue.", say: "This segment accounts for a third of revenue.", a: 2,
+        opts: ["这块占收入的一半。", "这块不产生收入。", "这块占收入的三分之一。"] },
+      { type: "fill", q: "上季度销售额增长了百分之十二。", a: "Sales increased by twelve percent last quarter", say: "Sales increased by twelve percent last quarter." },
+      { type: "choice", q: "Compared with last year, costs dropped slightly.", say: "Compared with last year, costs dropped slightly.", a: 0,
+        opts: ["与去年相比，成本略有下降。", "与去年相比，成本大幅上涨。", "成本没有变化。"] },
+      { type: "fill", q: "我带你过一遍这些数字。", a: "Let me walk you through the numbers", say: "Let me walk you through the numbers." }
+    ]
+  }
+];
+
+/* ===== 阶段 8：文学与人文 C1 ===== */
+const STAGE8 = [
+  {
+    id: "s8u1", no: 1, title: "小说里的描写：看得见画面",
+    goal: "读懂文学描写里的光、声音、沉默，学会用英文感受氛围。",
+    core: ["light fell softly", "in a low voice", "without saying a word", "as if…"],
+    sents: [
+      ["The morning light fell softly across the empty street.", "晨光柔和地落在空荡的街上。"],
+      ["He spoke in a low voice, as if afraid to be heard.", "他低声说话，仿佛怕被人听见。"],
+      ["The house had stood there for a hundred years.", "那房子已经在那里立了一百年。"],
+      ["She looked at him without saying a word.", "她一言不发地看着他。"],
+      ["There was something in his manner that puzzled her.", "他的举止里有一种东西让她困惑。"],
+      ["The rain had stopped, but the air was still heavy.", "雨停了，空气却依然沉重。"]
+    ],
+    words: [["softly", "轻柔地"], ["manner", "举止"], ["puzzle", "使困惑"], ["empty", "空的"], ["heavy", "沉重的"], ["century", "世纪"]],
+    quiz: [
+      { type: "choice", q: "He spoke in a low voice, as if afraid to be heard.", say: "He spoke in a low voice, as if afraid to be heard.", a: 1,
+        opts: ["他大声说话，怕人听不见。", "他低声说话，仿佛怕被人听见。", "他一句话也没说。"] },
+      { type: "fill", q: "她一言不发地看着他。", a: "She looked at him without saying a word", say: "She looked at him without saying a word." },
+      { type: "choice", q: "The rain had stopped, but the air was still heavy.", say: "The rain had stopped, but the air was still heavy.", a: 0,
+        opts: ["雨停了，空气却依然沉重。", "雨还在下，空气很凉。", "雨停了，空气也轻了。"] },
+      { type: "fill", q: "晨光柔和地落在空荡的街上。", a: "The morning light fell softly across the empty street", say: "The morning light fell softly across the empty street." }
+    ]
+  },
+  {
+    id: "s8u2", no: 2, title: "诗歌与修辞：比喻与重复",
+    goal: "认得出比喻、拟人、重复这些手法，读诗不再只认词。",
+    core: ["Hope is the thing with feathers", "All the world's a stage", "Time is a thief", "Her voice was music"],
+    sents: [
+      ["Hope is the thing with feathers.", "希望是长着羽毛的东西。"],
+      ["The woods are lovely, dark and deep.", "树林可爱，幽暗而深邃。"],
+      ["All the world's a stage.", "整个世界是一座舞台。"],
+      ["Time is a thief that steals our days.", "时间是偷走我们日子的贼。"],
+      ["Her voice was music to his ears.", "她的声音在他耳中如音乐。"],
+      ["The city sleeps, and the river keeps talking.", "城市睡了，河还在说话。"]
+    ],
+    words: [["feather", "羽毛"], ["lovely", "可爱的"], ["stage", "舞台"], ["thief", "贼"], ["voice", "声音"], ["woods", "树林"]],
+    quiz: [
+      { type: "choice", q: "All the world's a stage.", say: "All the world's a stage.", a: 2,
+        opts: ["世界很宽广。", "世界是空的。", "整个世界是一座舞台。"] },
+      { type: "fill", q: "时间是偷走我们日子的贼。", a: "Time is a thief that steals our days", say: "Time is a thief that steals our days." },
+      { type: "choice", q: "The woods are lovely, dark and deep.", say: "The woods are lovely, dark and deep.", a: 0,
+        opts: ["树林可爱，幽暗而深邃。", "树林又冷又荒。", "树林已经消失。"] },
+      { type: "fill", q: "她的声音在他耳中如音乐。", a: "Her voice was music to his ears", say: "Her voice was music to his ears." }
+    ]
+  },
+  {
+    id: "s8u3", no: 3, title: "思想与格言：一句话的重量",
+    goal: "读得懂英文里最常被引用的那些句子，也能自己说一句判断。",
+    core: ["We are what we repeatedly do.", "Courage is not the absence of fear.", "Reading makes a full man."],
+    sents: [
+      ["We are what we repeatedly do.", "我们由反复做的事构成。"],
+      ["Courage is not the absence of fear.", "勇气不是没有恐惧。"],
+      ["A question well asked is half answered.", "问得好，等于答了一半。"],
+      ["Reading makes a full man.", "读书使人充实。"],
+      ["The unexamined life is not worth living.", "未经省察的人生不值得过。"],
+      ["Knowing yourself is the beginning of all wisdom.", "认识自己是一切智慧的开端。"]
+    ],
+    words: [["courage", "勇气"], ["absence", "缺席"], ["examine", "省察"], ["wisdom", "智慧"], ["repeat", "重复"], ["worth", "值得"]],
+    quiz: [
+      { type: "choice", q: "Courage is not the absence of fear.", say: "Courage is not the absence of fear.", a: 1,
+        opts: ["勇气就是没有恐惧。", "勇气不是没有恐惧。", "勇气来自恐惧。"] },
+      { type: "fill", q: "读书使人充实。", a: "Reading makes a full man", say: "Reading makes a full man." },
+      { type: "choice", q: "The unexamined life is not worth living.", say: "The unexamined life is not worth living.", a: 0,
+        opts: ["未经省察的人生不值得过。", "人生不必多想。", "人生很长。"] },
+      { type: "fill", q: "我们由反复做的事构成。", a: "We are what we repeatedly do", say: "We are what we repeatedly do." }
+    ]
+  },
+  {
+    id: "s8u4", no: 4, title: "评论与思辨：说出你的判断",
+    goal: "读完一本书、一部电影，能用英文给出有分寸的评价。",
+    core: ["raises more questions than answers", "What strikes me most is…", "not entirely convincing", "I'd recommend it to…"],
+    sents: [
+      ["The novel raises more questions than it answers.", "这本小说提出的问题多于它回答的。"],
+      ["What strikes me most is the quiet ending.", "最打动我的是那个安静的结尾。"],
+      ["The author avoids simple judgements.", "作者回避了简单的评判。"],
+      ["It's a powerful argument, though not entirely convincing.", "这是个有力的论证，虽然不完全令人信服。"],
+      ["The style is plain, and that is its strength.", "风格朴素，而这正是它的力量。"],
+      ["I'd recommend it to anyone who enjoys slow reading.", "我会推荐给喜欢慢读的人。"]
+    ],
+    words: [["raise", "提出"], ["strike", "打动"], ["judgement", "评判"], ["convincing", "有说服力的"], ["plain", "朴素的"], ["strength", "力量"]],
+    quiz: [
+      { type: "choice", q: "It's a powerful argument, though not entirely convincing.", say: "It's a powerful argument, though not entirely convincing.", a: 2,
+        opts: ["这个论证毫无力量。", "这个论证完全说服了我。", "这个论证有力，但不完全令人信服。"] },
+      { type: "fill", q: "最打动我的是那个安静的结尾。", a: "What strikes me most is the quiet ending", say: "What strikes me most is the quiet ending." },
+      { type: "choice", q: "The style is plain, and that is its strength.", say: "The style is plain, and that is its strength.", a: 0,
+        opts: ["风格朴素，这正是它的力量。", "风格华丽，这是它的优点。", "风格普通，是它的缺点。"] },
+      { type: "fill", q: "我会推荐给喜欢慢读的人。", a: "I'd recommend it to anyone who enjoys slow reading|I would recommend it to anyone who enjoys slow reading", say: "I'd recommend it to anyone who enjoys slow reading." }
+    ]
+  }
+];
+
+
 const STAGES = [
   { id: 's0', no: 1, title: '零基础起步', lvl: 'A0 · 从第一个字母开始', week: '约 2 周',
     can: '能开口打招呼、介绍自己、问价格和时间、听不清时救人场。这一步是「敢说」，还不是「能聊」。',
@@ -4629,7 +5090,22 @@ const STAGES = [
     desc: '问候、介绍自己、时间数字、方向、基础问答，听懂简单提问。', units: COURSE },
   { id: 's3', no: 3, title: '出行实务英语', lvl: 'A2 · 走得住', week: '约 2 周',
     can: '机场、酒店、交通、购物、突发求助，全程自己办，不用人陪。',
-    desc: '机场、酒店、交通、购物、突发求助——出门在外真正会遇到的五件事。', units: STAGE3 }
+    desc: '机场、酒店、交通、购物、突发求助——出门在外真正会遇到的五件事。', units: STAGE3 },
+  { id: 's4', no: 4, title: '进阶表达', lvl: 'B1 · 能说完整的意思', week: '约 3 周',
+    can: '能讲清观点和理由、复述过去的经历、客气地请求别人、把一件事按顺序说明白。',
+    desc: '从「能应付」到「能表达」：观点、经历、请求、流程四条线，每课都有可复用的句式。', units: STAGE4 },
+  { id: 's5', no: 5, title: '高阶流利', lvl: 'B2 · 能聊得起来', week: '约 3 周',
+    can: '能权衡利弊、给建议、委婉拒绝、用从句把两句话合成一句，聊天不再是短句堆叠。',
+    desc: '让步与转折、假设与建议、拒绝与投诉、长句衔接——让表达有层次。', units: STAGE5 },
+  { id: 's6', no: 6, title: '四六级应试', lvl: 'B2 · 应试专项', week: '约 3 周',
+    can: '阅读里的骨架词认得出，作文有开头结尾的万能句，听力校园场景一听就懂，翻译有话可说。',
+    desc: '按考试四种题型拆：阅读高频动词、写作句式、听力校园场景、翻译中国话题。', units: STAGE6 },
+  { id: 's7', no: 7, title: '商务职场', lvl: 'B2–C1 · 上班能用', week: '约 3 周',
+    can: '会上能接话能总结，邮件说得清三件事，谈判守得住底线，数据汇报不打结。',
+    desc: '会议、邮件、报价谈判、数据汇报——真上班要用的英语。', units: STAGE7 },
+  { id: 's8', no: 8, title: '文学与人文', lvl: 'C1 · 读得懂味道', week: '约 4 周',
+    can: '读得懂小说描写和诗歌修辞，认得出常被引用的名句，能对一本书给出有分寸的评价。',
+    desc: '小说描写、诗歌修辞、思想格言、评论思辨——把英语读成文学。', units: STAGE8 }
 ];
 
 function onlineStages(){ return Array.isArray(DB.conf.onlineStages) ? DB.conf.onlineStages : []; }
@@ -7004,7 +7480,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.11.1（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.12.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + (Cloud.logged() ? '已登录 ' + Cloud.st.email + '，词库与进度会自动同步到云端。'
         : '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。');
@@ -7018,7 +7494,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.11.1');
+  set('rvVer', 'v6.12.0');
   set('rvAccount', Cloud.logged() ? (Cloud.st.email || '已登录') : '未登录');
   set('accSub', Cloud.logged() ? '已开启云同步' : '登录后词库和进度跟着账号走');
 }
