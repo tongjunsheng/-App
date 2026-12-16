@@ -660,12 +660,286 @@
   .toast{background:var(--toastbg);color:var(--toastfg);border:0}
   .explain{background:var(--expbg);color:var(--expfg)}
   .backMean{color:var(--backmean)}
+
+  /* ================= 闯关风皮肤 v6.11（只改视觉，不动逻辑） ================= */
+  :root{
+    --bg:#F8FAF6; --card:#ffffff; --card2:#F0F5EE; --line:rgba(27,46,34,.065);
+    --txt:#1B2E22; --dim:#7E9084; --ink2:#41564A;
+    --green:#4CC38A; --gd:#177F55; --blue:#2E74D6; --gold:#DFA940; --navdim:#9BAB9E;
+    --navbg:rgba(248,250,246,.86);
+    --c1:#4CC38A; --c1bg:#EAF8F0; --c1d:#2B9668;
+    --c2:#5B9BF3; --c2bg:#EAF2FE; --c2d:#2E74D6;
+    --c3:#8D7BE8; --c3bg:#F2EFFD; --c3d:#6552C9;
+    --c4:#F0A64A; --c4bg:#FDF3E6; --c4d:#C97A18;
+    --sh:0 1px 2px rgba(27,46,34,.03), 0 10px 24px -16px rgba(27,46,34,.22);
+    --sh2:0 1px 2px rgba(27,46,34,.03), 0 16px 36px -20px rgba(27,46,34,.28);
+  }
+  body.dark{
+    --bg:#0F1220; --card:#191D31; --card2:#222741; --line:rgba(255,255,255,.075);
+    --txt:#EEF1FF; --dim:#9AA3C7; --green:#3DDC97; --gd:#67E3AD; --blue:#5B8CFF;
+    --gold:#FFC55C; --navdim:#6F789C; --navbg:rgba(16,19,33,.9);
+    --c1:#3DDC97; --c1bg:rgba(61,220,151,.14); --c1d:#5FE6AB;
+    --c2:#5B8CFF; --c2bg:rgba(91,140,255,.15); --c2d:#8CAEFF;
+    --c3:#A695FF; --c3bg:rgba(166,149,255,.15); --c3d:#BCAEFF;
+    --c4:#FFB86B; --c4bg:rgba(255,184,107,.14); --c4d:#FFCB8F;
+    --sh:0 12px 28px -18px rgba(0,0,0,.7);
+    --sh2:0 18px 40px -22px rgba(0,0,0,.85);
+  }
+  body.eye{
+    --bg:#EEF3E8; --card:#F8FBF3; --card2:#E4EBDC; --line:rgba(43,58,47,.09);
+    --txt:#2B3A2F; --dim:#77866F; --green:#3E9C6B; --gd:#2C7A50; --blue:#3D7A52;
+    --gold:#B8871E; --navdim:#8E9C88; --navbg:rgba(238,243,232,.9);
+    --c1:#3E9C6B; --c1bg:#DFEEDF; --c1d:#2C7A50;
+    --c2:#4E7FB8; --c2bg:#DEE7F1; --c2d:#38618F;
+    --c3:#7A6BC0; --c3bg:#E6E1F1; --c3d:#5C4E9E;
+    --c4:#C08A3E; --c4bg:#F1E8D5; --c4d:#96682A;
+    --sh:0 1px 2px rgba(43,58,47,.04), 0 10px 24px -16px rgba(43,58,47,.28);
+    --sh2:0 1px 2px rgba(43,58,47,.04), 0 16px 36px -20px rgba(43,58,47,.34);
+  }
+  @keyframes shim{0%{transform:translateX(-130%)}100%{transform:translateX(330%)}}
+  @keyframes bobY{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+
+  body{background:var(--bg)}
+  /* 三层柔光，替代一整片纯色 */
+  body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(46% 28% at 92% -6%,rgba(91,155,243,.13),transparent 72%),
+               radial-gradient(52% 26% at -4% -4%,rgba(76,195,138,.14),transparent 72%),
+               radial-gradient(42% 26% at 78% 104%,rgba(141,123,232,.09),transparent 74%)}
+  body.dark::before{opacity:.5}
+  body.eye::before{opacity:.45}
+  header,main{position:relative;z-index:1}
+  section.subPage{background:
+    radial-gradient(58% 22% at 88% -2%,rgba(91,155,243,.13),transparent 70%),
+    radial-gradient(56% 20% at 0% -2%,rgba(76,195,138,.16),transparent 72%),var(--bg)}
+  .roadRow.road-1{--cb:var(--c1bg);--cd:var(--c1d)}
+  .roadRow.road-2{--cb:var(--c2bg);--cd:var(--c2d)}
+  .roadRow.road-3{--cb:var(--c3bg);--cd:var(--c3d)}
+  .roadRow.road-4{--cb:var(--c4bg);--cd:var(--c4d)}
+  b,strong,h1,h2,h3{font-weight:600}
+
+  /* ---------- 顶部：头像 + 问候 + 等级 + 宝石 ---------- */
+  header{padding:calc(10px + var(--safe-t)) 18px 2px}
+  .topbar{display:flex;align-items:center;gap:12px}
+  .ava{width:42px;height:42px;border-radius:14px;flex:0 0 auto;display:flex;align-items:center;
+    justify-content:center;font-size:16px;font-weight:600;color:var(--gd);
+    background:linear-gradient(150deg,#E6F8EE,#D4F0E1);box-shadow:inset 0 1px 0 #fff}
+  body.dark .ava{background:linear-gradient(150deg,#1D3A2B,#173027)}
+  body.eye .ava{background:linear-gradient(150deg,#E3F0E1,#D2E4CE)}
+  .tbTxt{flex:1;min-width:0}
+  .tbTxt b{font-size:16px;font-weight:600;display:block;letter-spacing:.1px;color:var(--txt)}
+  .tbTxt span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);margin-top:3px;
+    overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .pill{background:var(--c3bg);color:var(--c3d);font-size:10px;font-weight:600;padding:2px 7px;
+    border-radius:99px;font-style:normal;flex:0 0 auto}
+  .gem{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#8A6A18;
+    background:linear-gradient(150deg,#FFFEF9,#FFF6E2);padding:7px 11px;border-radius:99px;
+    box-shadow:0 1px 2px rgba(138,106,24,.06),0 8px 18px -14px rgba(138,106,24,.5);flex:0 0 auto}
+  body.dark .gem{background:rgba(223,169,64,.14);color:#FFD489}
+  body.eye .gem{background:#F4EDD9;color:#8C6A18}
+  .gem svg{width:15px;height:15px;stroke:#DFA940;fill:none;stroke-width:1.7;stroke-linejoin:round}
+
+  /* ---------- 首页：继续学习 + 今日目标 ---------- */
+  .hero{position:relative;overflow:hidden;border-radius:24px;padding:17px 18px;margin-bottom:14px;
+    background:linear-gradient(118deg,#E3FAEC 0%,#E9F7F1 32%,#E7F2FF 68%,#F2EDFE 100%);
+    border:1px solid rgba(91,155,243,.16);box-shadow:var(--sh)}
+  .hero::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;
+    right:-56px;top:-92px;background:radial-gradient(circle,rgba(91,155,243,.42),transparent 72%)}
+  .hero::after{content:'';position:absolute;width:170px;height:170px;border-radius:50%;
+    right:-46px;bottom:-84px;background:radial-gradient(circle,rgba(141,123,232,.36),transparent 72%)}
+  body.dark .hero{background:linear-gradient(148deg,#152A20 0%,#17243B 52%,#221E3B 100%);
+    border-color:rgba(91,155,243,.2)}
+  body.eye .hero{background:linear-gradient(148deg,#E9F4E4 0%,#E2EBDF 52%,#E6E3EE 100%);
+    border-color:rgba(78,127,184,.16)}
+  .hero-lab{font-size:10.5px;font-weight:600;color:#4B79B8;letter-spacing:1px;text-transform:uppercase;
+    position:relative;z-index:1}
+  .hero h3{font-size:19px;font-weight:600;margin:9px 0 5px;letter-spacing:-.2px;line-height:1.35;
+    position:relative;z-index:1;color:var(--txt)}
+  .hero p{margin:0;font-size:12px;color:#5C7C69;line-height:1.6;position:relative;z-index:1}
+  body.dark .hero p,body.dark .hero-time{color:#9AA3C7}
+  .hero-row{display:flex;align-items:center;gap:12px;margin-top:15px;position:relative;z-index:1}
+  .btnGo{display:inline-flex;align-items:center;gap:7px;border:0;font-family:inherit;color:#fff;
+    font-size:13.5px;font-weight:600;padding:12px 20px;border-radius:15px;letter-spacing:.3px;
+    background:linear-gradient(150deg,#54CC93,#1C8A5D);
+    box-shadow:0 10px 20px -12px rgba(28,138,93,.85),inset 0 1px 0 rgba(255,255,255,.3);
+    transition:transform .16s ease}
+  .btnGo:active{transform:translateY(1px) scale(.99)}
+  .btnGo svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .hero-time{font-size:11.5px;color:#5E7A8E}
+
+  .today{background:var(--card);border-radius:20px;padding:13px 16px;box-shadow:var(--sh);
+    border:1px solid var(--line);margin-bottom:16px}
+  .today-top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:11px;gap:10px}
+  .today-top b{font-size:13px;font-weight:600;color:var(--txt)}
+  .today-top em{font-style:normal;font-size:11.5px;color:var(--dim)}
+  .today-num{font-size:19px;font-weight:600;color:var(--c1d);letter-spacing:-.3px;flex:0 0 auto}
+  .today-num s{text-decoration:none;font-size:11px;color:var(--dim);font-weight:400}
+  .bar2{height:9px;border-radius:99px;background:var(--card2);overflow:hidden;position:relative}
+  .bar2 i{display:block;height:100%;border-radius:99px;position:relative;overflow:hidden;
+    background:linear-gradient(90deg,#7BD5A8,#4CC38A 62%,#EFC24B);transition:width .5s cubic-bezier(.22,.9,.3,1)}
+  .bar2 i::after{content:'';position:absolute;inset:0;width:38%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);
+    animation:shim 2.8s ease-in-out infinite}
+  .sec2{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 10px}
+  .sec2 h2{font-size:15px;font-weight:600;margin:0;letter-spacing:.1px;color:var(--txt)}
+
+  /* ---------- 练习入口：四色关卡 ---------- */
+  .pHome{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+  .pCard{position:relative;overflow:hidden;border-radius:18px;padding:13px 15px;
+    box-shadow:var(--sh);border:1px solid var(--line);background:var(--card);
+    transition:transform .18s cubic-bezier(.22,.9,.3,1),box-shadow .22s}
+  .pCard::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 99px 99px 0;
+    background:linear-gradient(180deg,var(--c),var(--cd))}
+  .pCard:active{transform:scale(.988)}
+  .pHome .pCard:nth-child(1){--c:var(--c1);--cb:var(--c1bg);--cd:var(--c1d)}
+  .pHome .pCard:nth-child(2){--c:var(--c2);--cb:var(--c2bg);--cd:var(--c2d)}
+  .pHome .pCard:nth-child(3){--c:var(--c3);--cb:var(--c3bg);--cd:var(--c3d)}
+  .pHome .pCard:nth-child(4){--c:var(--c4);--cb:var(--c4bg);--cd:var(--c4d)}
+  .pHome .pCard .ico{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:flex;
+    align-items:center;justify-content:center;color:var(--cd);background:var(--cb)}
+  .pHome .pCard .ico svg{width:21px;height:21px;stroke-width:1.7}
+  .pCard .pinfo b{font-size:15px;font-weight:600;color:var(--txt)}
+  .pCard .pinfo span{font-size:11.5px;color:var(--dim);margin-top:3px;line-height:1.5}
+  .pCard .arr{color:var(--dim);font-size:17px}
+
+  /* ---------- 底部导航 ---------- */
+  nav{background:linear-gradient(180deg,rgba(248,250,246,0),var(--navbg) 42%,var(--navbg));
+    border-top:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    padding:8px 10px calc(8px + var(--safe-b))}
+  body.dark nav{background:linear-gradient(180deg,rgba(15,18,32,0),var(--navbg) 42%,var(--navbg))}
+  body.eye nav{background:linear-gradient(180deg,rgba(238,243,232,0),var(--navbg) 42%,var(--navbg))}
+  nav .wrap{background:transparent;border:0}
+  .navThumb{border-radius:15px;background:rgba(76,195,138,.13);
+    border:1px solid rgba(76,195,138,.2);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  body.dark .navThumb{background:rgba(61,220,151,.14);border-color:rgba(61,220,151,.22)}
+  body.eye .navThumb{background:rgba(62,156,107,.15);border-color:rgba(62,156,107,.24)}
+  .navThumb.dragging{background:rgba(76,195,138,.2);box-shadow:none}
+  nav button{color:var(--navdim);font-weight:500;padding:6px 0 5px;gap:3px}
+  nav button svg{width:21px;height:21px;stroke-width:1.7}
+  nav button.on{color:var(--gd)}
+
+  /* ---------- 列表行：卡片化 + 四色图标 ---------- */
+  .rowList{display:flex;flex-direction:column;gap:9px;background:transparent;border:0;border-radius:0;overflow:visible}
+  .rowItem{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--sh);padding:12px 15px;transition:transform .16s ease}
+  .rowItem:active{transform:scale(.99);background:var(--card)}
+  .rowItem .ri{border-radius:12px;background:var(--c1bg);color:var(--c1d);width:36px;height:36px}
+  .rowItem .ri svg{stroke-width:1.7}
+  .rowList .rowItem:nth-child(2) .ri{background:var(--c2bg);color:var(--c2d)}
+  .rowList .rowItem:nth-child(3) .ri{background:var(--c3bg);color:var(--c3d)}
+  .rowList .rowItem:nth-child(4) .ri{background:var(--c4bg);color:var(--c4d)}
+  .rowList .rowItem:nth-child(5) .ri{background:var(--c1bg);color:var(--c1d)}
+  .rowList .rowItem:nth-child(6) .ri{background:var(--c2bg);color:var(--c2d)}
+  .rowItem .rt b{font-size:14.5px;font-weight:600}
+  .rowItem .rt span{font-size:11.5px;line-height:1.5}
+  .rowItem .rv{font-size:12px}
+  .secTitle{font-size:13px;font-weight:600;letter-spacing:.1px;color:var(--txt);
+    margin:16px 4px 9px;text-transform:none}
+  .secTitle:first-child{margin-top:2px}
+
+  /* ---------- 数据卡 / 面板 / 按钮 ---------- */
+  .grid{gap:9px;margin-bottom:14px}
+  .stat{border-radius:18px;box-shadow:var(--sh);border:1px solid var(--line);padding:15px 14px}
+  .stat .n{font-size:25px;font-weight:600;letter-spacing:-.5px}
+  .stat .l{font-size:11.5px;margin-top:5px}
+  .grid .stat:nth-child(1){background:linear-gradient(155deg,var(--card),var(--c1bg))}
+  .grid .stat:nth-child(1) .n{color:var(--c1d)}
+  .grid .stat:nth-child(2){background:linear-gradient(155deg,var(--card),var(--c1bg))}
+  .grid .stat:nth-child(2) .n{color:var(--c1d)}
+  .grid .stat:nth-child(3){background:linear-gradient(155deg,var(--card),var(--c2bg))}
+  .grid .stat:nth-child(3) .n{color:var(--c2d)}
+  .grid .stat:nth-child(4){background:linear-gradient(155deg,var(--card),var(--c2bg))}
+  .grid .stat:nth-child(4) .n{color:var(--c2d)}
+  .grid .stat:nth-child(5){background:linear-gradient(155deg,var(--card),var(--c3bg))}
+  .grid .stat:nth-child(5) .n{color:var(--c3d)}
+  .grid .stat:nth-child(6){background:linear-gradient(155deg,var(--card),var(--c4bg))}
+  .grid .stat:nth-child(6) .n{color:var(--c4d)}
+  .panel{border-radius:20px;padding:16px;box-shadow:var(--sh);border:1px solid var(--line)}
+  .panel h3{font-size:14.5px;font-weight:600;letter-spacing:.1px}
+  .panel .sub{font-size:12px;line-height:1.65}
+  .prog{height:9px;border-radius:99px;background:var(--card2)}
+  .prog i{background:linear-gradient(90deg,#7BD5A8,#4CC38A 62%,#EFC24B);border-radius:99px}
+  .btn{border-radius:15px;font-size:14px;font-weight:600;padding:13px;background:var(--card2);color:var(--txt)}
+  .btn.primary{background:linear-gradient(150deg,#54CC93,#1C8A5D);color:#fff;
+    box-shadow:0 12px 22px -14px rgba(28,138,93,.8),inset 0 1px 0 rgba(255,255,255,.28)}
+  .btn.ghost{background:var(--card2);color:var(--dim);box-shadow:none}
+
+  /* ---------- 课程：阶段卡彩条 + 阶段色 ---------- */
+  .stageCard{position:relative;overflow:hidden;border-radius:22px;padding:14px 16px;
+    box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:10px}
+  .stageCard::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;
+    background:linear-gradient(90deg,var(--c,var(--c1)),rgba(255,255,255,0) 88%)}
+  .stageCard.s1{--c:var(--c1);--cb:var(--c1bg);--cd:var(--c1d)}
+  .stageCard.s2{--c:var(--c2);--cb:var(--c2bg);--cd:var(--c2d)}
+  .stageCard.s3{--c:var(--c3);--cb:var(--c3bg);--cd:var(--c3d)}
+  .stageCard.s4{--c:var(--c4);--cb:var(--c4bg);--cd:var(--c4d)}
+  .stageCard .stitle{font-size:15px;font-weight:600;padding-top:2px}
+  .stageCard .stitle em{background:var(--cb,var(--c1bg));color:var(--cd,var(--c1d));
+    padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:600}
+  .stageCard .sdesc{font-size:11.5px;line-height:1.65}
+  .stageHead .st{font-size:14.5px;font-weight:600}
+  .stageHead .st em{background:var(--cb,var(--c1bg));color:var(--cd,var(--c1d));
+    padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600;margin-left:6px}
+  .stageHead .cnt{font-size:11px}
+  .stageHead .chev{opacity:.65}
+  .roadRow{border-radius:14px;padding:9px 6px;margin-top:6px;transition:background .16s}
+  .roadRow:active{background:var(--card2)}
+  .roadRow .rn{background:var(--cb,var(--c1bg));color:var(--cd,var(--c1d));font-weight:600;width:24px;height:24px}
+  .roadRow.done .rn{background:var(--cb,var(--c1bg));color:var(--cd,var(--c1d))}
+  .roadRow .rt2 b{font-size:13.5px;font-weight:600}
+  .roadRow .rt2 span{font-size:11px}
+  .unit{border-radius:15px;padding:12px 13px;background:var(--card2);border:1px solid var(--line);
+    box-shadow:none;margin-bottom:7px;transition:transform .16s ease}
+  .unit:active{transform:scale(.99)}
+  .unit .uno{background:var(--cb,var(--c1bg));color:var(--cd,var(--c1d));font-weight:600;
+    border-radius:8px;width:23px;height:23px}
+  .unit .ut{font-size:14px;font-weight:600}
+  .unit .ug{font-size:11.5px}
+  .unit .up{height:5px;background:var(--line);border-radius:6px}
+  .unit .up i{background:linear-gradient(90deg,var(--c,var(--c1)),var(--cd,var(--c1d)));border-radius:6px}
+  .unit.done .uno{background:var(--cb,var(--c1bg));color:var(--cd,var(--c1d))}
+  .unit.ai .ut::after{background:linear-gradient(150deg,#8D7BE8,#6552C9);border-radius:99px;border:0}
+
+  /* ---------- 选项 / 分档 ---------- */
+  .diffRow{border-radius:15px;background:var(--card2);border:1px solid var(--line);box-shadow:none}
+  .diffRow .diffThumb{background:linear-gradient(150deg,#54CC93,#1C8A5D);border-radius:11px;
+    box-shadow:0 8px 18px -12px rgba(28,138,93,.75)}
+  .diffRow button.on{color:#fff;font-weight:600}
+  .opt,.option,.choice{border-radius:16px}
+  .bigIcon{width:66px;height:66px;border-radius:50%;margin:0 auto 12px;display:flex;
+    align-items:center;justify-content:center;background:linear-gradient(150deg,#54CC93,#1C8A5D);
+    box-shadow:0 14px 26px -14px rgba(28,138,93,.7)}
+  .pDone .big{display:none}
+
+  /* ---------- 我的：等级卡 ---------- */
+  .me{position:relative;overflow:hidden;background:var(--card);border-radius:24px;padding:17px 18px;
+    box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:16px}
+  .me::before{content:'';position:absolute;width:170px;height:170px;border-radius:50%;
+    right:-64px;top:-96px;background:radial-gradient(circle,rgba(141,123,232,.22),transparent 70%)}
+  .me-top{display:flex;align-items:center;gap:13px;position:relative;z-index:1}
+  .ava2{width:50px;height:50px;border-radius:16px;flex:0 0 auto;display:flex;align-items:center;
+    justify-content:center;font-size:18px;font-weight:600;color:var(--gd);
+    background:linear-gradient(150deg,#E6F8EE,#D0F0DF);box-shadow:inset 0 1px 0 #fff}
+  body.dark .ava2{background:linear-gradient(150deg,#1D3A2B,#173027)}
+  .me-top b{font-size:15px;font-weight:600;display:block;color:var(--txt)}
+  .me-top em{font-style:normal;font-size:11.5px;color:var(--dim);display:block;margin-top:4px}
+  .xp{margin-top:14px;position:relative;z-index:1}
+  .xp-bar{height:9px;border-radius:99px;background:var(--card2);overflow:hidden}
+  .xp-bar i{display:block;height:100%;border-radius:99px;
+    background:linear-gradient(90deg,#8FD9B4,#4CC38A 70%,#EFC24B);transition:width .5s ease}
+  .xp p{margin:8px 0 0;display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim)}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="brand"><h1>译学</h1><span>长文翻译 · 生词归档 · 背单词</span></div>
+  <div class="topbar">
+    <div class="ava" id="tbAva">学</div>
+    <div class="tbTxt">
+      <b id="tbHi">开始学英语</b>
+      <span><i class="pill" id="tbLv">LV.1</i><em id="tbStage">译学 · 从零开始</em></span>
+    </div>
+    <div class="gem"><svg viewBox="0 0 24 24"><path d="M5 9.5 9 5h6l4 4.5L12 20z"/><path d="M5 9.5h14M9 5l1 4.5L12 20M15 5l-1 4.5"/></svg><b id="tbGem">0</b></div>
+  </div>
 </header>
 
 <main>
@@ -677,6 +951,23 @@
 
   <!-- 练习首页 -->
   <section class="view on" id="v-practice">
+    <div class="hero">
+      <div class="hero-lab">Continue</div>
+      <h3 id="pHeroT">今天练 5 分钟</h3>
+      <p id="pHeroD">选一种练法，坚持下去比一次练很久更有用</p>
+      <div class="hero-row">
+        <button class="btnGo" id="pHeroBtn">开始练习<svg viewBox="0 0 24 24"><path d="M9.5 6.5 15.5 12l-6 5.5"/></svg></button>
+        <div class="hero-time" id="pHeroTime">今天还差 20 题</div>
+      </div>
+    </div>
+    <div class="today">
+      <div class="today-top">
+        <div><b>今日目标</b><br><em>保持节奏，比冲刺更重要</em></div>
+        <div class="today-num" id="pTodayNum">0<s> / 20 题</s></div>
+      </div>
+      <div class="bar2"><i id="pTodayBar" style="width:0%"></i></div>
+    </div>
+    <div class="sec2"><h2>选一种练法</h2></div>
     <div class="pHome">
       <button class="pCard" id="pMatchBtn" data-p="match">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg></div>
@@ -720,7 +1011,7 @@
       </button>
       <button class="rowItem" data-open="course">
         <span class="ri"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 4l9 3.5-9 3.5-9-3.5Z"/><path d="M7 10.5V15c0 1.7 2.2 3 5 3s5-1.3 5-3v-4.5"/></svg></span>
-        <span class="rt"><b>课程</b><span>从零基础到带团讲解 · 分单元</span></span>
+        <span class="rt"><b>课程</b><span>从零基础到出门能用 · 分单元</span></span>
         <span class="ra">›</span>
       </button>
       <button class="rowItem" data-open="art">
@@ -767,6 +1058,20 @@
 
 <!-- 我的：列表入口，点进去是独立二级页（无底部导航） -->
   <section class="view" id="v-settings">
+    <div class="me">
+      <div class="me-top">
+        <div class="ava2">学</div>
+        <div style="flex:1;min-width:0">
+          <b id="meName">学习者 · LV.1</b>
+          <em id="meSub">还没有练习记录</em>
+        </div>
+        <div class="gem"><svg viewBox="0 0 24 24"><path d="M5 9.5 9 5h6l4 4.5L12 20z"/><path d="M5 9.5h14M9 5l1 4.5L12 20M15 5l-1 4.5"/></svg><b id="meGem">0</b></div>
+      </div>
+      <div class="xp">
+        <div class="xp-bar"><i id="meXp" style="width:0%"></i></div>
+        <p><span id="meXpT">距离下一级还差 60 题</span><span id="meXpN">0 / 60</span></p>
+      </div>
+    </div>
     <div class="secTitle">账号</div>
     <div class="rowList">
       <button class="rowItem" data-set="setAccount">
@@ -1003,14 +1308,14 @@
       <div class="ex" id="fbEx"></div>
       <div class="mini">
         <button id="playAgain">🔊 再听一遍</button>
-        <button id="askLLM">🤖 讲讲这个词</button>
+        <button id="askLLM">讲讲这个词</button>
       </div>
       <div class="explain" id="explain"></div>
       <div class="row"><button class="btn primary" id="nextBtn">继续</button></div>
     </div>
 
     <div class="empty" id="doneBox" style="display:none">
-      <div style="font-size:34px;margin-bottom:10px">🎉</div>
+      <div class="bigIcon"><svg viewBox="0 0 24 24" width="30" height="30" style="stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M5.5 12.5 10 17l8.5-9"/></svg></div>
       这个词库今天刷完了<br><span style="font-size:12.5px">去「内容库」导入更多，或明天再来</span>
       <div class="row" style="margin-top:16px"><button class="btn primary" id="stDoneBack">回练习首页</button></div>
     </div>
@@ -1030,7 +1335,7 @@
     <div class="panel">
       <p class="sub" id="genHint" style="margin:0 0 10px"></p>
       <input class="inp" id="genQuery" placeholder="主题，如：机场值机" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <button class="btn primary" id="genRun" style="width:100%;margin-top:10px">✨ 生成</button>
+      <button class="btn primary" id="genRun" style="width:100%;margin-top:10px">生成</button>
 
       <details class="fold" style="margin-top:12px">
         <summary>更多设置</summary>
@@ -1177,7 +1482,7 @@
       <h3>在线词库 <span class="badge gray">联网下载</span></h3>
       <p class="sub" style="margin:0 0 10px">词包放在你自己的仓库里，改一条 CSV 推上去，手机上点一下就能拿到，不用重新打包。</p>
       <input class="inp" id="packBase" placeholder="词库地址，如 https://cdn.jsdelivr.net/gh/用户名/仓库@main/packs" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <button class="btn" id="onlineBtn" style="width:100%">☁️ 打开在线词库</button>
+      <button class="btn" id="onlineBtn" style="width:100%">打开在线词库</button>
       <div id="onlineList" style="margin-top:6px;display:none"></div>
     </div>
 
@@ -1207,19 +1512,19 @@
 <nav>
   <div class="wrap">
     <button data-v="practice" class="on">
-      <svg viewBox="0 0 24 24"><path d="M8 5.5l10 6.5-10 6.5z"/></svg>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".9" fill="currentColor" stroke="none"/></svg>
       练习
     </button>
     <button data-v="library">
-      <svg viewBox="0 0 24 24"><path d="M4 5h5v14H4z"/><path d="M10 5h4v14h-4z"/><path d="M16 6l4 13"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 17.5h13"/></svg>
       内容库
     </button>
     <button data-v="stats">
-      <svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M4 17.8l5.4-6.6 4.2 4.2 6.2-8.2"/><circle cx="4" cy="17.8" r="1.5"/><circle cx="20" cy="7.2" r="1.5"/></svg>
       进度
     </button>
     <button data-v="settings">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-6.2 7-6.2s7 2.6 7 6.2"/></svg>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg>
       我的
     </button>
   </div>
@@ -2298,7 +2603,7 @@ function aiSpeak(text){
     playBlobUrl(ttsCache.get(ttsKeyOf(text)), label + ' · 已缓存');
     return;
   }
-  lastSpeakResult = '⏳ 正在请求大模型合成…';
+  lastSpeakResult = '正在请求大模型合成…';
   renderAudioStatus();
   fetchTTS(text).then(url => {
     playBlobUrl(url, label);
@@ -2589,7 +2894,52 @@ function pracHit(mode, ok){
   saveDB();
   renderPracticeHome();
 }
+/* ==================== 顶部问候 + 首页概览 ==================== */
+function curStageName(){
+  try{
+    const ss = allStages();
+    if(!ss.length) return '从零开始';
+    const s = ss.find(x => (x.units || []).some(u => !(courseRec(u.id).best >= 0)));
+    return s ? ('阶段 ' + (s.no || 1) + ' · ' + s.title) : '全部阶段已通关';
+  }catch(e){ return '从零开始'; }
+}
+function renderTop(){
+  const s = stats();
+  const h = new Date().getHours();
+  const hi = h < 5 ? '夜深了' : h < 11 ? '早上好' : h < 13 ? '中午好' : h < 18 ? '下午好' : '晚上好';
+  const lv = 1 + Math.floor(s.allCount / 60);
+  const set = (sel, v) => { const e = $(sel); if(e) e.textContent = v; };
+  set('#tbHi', hi);
+  set('#tbLv', 'LV.' + lv);
+  set('#tbStage', curStageName());
+  set('#tbGem', s.allRight);
+  const tn = $('#pTodayNum');
+  if(tn) tn.innerHTML = s.todayCount + '<s> / ' + s.goal + ' 题</s>';
+  const bar = $('#pTodayBar');
+  if(bar) bar.style.width = clamp(s.todayCount / Math.max(s.goal, 1) * 100, 0, 100) + '%';
+  const left = Math.max(0, s.goal - s.todayCount);
+  set('#pHeroT', left ? ('今天还差 ' + left + ' 题') : '今天达标了');
+  set('#pHeroD', left ? '选一种练法，5 分钟也算数' : '想多练几组就继续，不想就歇一会儿');
+  set('#pHeroTime', s.streak ? ('已连续 ' + s.streak + ' 天') : '今天开个头');
+  const btn = $('#pHeroBtn');
+  if(btn) btn.onclick = () => {
+    const home = document.querySelector('#v-practice .pHome');
+    if(home) home.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  // 我的页等级卡
+  const per = 60, cur = s.allCount % per;
+  set('#meName', '学习者 · LV.' + lv);
+  set('#meSub', (s.allCount ? ('累计答 ' + s.allCount + ' 题 · 正确率 ' + s.acc + '%') : '还没有练习记录')
+    + (s.streak ? (' · 连续 ' + s.streak + ' 天') : ''));
+  set('#meGem', s.allRight);
+  const xp = $('#meXp');
+  if(xp) xp.style.width = Math.round(cur / per * 100) + '%';
+  set('#meXpT', '距离 LV.' + (lv + 1) + ' 还差 ' + (per - cur) + ' 题');
+  set('#meXpN', cur + ' / ' + per);
+}
+
 function renderPracticeHome(){
+  renderTop();
   const map = { match: '#pStatMatch', textmatch: '#pStatText', sent: '#pStatSent' };
   const sentN = sentPoolLang().length;
   const def = {
@@ -3176,7 +3526,7 @@ function renderSentResult(ok, en, zh, targets){
         + '</button>';
     }).join('');
     const punctNote = pPunctReminder ? '<div class="pTip" style="color:#b8860b">💡 句子拼对了，记得句末加上标点（. / ! / ?）。</div>' : '';
-    const streakNote = (pStreak === 3) ? '<div class="pTip" style="color:var(--blue)">🔥 连对 3 次，下一题开始换成更长的句子。</div>' : '';
+    const streakNote = (pStreak === 3) ? '<div class="pTip" style="color:var(--blue)">连对 3 次，下一题开始换成更长的句子。</div>' : '';
     html = '<div class="panel"><h3>✅ 好棒！句子拼对了 <button type="button" class="mini replayBtn" id="pReplay">🔊 再听一遍</button></h3>'
       + '<div class="pTip">中文：' + escapeHtml(zh) + ' · 连对 ' + pStreak + '</div>'
       + punctNote + streakNote
@@ -3238,7 +3588,7 @@ function practiceTapWord(btn, i){
 
 function pDonePanel(msg, extra){
   $('#pBody').innerHTML =
-    '<div class="pDone"><div class="big">🎉</div><div style="font-size:17px;font-weight:600;margin-bottom:8px">' + escapeHtml(msg) + '</div>'
+    '<div class="pDone"><div class="bigIcon"><svg viewBox="0 0 24 24" width="30" height="30" style="stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M5.5 12.5 10 17l8.5-9"/></svg></div><div style="font-size:17px;font-weight:600;margin-bottom:8px">' + escapeHtml(msg) + '</div>'
     + (extra ? '<div class="pTip" style="margin-bottom:16px">' + escapeHtml(extra) + '</div>' : '<div style="height:8px"></div>')
     + '<div class="row"><button class="btn primary" id="pNext">继续下一组</button>'
     + '<button class="btn ghost" id="pBackHome">回练习首页</button></div></div>';
@@ -4233,9 +4583,9 @@ function renderCourse(){
   }
 
   // 路线总览：一屏看全每个阶段学什么、学完能干什么、要多久
-  let road = '<div class="stageCard">'
+  let road = '<div class="stageCard s1">'
     + '<div class="stitle">学习路线 <em>' + stages.length + ' 个阶段 · ' + units.length + ' 课</em></div>'
-    + '<p class="sdesc">从零基础到能带团讲讲解。想从哪个阶段开始都行，点一行直接跳过去。</p>'
+    + '<p class="sdesc">从零基础一路走到能用英语出门。想从哪个阶段开始都行，点一行直接跳过去。</p>'
     + '<div class="prog" style="margin:12px 0 4px"><i style="width:' + pct + '%"></i></div>'
     + '<p class="sdesc" style="margin:6px 0 4px">已学完 ' + doneCount + ' / ' + units.length + ' 课</p>';
   stages.forEach((s, si) => {
@@ -4243,9 +4593,9 @@ function renderCourse(){
     const sid = s.id || ('st' + si);
     const stDone = su.filter(u => courseRec(u.id).best >= 0).length;
     const allDone = su.length && stDone === su.length;
-    road += '<button class="roadRow' + (allDone ? ' done' : '') + '" data-act="jump" data-id="' + sid + '">'
+    road += '<button class="roadRow road-' + ((si % 4) + 1) + (allDone ? ' done' : '') + '" data-act="jump" data-id="' + sid + '">'
       + '<span class="rn">' + (allDone ? '✓' : (s.no || si + 1)) + '</span>'
-      + '<span class="rt2"><b>' + s.title + (s.online ? ' ☁️' : '') + '</b>'
+      + '<span class="rt2"><b>' + s.title + (s.online ? ' · 在线' : '') + '</b>'
       + '<span>' + (s.lvl || '') + ' · ' + su.length + ' 课 · ' + (s.week || '') + '</span></span>'
       + '<span class="rp">' + stDone + '/' + su.length + '</span>'
       + '<span class="chev">›</span>'
@@ -4256,20 +4606,17 @@ function renderCourse(){
     + (anyOpen ? '全部收起' : '全部展开') + '</button>'
     + '</div>';
 
-  let html = road + '<div class="stageCard">'
-    + '<div class="stitle">阶段详情 <em>点标题折叠／展开</em></div>'
-    + '<p class="sdesc">「AI 更新课程」会按你的错词给每个阶段补新单元（标 AI 的课），内置课不会动。</p>'
-    + '</div>';
+  let html = road;
 
   stages.forEach((s, si) => {
     const su = s.units || [];
     const sid = s.id || ('st' + si);
     const stDone = su.filter(u => courseRec(u.id).best >= 0).length;
     const open = !!(DB.conf.stageOpen || {})[sid];
-    html += '<div class="stageCard" data-stage="' + sid + '">'
+    html += '<div class="stageCard s' + ((si % 4) + 1) + '" data-stage="' + sid + '">'
       + '<button class="stageHead' + (open ? ' open' : '') + '" data-act="toggle" data-id="' + sid + '">'
       + '<span class="st">阶段 ' + (s.no || si + 1) + ' · ' + s.title
-      + '<em>' + (s.online ? '☁️ 在线 · ' : '') + (s.lvl || '') + '</em></span>'
+      + '<em>' + (s.online ? '在线 · ' : '') + (s.lvl || '') + '</em></span>'
       + '<span class="cnt">' + su.length + ' 课 · 已练 ' + stDone + '</span>'
       + '<span class="chev">▾</span>'
       + '</button>'
@@ -4286,7 +4633,7 @@ function renderCourse(){
         const total = (u.quiz && u.quiz.length) || (u.quizCount || 0);
         const w = done && total ? Math.round(rec.best / total * 100) : 0;
         const right = done ? ('最好 ' + rec.best + '/' + total)
-          : (loaded ? (u.sents.length + ' 句 · ' + total + ' 题') : '☁️ 点开下载');
+          : (loaded ? (u.sents.length + ' 句 · ' + total + ' 题') : '点开下载');
         html += '<button class="unit' + (done ? ' done' : '') + (u.ai ? ' ai' : '') + '" data-act="open" data-id="' + u.id + '">'
           + '<div class="uh"><span class="uno">' + (u.no || '') + '</span>'
           + '<span class="ut">' + u.title + '</span>'
@@ -4303,13 +4650,13 @@ function renderCourse(){
   html += '<div class="panel"><h3>课程更新 <span class="badge gray">联网 · AI</span></h3>'
     + '<p class="sub">点下面的按钮，按你的练习成绩和最常错的词，让大模型给<b>每个阶段各补 2 个新单元</b>（标「AI」的课）。内置课不会动，重生成会替换上一批 AI 课。</p>'
     + '<button class="btn primary" id="aiPullBtn" data-act="aipull" style="width:100%"' + (aiJob.busy ? ' disabled' : '') + '>'
-    + (aiJob.busy ? '⏳ 生成中 ' + aiJob.i + ' / ' + aiJob.total : '🤖 AI 更新课程（按我的进度）') + '</button>'
+    + (aiJob.busy ? '生成中 ' + aiJob.i + ' / ' + aiJob.total : 'AI 更新课程（按我的进度）') + '</button>'
     + (aiJob.busy ? '<p class="sub" id="courseTip" style="margin:10px 0 0">' + esc(aiJob.label) + '（可以切到别的页面，回来还在这儿，别关 App）</p>'
       : '<p class="sub" id="courseTip" style="margin:10px 0 0">' + esc(DB.conf.courseTip || '还没更新过。用之前先去「我的 → 大模型讲解」填 Key。') + '</p>')
     + '<details class="adv"><summary>仓库目录更新（可选）</summary>'
     + '<p class="sub">课程放在你仓库的 course 目录：index.json 列目录，每个单元一个 json。</p>'
     + '<input class="inp" id="courseBase" placeholder="https://cdn.jsdelivr.net/gh/用户名/仓库@main/course" value="' + esc(DB.conf.courseBase || '') + '" autocapitalize="none" autocorrect="off" spellcheck="false">'
-    + '<button class="btn ghost" data-act="pull" style="width:100%">☁️ 只拉仓库目录</button>'
+    + '<button class="btn ghost" data-act="pull" style="width:100%">只拉仓库目录</button>'
     + '</details>'
     + '</div>';
 
@@ -4386,7 +4733,7 @@ function aiUnitPrompt(stage, prof, count){
     + '这一阶段已有的单元（主题绝对不要重复）：' + exist + '\n\n'
     + '要求：\n'
     + '1. 主题优先补学员最常错的词所对应的场景，也要覆盖这一阶段里还没讲到的实用场景；\n'
-    + '2. 句子必须是真实带团或游客会说的口语，英文自然、难度贴合阶段，中文翻译准确；\n'
+    + '2. 句子必须是真实出行或日常会说的口语，英文自然、难度贴合阶段，中文翻译准确；\n'
     + '3. 每个单元：10 句英文（配中文）、10 个词或固定搭配（配简洁中文释义）、6 道题；\n'
     + '4. 6 道题里 4 道 choice（英译中）：q 是英文句子，say 同 q，opts 是 3 个中文翻译，a 是正确项下标 0/1/2；\n'
     + '5. 2 道 fill（中译英）：q 是中文句子，a 是英文答案，多个可接受写法用 | 分隔；\n'
@@ -4464,8 +4811,8 @@ function syncAiProgress(){
   const tip = $('#courseTip');
   if(btn){
     btn.disabled = aiJob.busy;
-    btn.textContent = aiJob.busy ? ('⏳ 生成中 ' + aiJob.i + ' / ' + aiJob.total)
-      : '🤖 AI 更新课程（按我的进度）';
+    btn.textContent = aiJob.busy ? ('生成中 ' + aiJob.i + ' / ' + aiJob.total)
+      : 'AI 更新课程（按我的进度）';
   }
   if(tip && aiJob.busy) tip.textContent = aiJob.label + '（可以切到别的页面，回来还在这儿，别关 App）';
 }
@@ -4487,7 +4834,7 @@ async function aiUpdateCourses(){
   for(let i = 0; i < stages.length; i++){
     const st = stages[i];
     aiJob.i = i + 1;
-    aiJob.label = '🤖 第 ' + (i + 1) + '/' + stages.length + ' 阶段 · ' + st.title + ' 生成中，约 30~60 秒…';
+    aiJob.label = '第 ' + (i + 1) + '/' + stages.length + ' 阶段 · ' + st.title + ' 生成中，约 30~60 秒…';
     syncAiProgress();
     try{
       const arr = await llmJSON(
@@ -4704,7 +5051,7 @@ function renderQuizEnd(){
   DB.conf.course[u.id] = rec;
   saveDB();
 
-  const face = pct >= 90 ? '🎉' : (pct >= 60 ? '👍' : '💪');
+  const face = pct >= 90 ? '很棒' : (pct >= 60 ? '不错' : '加油');
   const msg = pct >= 90 ? '这课基本拿下了，去背单词里刷这批词吧。'
     : (pct >= 60 ? '大半对了，错的那几个下次会先出现。' : '别急，先把核心句型读两遍再来一遍。');
 
@@ -4809,7 +5156,7 @@ function loadNext(){
     $('#answerBox').style.display = 'none';
     $('#doneBox').style.display = 'block';
     $('#doneBox').innerHTML = (DB.words.length
-      ? '<div style="font-size:34px;margin-bottom:10px">🎉</div>这个词库今天刷完了'
+      ? '<div class="bigIcon"><svg viewBox="0 0 24 24" width="30" height="30" style="stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M5.5 12.5 10 17l8.5-9"/></svg></div>这个词库今天刷完了'
         + '<br><span style="font-size:12.5px">去「内容库」导入更多，或明天再来</span>'
       : '<div style="font-size:34px;margin-bottom:10px">📖</div>还没有' + curLang().name + '单词'
         + '<br><span style="font-size:12.5px">去「内容库」点「内置词包」一秒钟就能开始</span>')
@@ -5585,7 +5932,7 @@ async function runGenerate(){
     if(genUserStop) setGenStatus('已停止生成。');
     else setGenStatus(genErrText(e), true);
   }finally{
-    genBusy = false; btn.textContent = '✨ 生成'; btn.classList.add('primary'); btn.classList.remove('ghost');
+    genBusy = false; btn.textContent = '生成'; btn.classList.add('primary'); btn.classList.remove('ghost');
   }
 }
 
@@ -5772,7 +6119,7 @@ function renderPassage(p, cat, box){
       }
     });
     const sc = root.querySelector('#qScore');
-    sc.textContent = '答对 ' + right + ' / ' + quiz.length + (right === quiz.length ? '，全对 🎉' : '，回到原文再找找依据');
+    sc.textContent = '答对 ' + right + ' / ' + quiz.length + (right === quiz.length ? '，全对' : '，回到原文再找找依据');
     root.querySelector('#pvQuiz').textContent = '已提交';
     DB.conf.readStats = DB.conf.readStats || { n: 0, ok: 0, all: 0 };
     DB.conf.readStats.n += quiz.length;
@@ -6221,7 +6568,7 @@ function renderStats(){
   $('#sAcc').textContent = s.acc + '%';
   $('#statProg').style.width = clamp(s.todayCount / Math.max(s.goal, 1) * 100, 0, 100) + '%';
   $('#statTip').textContent = '今天答了 ' + s.todayCount + ' 题（对 ' + s.todayRight + ' 题），目标 ' + s.goal + ' 题。'
-    + (s.todayCount >= s.goal ? '今天达标了 👏' : '还差 ' + (s.goal - s.todayCount) + ' 题。');
+    + (s.todayCount >= s.goal ? '今天达标了' : '还差 ' + (s.goal - s.todayCount) + ' 题。');
   const rs = DB.conf.readStats;
   if(rs && rs.n){
     $('#statTip').style.whiteSpace = 'pre-line';
@@ -6559,7 +6906,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.10.1（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.11.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + (Cloud.logged() ? '已登录 ' + Cloud.st.email + '，词库与进度会自动同步到云端。'
         : '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。');
@@ -6573,7 +6920,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.10.1');
+  set('rvVer', 'v6.11.0');
   set('rvAccount', Cloud.logged() ? (Cloud.st.email || '已登录') : '未登录');
   set('accSub', Cloud.logged() ? '已开启云同步' : '登录后词库和进度跟着账号走');
 }
