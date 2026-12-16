@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>译学 · 课程页原型（柔和版）</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;padding:34px;background:#EDF0EA;
+    font-family:'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei',-apple-system,sans-serif;
+    display:flex;flex-wrap:wrap;gap:30px;justify-content:center;align-items:flex-start;
+    -webkit-font-smoothing:antialiased}
+  .wrap{width:392px}
+  .cap{font-size:12px;font-weight:500;color:#5B6A5D;margin:0 0 11px 6px;letter-spacing:.2px}
+  .cap s{text-decoration:none;color:#98A499}
+
+  .phone{
+    --bg:#F8FAF6;
+    --card:#FFFFFF;
+    --ink:#2B3830;
+    --ink2:#5F6F63;
+    --dim:#8C9A8E;
+    --line:rgba(43,56,48,.07);
+    --green:#4A9370;
+    --green-soft:#EDF4EE;
+    --gold:#C9A227;
+
+    /* 极轻的层次：近影 1px + 远影 -18px 扩散 */
+    --sh:0 1px 2px rgba(43,56,48,.035), 0 10px 24px -18px rgba(43,56,48,.35);
+    --sh-soft:0 1px 1px rgba(43,56,48,.03);
+
+    width:392px;height:812px;border-radius:40px;overflow:hidden;display:flex;flex-direction:column;
+    background:var(--bg);color:var(--ink);position:relative;
+    box-shadow:0 26px 54px -26px rgba(30,45,35,.28), 0 0 0 9px #fff, 0 0 0 10px rgba(43,56,48,.05);
+  }
+  .phone *{box-sizing:border-box}
+
+  .statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 24px;font-size:12px;font-weight:500;color:var(--ink2);flex:0 0 auto}
+  .sb-r{display:flex;gap:6px;align-items:center;opacity:.6}
+
+  .body{flex:1 1 auto;overflow:hidden;padding:2px 20px 0}
+
+  /* 页头 */
+  .head{margin:4px 2px 18px}
+  .head h1{font-size:24px;font-weight:600;margin:0 0 7px;letter-spacing:-.2px;color:var(--ink)}
+  .head p{margin:0;font-size:12.5px;color:var(--dim);line-height:1.65}
+
+  /* 总进度：一根极细的线 + 文字 */
+  .overall{display:flex;align-items:center;gap:11px;margin:0 2px 22px}
+  .oline{flex:1;height:3px;border-radius:99px;background:#E8EEE6;overflow:hidden}
+  .oline i{display:block;height:100%;border-radius:99px;background:#9CC3AC}
+  .overall span{font-size:11px;color:var(--dim);font-weight:500;white-space:nowrap;letter-spacing:.2px}
+
+  /* 分组小标题 */
+  .glabel{font-size:11px;font-weight:500;color:#9AA79B;letter-spacing:1.2px;
+    margin:0 4px 10px;text-transform:uppercase}
+
+  /* ============ 阶段卡 ============ */
+  .stage{background:var(--card);border-radius:20px;box-shadow:var(--sh);
+    border:1px solid var(--line);padding:15px 16px;margin-bottom:11px;position:relative;
+    display:flex;gap:13px}
+  .stage.now{border-color:rgba(74,147,112,.28)}
+  .stage.now:before{content:'';position:absolute;left:0;top:22px;bottom:22px;width:2.5px;
+    border-radius:99px;background:var(--green);opacity:.75}
+
+  .sno{width:34px;height:34px;border-radius:50%;flex:0 0 auto;background:var(--green-soft);
+    color:#5E8468;font-size:12.5px;font-weight:600;display:flex;align-items:center;
+    justify-content:center;letter-spacing:.2px;margin-top:1px}
+  .stage.now .sno{background:#E7F2EA;color:#3C7A55}
+  .stage.off .sno{background:#F4F6F3;color:#ACB8AD}
+
+  .smain{flex:1;min-width:0}
+  .stitle{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .stitle b{font-size:15px;font-weight:600;letter-spacing:.1px;color:var(--ink)}
+  .stage.off .stitle b{color:#7E8C81;font-weight:500}
+  .lvl{font-size:9.5px;font-weight:600;color:#7E8F82;background:#F3F6F1;
+    padding:3px 7px;border-radius:6px;letter-spacing:.4px;flex:0 0 auto}
+  .stage.now .lvl{color:#3C7A55;background:#E9F3EC}
+
+  .sdesc{font-size:11.5px;color:var(--dim);line-height:1.6;margin:0}
+  .smeta{display:flex;align-items:center;gap:9px;margin-top:9px}
+  .sline{flex:1;height:2.5px;border-radius:99px;background:#EFF3ED;overflow:hidden}
+  .sline i{display:block;height:100%;border-radius:99px;background:#B9D6C4}
+  .sline i.g{background:#8FBF9F}
+  .scnt{font-size:10.5px;color:#9AA79B;font-weight:500;white-space:nowrap}
+
+  .sstate{position:absolute;top:15px;right:16px;font-size:9.5px;font-weight:600;
+    color:#A4B0A6;letter-spacing:.3px}
+  .sstate.cur{color:#3C7A55}
+
+  /* 展开的课程列表 */
+  .units{margin:4px 0 2px;padding-left:47px}
+  .unit{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid rgba(43,56,48,.05)}
+  .unit:first-child{border-top:0}
+  .uno{width:19px;font-size:10.5px;color:#A6B2A8;font-weight:500;flex:0 0 auto}
+  .ut{flex:1;font-size:12.5px;color:#43544A;line-height:1.45}
+  .ut s{display:block;text-decoration:none;font-size:10.5px;color:#9AA79B;margin-top:3px}
+  .uc{font-size:10px;color:#A6B2A8;white-space:nowrap;flex:0 0 auto}
+
+  /* 待上线 */
+  .soon{margin:2px 4px 0;padding:13px 14px;border-radius:16px;
+    background:rgba(255,255,255,.6);border:1px dashed rgba(43,56,48,.13);
+    font-size:11.5px;color:#94A196;line-height:1.6}
+
+  .tabbar{flex:0 0 auto;padding:9px 14px 16px;display:flex;align-items:center;gap:6px;
+    background:linear-gradient(180deg,rgba(248,250,246,0),#F8FAF6 42%);
+    border-top:1px solid rgba(43,56,48,.05)}
+  .tab{flex:1;text-align:center;font-size:9.5px;color:#A3AFA5;font-weight:500;padding:5px 0}
+  .tab em{display:block;font-size:17px;font-style:normal;margin-bottom:3px;opacity:.4;filter:grayscale(1)}
+  .tab.on{color:#3C7A55;font-weight:600}
+  .tab.on em{opacity:.95;filter:none}
+</style>
+</head>
+<body>
+
+<!-- ===== ① 课程页 · 全部阶段 ===== -->
+<div class="wrap">
+  <p class="cap">① 课程页 <s>／ 折叠态：一屏看到全部阶段</s></p>
+  <div class="phone">
+    <div class="statusbar"><span>9:41</span><span class="sb-r">▮▮▮ ᯤ 🔋</span></div>
+
+    <div class="body">
+      <div class="head">
+        <h1>学习路线</h1>
+        <p>从零基础到能带团讲解。点任意阶段展开，想从哪一段开始都行。</p>
+      </div>
+
+      <div class="overall">
+        <div class="oline"><i style="width:22%"></i></div>
+        <span>已学完 5 / 23 课</span>
+      </div>
+
+      <div class="glabel">入门 · 敢开口</div>
+
+      <div class="stage">
+        <div class="sno">A0</div>
+        <div class="smain">
+          <div class="stitle"><b>零基础起步</b><span class="lvl">5 课</span></div>
+          <p class="sdesc">字母与拼读、第一句自我介绍、数字时间和价格、指着东西问、听不懂时的四句救场话。</p>
+          <div class="smeta"><div class="sline"><i g style="width:100%"></i></div><span class="scnt">5 / 5 课</span></div>
+        </div>
+        <div class="sstate">已完成</div>
+      </div>
+
+      <div class="stage now">
+        <div class="sno">A1</div>
+        <div class="smain">
+          <div class="stitle"><b>基础生存英语</b><span class="lvl">5 课</span></div>
+          <p class="sdesc">问候与介绍、时间日期日程、地点方向、吃饭住宿问路、确认信息。学完日常问路点餐都能应上。</p>
+          <div class="smeta"><div class="sline"><i style="width:0%"></i></div><span class="scnt">0 / 5 课</span></div>
+        </div>
+        <div class="sstate cur">进行中</div>
+      </div>
+
+      <div class="stage">
+        <div class="sno">A2</div>
+        <div class="smain">
+          <div class="stitle"><b>出行实务英语</b><span class="lvl">5 课</span></div>
+          <p class="sdesc">机场与出入境、酒店入住退房、交通购票、购物付款、突发状况求助。</p>
+          <div class="smeta"><div class="sline"><i style="width:0%"></i></div><span class="scnt">0 / 5 课</span></div>
+        </div>
+        <div class="sstate">未开始</div>
+      </div>
+
+      <div class="glabel" style="margin-top:16px">进阶 · 能带团</div>
+
+      <div class="stage">
+        <div class="sno">B1</div>
+        <div class="smain">
+          <div class="stitle"><b>导游带团主线</b><span class="lvl">8 课</span></div>
+          <p class="sdesc">接团致辞、行程通知、安全提醒、车上讲解、就餐住宿安排、费用说明、道别欢送。</p>
+          <div class="smeta"><div class="sline"><i style="width:0%"></i></div><span class="scnt">0 / 8 课</span></div>
+        </div>
+        <div class="sstate">未开始</div>
+      </div>
+
+      <div class="stage off">
+        <div class="sno">B2</div>
+        <div class="smain">
+          <div class="stitle"><b>景点讲解进阶</b><span class="lvl">待上线</span></div>
+          <p class="sdesc">按景点写讲解词：故宫、长城、园林。讲得具体、有细节、有故事。</p>
+        </div>
+        <div class="sstate">规划中</div>
+      </div>
+
+      <div class="stage off" style="margin-bottom:0">
+        <div class="sno">C1</div>
+        <div class="smain">
+          <div class="stitle"><b>流利表达</b><span class="lvl">待上线</span></div>
+          <p class="sdesc">长句组织、临场应变、文化话题，能连续说三分钟不卡壳。</p>
+        </div>
+        <div class="sstate">规划中</div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab"><em>🏠</em>首页</div>
+      <div class="tab on"><em>🗺️</em>课程</div>
+      <div class="tab"><em>📚</em>单词</div>
+      <div class="tab"><em>🎯</em>练习</div>
+      <div class="tab"><em>👤</em>我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ② 课程页 · 一个阶段展开 ===== -->
+<div class="wrap">
+  <p class="cap">② 课程页 <s>／ 展开态：点开 B1 看到 8 课</s></p>
+  <div class="phone">
+    <div class="statusbar"><span>9:41</span><span class="sb-r">▮▮▮ ᯤ 🔋</span></div>
+
+    <div class="body">
+      <div class="head">
+        <h1>学习路线</h1>
+        <p>从零基础到能带团讲解。点任意阶段展开，想从哪一段开始都行。</p>
+      </div>
+
+      <div class="overall">
+        <div class="oline"><i style="width:22%"></i></div>
+        <span>已学完 5 / 23 课</span>
+      </div>
+
+      <div class="stage">
+        <div class="sno">A0</div>
+        <div class="smain">
+          <div class="stitle"><b>零基础起步</b><span class="lvl">5 课</span></div>
+          <div class="smeta"><div class="sline"><i g style="width:100%"></i></div><span class="scnt">5 / 5 课</span></div>
+        </div>
+        <div class="sstate">已完成</div>
+      </div>
+
+      <div class="stage" style="margin-bottom:0;border-color:rgba(74,147,112,.28)">
+        <div class="sno">B1</div>
+        <div class="smain">
+          <div class="stitle"><b>导游带团主线</b><span class="lvl">8 课</span></div>
+          <p class="sdesc">接团致辞、行程通知、安全提醒、车上讲解、就餐住宿安排、费用说明、道别欢送。</p>
+          <div class="smeta"><div class="sline"><i style="width:0%"></i></div><span class="scnt">0 / 8 课</span></div>
+        </div>
+        <div class="sstate">未开始</div>
+      </div>
+
+      <div class="units">
+        <div class="unit"><div class="uno">01</div><div class="ut">机场接团与欢迎致辞<s>车上第一次开口，把人接齐</s></div><div class="uc">12 句 · 8 题</div></div>
+        <div class="unit"><div class="uno">02</div><div class="ut">行程通知与集合提醒<s>时间、地点、停留多久</s></div><div class="uc">12 句 · 8 题</div></div>
+        <div class="unit"><div class="uno">03</div><div class="ut">安全提醒与禁止事项<s>台阶、禁烟、别走散</s></div><div class="uc">12 句 · 8 题</div></div>
+        <div class="unit"><div class="uno">04</div><div class="ut">大巴讲解与城市概况<s>路上的半小时讲什么</s></div><div class="uc">12 句 · 8 题</div></div>
+        <div class="unit"><div class="uno">05</div><div class="ut">就餐安排与餐厅沟通<s>忌口、加菜、结账</s></div><div class="uc">12 句 · 8 题</div></div>
+        <div class="unit"><div class="uno">06</div><div class="ut">酒店入住安排<s>分房、房卡、叫醒</s></div><div class="uc">12 句 · 8 题</div></div>
+        <div class="unit"><div class="uno">07</div><div class="ut">费用门票与自费项目<s>说清包含什么、不含什么</s></div><div class="uc">12 句 · 8 题</div></div>
+        <div class="unit"><div class="uno">08</div><div class="ut">道别与欢送致辞<s>收尾得体，留下好印象</s></div><div class="uc">12 句 · 8 题</div></div>
+      </div>
+
+      <div class="soon">B2 景点讲解、C1 流利表达还在准备中，先把这 8 课走完。</div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab"><em>🏠</em>首页</div>
+      <div class="tab on"><em>🗺️</em>课程</div>
+      <div class="tab"><em>📚</em>单词</div>
+      <div class="tab"><em>🎯</em>练习</div>
+      <div class="tab"><em>👤</em>我的</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

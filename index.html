@@ -4492,12 +4492,9 @@ const STAGES = [
   { id: 's1', no: 2, title: '基础生存英语', lvl: 'A1–A2 · 打地基', week: '约 2 周',
     can: '日常场景一问一答应付得来：问路、点餐、说时间、确认信息。',
     desc: '问候、介绍自己、时间数字、方向、基础问答，听懂简单提问。', units: COURSE },
-  { id: 's2', no: 3, title: '导游通用业务流程', lvl: 'A2–B1 · 带团主线', week: '约 3 周',
-    can: '能独立带完一趟团：接团、通知行程、安全提醒、车上讲解、安排吃住、收尾道别。',
-    desc: '接团、行程通知、安全提醒、车上讲解、吃饭、住店、费用、道别——走完一趟标准带团流程的全部话术。', units: STAGE2 },
-  { id: 's3', no: 4, title: '出行实务英语', lvl: 'A2 · 走得住', week: '约 2 周',
+  { id: 's3', no: 3, title: '出行实务英语', lvl: 'A2 · 走得住', week: '约 2 周',
     can: '机场、酒店、交通、购物、突发求助，全程自己办，不用人陪。',
-    desc: '机场、酒店、交通、购物、突发求助——游客真正会遇到的五件事。', units: STAGE3 }
+    desc: '机场、酒店、交通、购物、突发求助——出门在外真正会遇到的五件事。', units: STAGE3 }
 ];
 
 function onlineStages(){ return Array.isArray(DB.conf.onlineStages) ? DB.conf.onlineStages : []; }
@@ -4698,7 +4695,7 @@ function courseProfile(){
 
 function aiUnitPrompt(stage, prof, count){
   const exist = (stage.units || []).map(u => u.title).join('、') || '（暂无）';
-  return '你在为中国导游编写「生存英语」课程。现在是给「阶段 ' + (stage.no || '') + ' · ' + stage.title
+  return '你在为中国成年学习者编写「英语」课程。现在是给「阶段 ' + (stage.no || '') + ' · ' + stage.title
     + '（' + (stage.lvl || '') + '）」补 ' + count + ' 个新单元。\n'
     + '这一阶段的定位：' + (stage.desc || stage.title) + '\n\n'
     + '学员当前的实际情况：\n' + prof + '\n\n'
@@ -4810,7 +4807,7 @@ async function aiUpdateCourses(){
     syncAiProgress();
     try{
       const arr = await llmJSON(
-        '你是资深导游英语培训师，熟悉欧洲、东南亚、日本带团场景。你只输出合法 JSON 数组，不写任何多余文字。',
+        '你是资深英语教学课程设计者，熟悉成人零基础到中级的学习路径。你只输出合法 JSON 数组，不写任何多余文字。',
         aiUnitPrompt(st, prof, 2), 1.0);
       const base = (STAGES.find(x => x.id === st.id) || st).units.length;
       const units = normAiUnits(arr, st.id, base + 1);
@@ -6878,7 +6875,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.10.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.10.1（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + (Cloud.logged() ? '已登录 ' + Cloud.st.email + '，词库与进度会自动同步到云端。'
         : '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。');
@@ -6892,7 +6889,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.10.0');
+  set('rvVer', 'v6.10.1');
   set('rvAccount', Cloud.logged() ? (Cloud.st.email || '已登录') : '未登录');
   set('accSub', Cloud.logged() ? '已开启云同步' : '登录后词库和进度跟着账号走');
 }

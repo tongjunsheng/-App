@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>译学 · 界面原型 v3</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;padding:32px;background:#EDF2EA;display:flex;flex-wrap:wrap;gap:30px;
+    justify-content:center;align-items:flex-start;
+    font-family:'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei',-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{width:392px}
+  .cap{font-size:12px;font-weight:500;color:#5A6B5C;margin:0 0 11px 6px;letter-spacing:.3px}
+  .cap b{font-weight:600;color:#33452F}
+
+  /* ================= tokens ================= */
+  .phone{
+    --bg:#F8FAF6;
+    --card:#fff;
+    --ink:#1B2E22;
+    --ink2:#41564A;
+    --dim:#7E9084;
+    --line:rgba(27,46,34,.055);
+    --green:#4CC38A;
+    --green-d:#177F55;
+    --mint:#EAF8F0;
+    --lime:#D3F09A;
+    --gold:#F0B429;
+    --purple:#9B8AE8;
+
+    --sh:0 1px 2px rgba(27,46,34,.03), 0 10px 24px -16px rgba(27,46,34,.22);
+    --sh-2:0 1px 2px rgba(27,46,34,.03), 0 16px 36px -20px rgba(27,46,34,.28);
+
+    width:392px;height:812px;border-radius:40px;overflow:hidden;display:flex;
+    flex-direction:column;position:relative;color:var(--ink);
+    background:var(--bg);
+    box-shadow:0 26px 54px -26px rgba(27,46,34,.28), 0 0 0 10px #fff, 0 0 0 11px rgba(27,46,34,.045);
+  }
+  .phone *{box-sizing:border-box}
+  svg{display:block}
+
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+  @keyframes shimmer{0%{transform:translateX(-130%)}100%{transform:translateX(330%)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+
+  .statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 26px;font-size:12.5px;font-weight:500;flex:0 0 auto;color:var(--ink2)}
+  .sb-r{display:flex;gap:6px;align-items:center;opacity:.55}
+
+  /* ================= 顶部问候 ================= */
+  .top{display:flex;align-items:center;gap:12px;padding:4px 22px 0;flex:0 0 auto}
+  .ava{width:42px;height:42px;border-radius:14px;flex:0 0 auto;display:flex;align-items:center;
+    justify-content:center;font-size:16px;font-weight:600;color:#177F55;
+    background:linear-gradient(150deg,#E6F8EE,#D4F0E1);
+    box-shadow:inset 0 1px 0 #fff}
+  .top-txt{flex:1;min-width:0}
+  .top-txt b{font-size:16px;font-weight:600;display:block;letter-spacing:.1px}
+  .top-txt span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);margin-top:3px}
+  .pill{background:rgba(76,195,138,.13);color:var(--green-d);font-size:10px;font-weight:600;
+    padding:2px 7px;border-radius:99px}
+  .gem{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink2);
+    background:var(--card);padding:7px 11px;border-radius:99px;box-shadow:var(--sh)}
+
+  /* ================= 内容区 ================= */
+  .body{flex:1 1 auto;overflow:hidden;padding:18px 18px 0}
+  .sec{display:flex;align-items:center;justify-content:space-between;margin:0 4px 10px}
+  .sec h2{font-size:15px;font-weight:600;margin:0;letter-spacing:.1px}
+  .sec a{font-size:11.5px;color:var(--dim);text-decoration:none;display:flex;align-items:center;gap:2px}
+
+  /* 继续学习卡 */
+  .hero{border-radius:26px;padding:18px;position:relative;overflow:hidden;
+    background:linear-gradient(150deg,#F2FBF6 0%,#E4F6EC 55%,#DCF2E5 100%);
+    box-shadow:var(--sh);border:1px solid rgba(76,195,138,.14);margin-bottom:16px}
+  .hero:after{content:'';position:absolute;width:150px;height:150px;border-radius:50%;
+    right:-46px;bottom:-70px;background:radial-gradient(circle,rgba(76,195,138,.18),transparent 70%)}
+  .hero-lab{font-size:10.5px;font-weight:600;color:#4E8A6C;letter-spacing:1px;text-transform:uppercase}
+  .hero h3{font-size:19px;font-weight:600;margin:9px 0 5px;letter-spacing:-.2px;line-height:1.35}
+  .hero p{margin:0;font-size:12px;color:#5C7C69;line-height:1.6}
+  .hero-row{display:flex;align-items:center;gap:12px;margin-top:16px;position:relative;z-index:1}
+  .btn-go{display:inline-flex;align-items:center;gap:7px;border:0;font-family:inherit;
+    background:linear-gradient(150deg,#54CC93,#1C8A5D);color:#fff;font-size:13.5px;font-weight:600;
+    padding:12px 20px;border-radius:15px;letter-spacing:.3px;
+    box-shadow:0 10px 20px -12px rgba(28,138,93,.85), inset 0 1px 0 rgba(255,255,255,.3)}
+  .hero-time{font-size:11.5px;color:#5C7C69}
+
+  /* 今日进度 */
+  .today{background:var(--card);border-radius:20px;padding:13px 16px;box-shadow:var(--sh);
+    border:1px solid var(--line);margin-bottom:18px}
+  .today-top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:11px}
+  .today-top b{font-size:13px;font-weight:600}
+  .today-top span{font-size:11.5px;color:var(--dim)}
+  .today-num{font-size:19px;font-weight:600;color:var(--green-d);letter-spacing:-.3px}
+  .today-num s{text-decoration:none;font-size:11px;color:var(--dim);font-weight:400}
+  .bar{height:9px;border-radius:99px;background:#EFF3EC;overflow:hidden;position:relative}
+  .bar i{display:block;height:100%;border-radius:99px;position:relative;overflow:hidden;
+    background:linear-gradient(90deg,#7BD5A8,#4CC38A)}
+  .bar i:after{content:'';position:absolute;inset:0;width:38%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);
+    animation:shimmer 2.8s ease-in-out infinite}
+
+  /* 阶段列表 */
+  .stage{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;
+    padding:11px 15px;box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:8px}
+  .st-no{width:34px;height:34px;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;
+    justify-content:center;font-size:13px;font-weight:600;color:#4E8A6C;background:#F1F7F2}
+  .stage.now .st-no{background:linear-gradient(150deg,#E6F8EE,#CFF0DE);color:#177F55}
+  .stage.lock .st-no{color:#B3C1B6;background:#F6F8F4}
+  .st-mid{flex:1;min-width:0}
+  .st-mid b{font-size:13.5px;font-weight:600;display:block;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .st-mid span{font-size:11px;color:var(--dim);display:block;margin-top:3px}
+  .stage.lock .st-mid b{color:#93A497}
+  .st-right{font-size:11px;color:var(--dim);flex:0 0 auto;display:flex;align-items:center;gap:4px}
+  .st-right b{color:var(--green-d);font-weight:600}
+
+  /* ================= tab ================= */
+  .tabbar{flex:0 0 auto;display:flex;align-items:center;gap:2px;padding:9px 14px 16px;
+    background:linear-gradient(180deg,rgba(248,250,246,.6),#F8FAF6 45%);
+    border-top:1px solid rgba(27,46,34,.045)}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;
+    color:#9BAB9E;font-weight:500;padding:5px 0;transition:.22s}
+  .tab svg{width:21px;height:21px;stroke:#9BAB9E;fill:none;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round;transition:.22s}
+  .tab.on{color:var(--green-d);font-weight:600}
+  .tab.on svg{stroke:var(--green-d)}
+  .tab.on .dot{width:16px;height:3px;border-radius:99px;background:var(--green);margin-top:1px}
+  .dot{width:16px;height:3px;border-radius:99px;background:transparent;margin-top:1px}
+
+  /* ================= 屏 2 ================= */
+  .pagehead{padding:0 6px 11px}
+  .pagehead h1{font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-.4px}
+  .pagehead p{margin:0;font-size:12px;color:var(--dim);line-height:1.6}
+
+  .scard{background:var(--card);border-radius:22px;padding:13px 16px;margin-bottom:8px;
+    box-shadow:var(--sh);border:1px solid var(--line)}
+  .scard-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .stag{font-size:10px;font-weight:600;color:#4E8A6C;background:#F1F7F2;padding:3px 9px;
+    border-radius:99px;letter-spacing:.4px}
+  .slvl{margin-left:auto;font-size:10.5px;font-weight:600;color:#8A9C8E;
+    background:#F7F9F5;padding:3px 9px;border-radius:99px}
+  .scard h3{font-size:15px;font-weight:600;margin:0 0 5px;letter-spacing:-.1px}
+  .scard p{margin:0 0 10px;font-size:11px;color:var(--dim);line-height:1.58}
+  .dots{display:flex;gap:5px;margin-bottom:9px}
+  .dots i{flex:1;height:5px;border-radius:99px;background:#EFF3EC}
+  .dots i.on{background:linear-gradient(90deg,#7BD5A8,#4CC38A)}
+  .dots i.now{background:#B7E6CC}
+  .scard-foot{display:flex;align-items:center;justify-content:space-between}
+  .scard-foot span{font-size:11px;color:var(--dim)}
+  .scard-foot b{font-size:11px;font-weight:600;color:var(--green-d)}
+  .scard.off{opacity:.62}
+  .scard.off h3{color:#5E7164}
+
+  /* ================= 屏 3 ================= */
+  .qtop{display:flex;align-items:center;gap:12px;padding:2px 4px 0}
+  .qclose{width:31px;height:31px;border-radius:11px;background:#fff;display:flex;align-items:center;
+    justify-content:center;box-shadow:var(--sh);border:1px solid var(--line)}
+  .qclose svg{width:14px;height:14px;stroke:#8A9C8E;fill:none;stroke-width:1.9;stroke-linecap:round}
+  .qbar{flex:1;height:8px;border-radius:99px;background:#EBF0E8;overflow:hidden;position:relative}
+  .qbar i{display:block;height:100%;width:50%;border-radius:99px;position:relative;overflow:hidden;
+    background:linear-gradient(90deg,#A9E4C4,#4CC38A)}
+  .qbar i:after{content:'';position:absolute;inset:0;width:44%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);
+    animation:shimmer 2.2s ease-in-out infinite}
+  .life{display:flex;gap:4px}
+  .life svg{width:14px;height:14px;fill:#F3B0B8;stroke:none}
+  .life svg.off{fill:#E7ECE5}
+
+  .qcard{margin:34px 4px 0;background:#fff;border-radius:24px;padding:24px 20px;text-align:center;
+    box-shadow:var(--sh-2);border:1px solid var(--line)}
+  .qtag{display:inline-block;font-size:10px;font-weight:600;color:#6D5AC4;
+    background:#F3F0FC;padding:5px 12px;border-radius:99px;letter-spacing:.5px}
+  .qsent{font-size:20px;font-weight:600;margin:16px 0 6px;line-height:1.5;letter-spacing:-.2px}
+  .qsent u{text-decoration:none;color:var(--green-d);
+    background:linear-gradient(180deg,transparent 66%,rgba(211,240,154,.6) 66%)}
+  .qsay{display:inline-flex;align-items:center;gap:7px;margin-top:12px;font-size:12px;font-weight:500;
+    color:#4E8A6C;background:#F2FAF5;padding:8px 14px;border-radius:99px;border:1px solid rgba(76,195,138,.16)}
+  .qsay svg{width:15px;height:15px;stroke:#3FA97B;fill:none;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round}
+
+  .opts{margin:22px 4px 0;display:flex;flex-direction:column;gap:11px}
+  .opt{display:flex;align-items:center;gap:13px;background:#fff;border-radius:17px;
+    padding:15px 17px;font-size:13.5px;font-weight:400;color:var(--ink2);
+    border:1px solid var(--line);box-shadow:var(--sh);transition:.22s cubic-bezier(.22,.9,.3,1)}
+  .opt em{width:24px;height:24px;border-radius:8px;background:#F4F7F2;color:#94A698;
+    font-style:normal;font-size:11px;font-weight:600;display:flex;align-items:center;
+    justify-content:center;flex:0 0 auto}
+  .opt.pick{background:#F4FCF7;border-color:rgba(76,195,138,.45);color:var(--ink);
+    box-shadow:0 0 0 1.5px rgba(76,195,138,.55), 0 14px 26px -18px rgba(28,138,93,.8)}
+  .opt.pick em{background:linear-gradient(150deg,#54CC93,#1C8A5D);color:#fff}
+
+  .qfoot{margin-top:auto;padding:12px 18px 20px}
+  .combo{display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:11px;
+    font-size:11px;font-weight:500;color:#B98A2A}
+  .combo u{text-decoration:none;background:#FDF7E9;padding:5px 11px;border-radius:99px;
+    display:inline-flex;align-items:center;gap:4px}
+  .combo svg{width:12px;height:12px;stroke:#D9A23B;fill:none;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  .gbtn{width:100%;border:0;border-radius:17px;padding:16px;font-size:14.5px;font-weight:600;
+    font-family:inherit;color:#fff;letter-spacing:.5px;
+    background:linear-gradient(150deg,#54CC93,#1C8A5D);
+    box-shadow:0 14px 26px -16px rgba(28,138,93,.9), inset 0 1px 0 rgba(255,255,255,.28);
+    transition:transform .16s ease}
+  .gbtn:active{transform:translateY(1px)}
+
+  /* ================= 屏 4 ================= */
+  .me{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--sh);
+    border:1px solid var(--line);margin-bottom:14px}
+  .me-top{display:flex;align-items:center;gap:13px}
+  .ava2{width:52px;height:52px;border-radius:17px;display:flex;align-items:center;justify-content:center;
+    font-size:19px;font-weight:600;color:#177F55;background:linear-gradient(150deg,#E6F8EE,#D0F0DF);
+    box-shadow:inset 0 1px 0 #fff}
+  .me-top b{font-size:15.5px;font-weight:600;display:block}
+  .me-top span{font-size:11.5px;color:var(--dim);display:block;margin-top:4px}
+  .xp{margin-top:15px}
+  .xp-bar{height:8px;border-radius:99px;background:#EFF3EC;overflow:hidden}
+  .xp-bar i{display:block;height:100%;width:64%;border-radius:99px;
+    background:linear-gradient(90deg,#A7E5C1,#4CC38A)}
+  .xp p{margin:8px 0 0;display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim)}
+
+  .grid3{display:flex;gap:10px;margin-bottom:18px}
+  .stat{flex:1;background:#fff;border-radius:18px;padding:14px 10px;text-align:center;
+    box-shadow:var(--sh);border:1px solid var(--line)}
+  .stat b{font-size:19px;font-weight:600;display:block;letter-spacing:-.4px}
+  .stat span{font-size:10.5px;color:var(--dim);display:block;margin-top:4px}
+
+  .badges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+  .badge{background:#fff;border-radius:16px;padding:12px 4px 10px;text-align:center;
+    box-shadow:var(--sh);border:1px solid var(--line)}
+  .badge i{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;margin:0 auto 6px;background:#F2FAF5}
+  .badge i svg{width:14px;height:14px;stroke:#3FA97B;fill:none;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  .badge span{font-size:9px;color:var(--dim);display:block;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .badge.off{background:#FAFBF8;box-shadow:none;border-color:rgba(27,46,34,.04)}
+  .badge.off i{background:#F4F7F2}
+  .badge.off i svg{stroke:#C2CEC5}
+  .badge.off span{color:#C2CEC5}
+
+  .themes{display:flex;gap:10px}
+  .th{flex:1;border-radius:16px;padding:9px;text-align:center;font-size:10.5px;font-weight:500;
+    color:var(--ink2);background:#fff;box-shadow:var(--sh);border:1px solid var(--line)}
+  .th s{display:block;height:26px;border-radius:10px;margin-bottom:8px;text-decoration:none;
+    border:1px solid rgba(27,46,34,.05)}
+  .th.on{border-color:rgba(76,195,138,.55);box-shadow:0 0 0 1.5px rgba(76,195,138,.5), var(--sh)}
+
+  /* ================= 多彩层：四阶段配色 ================= */
+  .s1{--c:#4CC38A;--cbg:#EAF8F0;--cd:#2B9668}
+  .s2{--c:#5B9BF3;--cbg:#EAF2FE;--cd:#2E74D6}
+  .s3{--c:#8D7BE8;--cbg:#F2EFFD;--cd:#6552C9}
+  .s4{--c:#F0A64A;--cbg:#FDF3E6;--cd:#C97A18}
+
+  /* 顶部小徽章 */
+  .top .pill{background:#F2EFFD;color:#6552C9}
+  .gem{color:#8A6A18;background:linear-gradient(150deg,#FFFEF9,#FFF6E2);
+    box-shadow:0 1px 2px rgba(138,106,24,.06), 0 8px 18px -14px rgba(138,106,24,.5)}
+  .gem svg{stroke:#DFA940 !important}
+
+  /* 首页 hero：三色柔光，不再一片绿 */
+  .hero{background:linear-gradient(148deg,#EFFBF4 0%,#E4F2FF 50%,#F0EBFE 100%);
+    border-color:rgba(91,155,243,.16)}
+  .hero:before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;
+    right:-56px;top:-86px;background:radial-gradient(circle,rgba(91,155,243,.45),transparent 72%)}
+  .hero:after{width:170px;height:170px;right:-46px;bottom:-82px;
+    background:radial-gradient(circle,rgba(141,123,232,.40),transparent 72%)}
+  .hero-lab{color:#4B79B8}
+  .hero-time{color:#5E7A8E}
+
+  /* 今日进度：绿到金 */
+  .today .bar i{background:linear-gradient(90deg,#7BD5A8,#4CC38A 62%,#EFC24B)}
+  .today-num{color:#218F62}
+
+  /* 阶段行：编号块跟随阶段色 */
+  .stage .st-no{background:var(--cbg,#F1F7F2);color:var(--cd,#4E8A6C)}
+  .stage.now .st-no{background:linear-gradient(150deg,#fff,var(--cbg));color:var(--cd);
+    box-shadow:inset 0 0 0 1px rgba(91,155,243,.18)}
+  .stage.lock .st-no{background:var(--cbg,#F6F8F4);color:var(--cd,#B3C1B6);opacity:.5;box-shadow:none}
+  .stage .st-right b{color:var(--cd)}
+
+  /* 课程卡：顶部彩条 + 阶段色标签 + 阶段色进度 */
+  .scard{position:relative;overflow:hidden}
+  .scard:before{content:'';position:absolute;left:0;right:0;top:0;height:3px;
+    background:linear-gradient(90deg,var(--c,#4CC38A),rgba(255,255,255,0) 86%)}
+  .scard .stag{background:var(--cbg,#F1F7F2);color:var(--cd,#4E8A6C)}
+  .scard .dots i.on{background:var(--c)}
+  .scard .dots i.now{background:var(--c);opacity:.42}
+  .scard .scard-foot b{color:var(--cd)}
+
+  /* 我的：三张数据卡各一色 */
+  .grid3 .stat:nth-child(1){background:linear-gradient(155deg,#fff,#F0FAF5)}
+  .grid3 .stat:nth-child(1) b{color:#2B9668}
+  .grid3 .stat:nth-child(2){background:linear-gradient(155deg,#fff,#F1F7FE)}
+  .grid3 .stat:nth-child(2) b{color:#2E74D6}
+  .grid3 .stat:nth-child(3){background:linear-gradient(155deg,#fff,#FEF7ED)}
+  .grid3 .stat:nth-child(3) b{color:#C97A18}
+
+  /* 徽章：每格一色 */
+  .badge:nth-child(1) i{background:#FFF7E6} .badge:nth-child(1) i svg{stroke:#DFA940}
+  .badge:nth-child(2) i{background:#FEF1E8} .badge:nth-child(2) i svg{stroke:#E9772C}
+  .badge:nth-child(3) i{background:#EAF8F0} .badge:nth-child(3) i svg{stroke:#2B9668}
+  .badge:nth-child(4) i{background:#EAF2FE} .badge:nth-child(4) i svg{stroke:#2E74D6}
+  .badge:nth-child(5) i{background:#F2EFFD} .badge:nth-child(5) i svg{stroke:#6552C9}
+  .badge:nth-child(6) i{background:#E9F7F8} .badge:nth-child(6) i svg{stroke:#2A94A8}
+  .badge:nth-child(7) i{background:#FDF0F3} .badge:nth-child(7) i svg{stroke:#D9587B}
+  .badge:nth-child(8) i{background:#FBF6E9} .badge:nth-child(8) i svg{stroke:#B8912B}
+  .badge.off i{background:#F4F7F2 !important}
+  .badge.off i svg{stroke:#C2CEC5 !important}
+
+  /* 练习：ABCD 四色编号 */
+  .opts .opt:nth-child(1) em{background:#EAF8F0;color:#2B9668}
+  .opts .opt:nth-child(2) em{background:#EAF2FE;color:#2E74D6}
+  .opts .opt:nth-child(3) em{background:#FDF3E6;color:#C97A18}
+  .opts .opt:nth-child(4) em{background:#F2EFFD;color:#6552C9}
+  .opts .opt.pick em{background:linear-gradient(150deg,#54CC93,#1C8A5D);color:#fff}
+  .combo u:nth-child(1){background:#FDF3E6;color:#B97418}
+  .combo u:nth-child(1) svg{stroke:#D98A2A}
+  .combo u:nth-child(2){background:#EAF2FE;color:#2E74D6}
+  .combo u:nth-child(2) svg{stroke:#4A86E0}
+
+  /* 我的页头像卡：加一抹蓝紫光 */
+  .me{position:relative;overflow:hidden}
+  .me:before{content:'';position:absolute;width:170px;height:170px;border-radius:50%;
+    right:-64px;top:-92px;background:radial-gradient(circle,rgba(141,123,232,.18),transparent 70%)}
+  .me-top,.xp{position:relative;z-index:1}
+  .me .xp-bar i{background:linear-gradient(90deg,#8FD9B4,#4CC38A 70%,#EFC24B)}
+</style>
+</head>
+<body>
+
+<!-- 图标库 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M4 17.8l5.4-6.6 4.2 4.2 6.2-8.2"/><circle cx="4" cy="17.8" r="1.4"/><circle cx="20" cy="7.2" r="1.4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 17.5h13"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></symbol>
+  <symbol id="i-gem" viewBox="0 0 24 24"><path d="M5 9.5 9 5h6l4 4.5L12 20z" /><path d="M5 9.5h14M9 5l1 4.5L12 20M15 5l-1 4.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.5 6.5 15.5 12l-6 5.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5 10 17l8.5-9"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.4"/><path d="M8.8 10.5V8.2a3.2 3.2 0 0 1 6.4 0v2.3"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3.5c3.2 3 4.6 5.6 4.6 8.3a4.6 4.6 0 0 1-9.2 0c0-1.4.5-2.6 1.4-3.7.4 1.3 1 2.1 1.9 2.6-.2-2.6.6-4.9 1.3-7.2z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3.2 2"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4.5 9.5h3L12 6v12L7.5 14.5h-3z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.6a7.4 7.4 0 0 1 0 10.8"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.4-4.4-7.4-9.3A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.4 3.1C19.4 15.6 12 20 12 20z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4.6 2.3 4.8 5.2.7-3.8 3.7.9 5.2-4.6-2.5-4.6 2.5.9-5.2L4.5 10l5.2-.7z"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="14.5" r="5"/><path d="M8.5 9.8 6.6 4h10.8l-1.9 5.8"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3.5 6 13.5h5l-1 7 7-10h-5z"/></symbol>
+</svg>
+
+<!-- ================= ① 首页 ================= -->
+<div class="wrap">
+  <p class="cap">① <b>首页</b> 　继续学习 + 今日进度 + 阶段入口</p>
+  <div class="phone">
+    <div class="statusbar"><span>9:41</span><span class="sb-r">▮▮▮ ᯤ 🔋</span></div>
+
+    <div class="top">
+      <div class="ava">Y</div>
+      <div class="top-txt">
+        <b>早上好，学习者</b>
+        <span><i class="pill">LV.4</i> 阶段 2 · 基础生存英语</span>
+      </div>
+      <div class="gem"><svg width="15" height="15" viewBox="0 0 24 24" style="stroke:#4CC38A;fill:none;stroke-width:1.7;stroke-linejoin:round"><use href="#i-gem"/></svg>128</div>
+    </div>
+
+    <div class="body">
+      <div class="hero">
+        <div class="hero-lab">Continue</div>
+        <h3>接着第 8 关继续</h3>
+        <p>还剩 4 关走完这个阶段</p>
+        <div class="hero-row">
+          <button class="btn-go">开始闯关
+            <svg width="15" height="15" viewBox="0 0 24 24" style="stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><use href="#i-chev"/></svg>
+          </button>
+          <div class="hero-time">预计 6 分钟</div>
+        </div>
+      </div>
+
+      <div class="today">
+        <div class="today-top">
+          <div><b>今日目标</b><br><span>保持稳定节奏，比冲刺更重要</span></div>
+          <div class="today-num">22<s> / 30 分</s></div>
+        </div>
+        <div class="bar"><i style="width:73%"></i></div>
+      </div>
+
+      <div class="sec"><h2>学习阶段</h2><a>全部 ›</a></div>
+
+      <div class="stage s1">
+        <div class="st-no"><svg width="15" height="15" viewBox="0 0 24 24" style="stroke:#2B9668;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><use href="#i-check"/></svg></div>
+        <div class="st-mid"><b>阶段 1 · 零基础起步</b><span>A0 · 5 关 · 已通关</span></div>
+        <div class="st-right"><svg width="12" height="12" viewBox="0 0 24 24" style="fill:#E8B94A;stroke:none"><use href="#i-star"/></svg>14/15</div>
+      </div>
+
+      <div class="stage now s2">
+        <div class="st-no">2</div>
+        <div class="st-mid"><b>阶段 2 · 基础生存英语</b><span>A1–A2 · 8 关 · 进行中</span></div>
+        <div class="st-right"><b>4/8</b><span>关</span></div>
+      </div>
+
+      <div class="stage lock s3">
+        <div class="st-no"><svg width="13" height="13" viewBox="0 0 24 24" style="stroke:#B3C1B6;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><use href="#i-lock"/></svg></div>
+        <div class="st-mid"><b>阶段 3 · 出行实务</b><span>A2 · 5 关</span></div>
+        <div class="st-right">未解锁</div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab on"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg>首页<div class="dot"></div></div>
+      <div class="tab"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg>课程<div class="dot"></div></div>
+      <div class="tab"><svg viewBox="0 0 24 24"><use href="#i-book"/></svg>单词<div class="dot"></div></div>
+      <div class="tab"><svg viewBox="0 0 24 24"><use href="#i-target"/></svg>练习<div class="dot"></div></div>
+      <div class="tab"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg>我的<div class="dot"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ② 课程 ================= -->
+<div class="wrap">
+  <p class="cap">② <b>课程</b> 　只放学习阶段，不列具体词条</p>
+  <div class="phone">
+    <div class="statusbar"><span>9:41</span><span class="sb-r">▮▮▮ ᯤ 🔋</span></div>
+
+    <div class="body" style="padding-top:10px">
+      <div class="pagehead">
+        <h1>学习阶段</h1>
+        <p>从零到能用英语走完一趟行程，共 3 个阶段 18 关。</p>
+      </div>
+
+      <div class="scard s1">
+        <div class="scard-top"><span class="stag">阶段 1</span><span class="slvl">A0</span></div>
+        <h3>零基础起步</h3>
+        <p>字母、发音、第一句话、数字价格。学完敢开口。</p>
+        <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div class="scard-foot"><span>5 关 · 约 2 周</span><b style="display:flex;align-items:center;gap:3px"><svg width="11" height="11" viewBox="0 0 24 24" style="fill:#E8B94A;stroke:none"><use href="#i-star"/></svg>14/15</b></div>
+      </div>
+
+      <div class="scard s2">
+        <div class="scard-top"><span class="stag">阶段 2</span><span class="slvl">A1–A2</span></div>
+        <h3>基础生存英语</h3>
+        <p>问路、点餐、说时间、确认信息。日常一问一答够了。</p>
+        <div class="dots"><i class="on"></i><i class="on"></i><i class="now"></i><i></i><i></i></div>
+        <div class="scard-foot"><span>8 关 · 约 2 周</span><b>进行中 4/8</b></div>
+      </div>
+
+      <div class="scard off s3">
+        <div class="scard-top"><span class="stag">阶段 3</span><span class="slvl">A2</span></div>
+        <h3>出行实务</h3>
+        <p>机场、酒店、交通、购物、求助。全程自己办。</p>
+        <div class="dots"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="scard-foot"><span>5 关 · 约 2 周</span><b style="color:#A6B3A8">未解锁</b></div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg>首页<div class="dot"></div></div>
+      <div class="tab on"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg>课程<div class="dot"></div></div>
+      <div class="tab"><svg viewBox="0 0 24 24"><use href="#i-book"/></svg>单词<div class="dot"></div></div>
+      <div class="tab"><svg viewBox="0 0 24 24"><use href="#i-target"/></svg>练习<div class="dot"></div></div>
+      <div class="tab"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg>我的<div class="dot"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ③ 练习 ================= -->
+<div class="wrap">
+  <p class="cap">③ <b>练习</b> 　三条命 + 连击 + 柔和按钮</p>
+  <div class="phone">
+    <div class="statusbar"><span>9:41</span><span class="sb-r">▮▮▮ ᯤ 🔋</span></div>
+
+    <div class="body" style="display:flex;flex-direction:column;padding-top:10px">
+      <div class="qtop">
+        <div class="qclose"><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></div>
+        <div class="qbar"><i></i></div>
+        <div class="life">
+          <svg viewBox="0 0 24 24"><use href="#i-heart"/></svg>
+          <svg viewBox="0 0 24 24"><use href="#i-heart"/></svg>
+          <svg viewBox="0 0 24 24"><use href="#i-heart"/></svg>
+        </div>
+      </div>
+
+      <div class="qcard">
+        <div class="qtag">第 8 关 · 3 / 6</div>
+        <div class="qsent">Could you say that<br><u>more slowly</u>?</div>
+        <div class="qsay">
+          <svg viewBox="0 0 24 24"><use href="#i-sound"/></svg>听一遍
+        </div>
+      </div>
+
+      <div class="opts">
+        <div class="opt"><em>A</em>请你慢一点说。</div>
+        <div class="opt pick"><em>B</em>你能再说慢一点吗？</div>
+        <div class="opt"><em>C</em>你说得太小声了。</div>
+        <div class="opt"><em>D</em>请重复一遍。</div>
+      </div>
+
+      <div class="qfoot">
+        <div class="combo">
+          <u><svg viewBox="0 0 24 24"><use href="#i-flame"/></svg>连对 3 题</u>
+          <u><svg viewBox="0 0 24 24"><use href="#i-gem"/></svg>+12</u>
+        </div>
+        <button class="gbtn">检查</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ④ 我的 ================= -->
+<div class="wrap">
+  <p class="cap">④ <b>我的</b> 　等级 + 数据 + 徽章 + 主题</p>
+  <div class="phone">
+    <div class="statusbar"><span>9:41</span><span class="sb-r">▮▮▮ ᯤ 🔋</span></div>
+
+    <div class="body" style="padding-top:12px">
+      <div class="me">
+        <div class="me-top">
+          <div class="ava2">Y</div>
+          <div style="flex:1">
+            <b>学习者 · LV.4</b>
+            <span>阶段 2 进行中 · 已连胜 3 天</span>
+          </div>
+          <div class="gem" style="padding:6px 10px">128</div>
+        </div>
+        <div class="xp">
+          <div class="xp-bar"><i></i></div>
+          <p><span>距 LV.5 还差 360 经验</span><span>640 / 1000</span></p>
+        </div>
+      </div>
+
+      <div class="grid3">
+        <div class="stat"><b>52</b><span>累计分钟</span></div>
+        <div class="stat"><b>23</b><span>掌握单词</span></div>
+        <div class="stat"><b>3</b><span>连胜天数</span></div>
+      </div>
+
+      <div class="sec"><h2>成就徽章</h2><a>12 枚 ›</a></div>
+      <div class="badges">
+        <div class="badge"><i><svg viewBox="0 0 24 24"><use href="#i-medal"/></svg></i><span>首关通关</span></div>
+        <div class="badge"><i><svg viewBox="0 0 24 24"><use href="#i-flame"/></svg></i><span>连胜 3 天</span></div>
+        <div class="badge"><i><svg viewBox="0 0 24 24"><use href="#i-book"/></svg></i><span>百词斩</span></div>
+        <div class="badge"><i><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></i><span>满分一关</span></div>
+        <div class="badge off"><i><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></i><span>连胜 7 天</span></div>
+        <div class="badge off"><i><svg viewBox="0 0 24 24"><use href="#i-clock"/></svg></i><span>学习 10 小时</span></div>
+        <div class="badge off"><i><svg viewBox="0 0 24 24"><use href="#i-sound"/></svg></i><span>听力 100 句</span></div>
+        <div class="badge off"><i><svg viewBox="0 0 24 24"><use href="#i-target"/></svg></i><span>全关满分</span></div>
+      </div>
+
+      <div class="sec"><h2>外观</h2><a>设置 ›</a></div>
+      <div class="themes">
+        <div class="th on"><s style="background:linear-gradient(150deg,#FAFCF8,#E6F5EA)"></s>明亮</div>
+        <div class="th"><s style="background:linear-gradient(150deg,#232C26,#333F37)"></s>暗色</div>
+        <div class="th"><s style="background:linear-gradient(150deg,#F7F1E1,#EADFC4)"></s>护眼</div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg>首页<div class="dot"></div></div>
+      <div class="tab"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg>课程<div class="dot"></div></div>
+      <div class="tab"><svg viewBox="0 0 24 24"><use href="#i-book"/></svg>单词<div class="dot"></div></div>
+      <div class="tab"><svg viewBox="0 0 24 24"><use href="#i-target"/></svg>练习<div class="dot"></div></div>
+      <div class="tab on"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg>我的<div class="dot"></div></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
