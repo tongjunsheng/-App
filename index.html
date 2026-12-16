@@ -425,6 +425,20 @@
   .stageCard .stitle{font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
   .stageCard .stitle em{font-style:normal;font-size:11.5px;color:var(--dim);font-weight:400}
   .stageCard .sdesc{font-size:12.5px;color:var(--dim);line-height:1.7;margin:7px 0 0}
+  /* 路线总览的每一行 */
+  .roadRow{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+    padding:11px 2px;border:0;border-top:1px solid var(--line);background:none;
+    font-family:inherit;color:var(--txt);text-align:left;cursor:pointer}
+  .roadRow:first-of-type{border-top:0;margin-top:8px}
+  .roadRow .rn{flex:0 0 auto;width:23px;height:23px;border-radius:50%;background:var(--card2);
+    color:var(--dim);font-size:11.5px;display:flex;align-items:center;justify-content:center}
+  .roadRow.done .rn{background:rgba(47,190,109,.16);color:#2fbe6d}
+  .roadRow .rt2{flex:1 1 auto;min-width:0}
+  .roadRow .rt2 b{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .roadRow .rt2 span{display:block;font-size:11.5px;color:var(--dim);margin-top:2px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .roadRow .rp{flex:0 0 auto;font-size:11.5px;color:var(--dim)}
+  .roadRow .chev{flex:0 0 auto;color:var(--dim);font-size:14px}
   .stageHead{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;
     padding:0;color:var(--txt);font-family:inherit;text-align:left;cursor:pointer}
   .stageHead .st{flex:1;font-size:15px;font-weight:600;line-height:1.4}
@@ -4471,14 +4485,18 @@ const STAGE0 = [
 ];
 
 const STAGES = [
-  { id: 's0', no: 1, title: '零基础起步', lvl: 'A0 · 从第一个字母开始',
+  { id: 's0', no: 1, title: '零基础起步', lvl: 'A0 · 从第一个字母开始', week: '约 2 周',
+    can: '能开口打招呼、介绍自己、问价格和时间、听不清时救人场。这一步是「敢说」，还不是「能聊」。',
     desc: '字母怎么念、第一句怎么开口、数字时间价格、指着东西问、听不懂时的救命四句。'
-      + '学法：每课先点每句听三遍 → 跟读 → 做后面的题 → 错了的词会进错题本，第二天用「听音配对」和「拼写单词」过一遍。五课走完，能应付最简单的对话。', units: STAGE0 },
-  { id: 's1', no: 2, title: '基础生存英语', lvl: 'A1–A2 · 打地基',
+      + '学法：每课先点每句听三遍 → 跟读 → 做后面的题 → 错了的词会进错题本，第二天用「听音配对」和「拼写单词」过一遍。', units: STAGE0 },
+  { id: 's1', no: 2, title: '基础生存英语', lvl: 'A1–A2 · 打地基', week: '约 2 周',
+    can: '日常场景一问一答应付得来：问路、点餐、说时间、确认信息。',
     desc: '问候、介绍自己、时间数字、方向、基础问答，听懂简单提问。', units: COURSE },
-  { id: 's2', no: 3, title: '导游通用业务流程', lvl: 'A2–B1 · 带团主线',
+  { id: 's2', no: 3, title: '导游通用业务流程', lvl: 'A2–B1 · 带团主线', week: '约 3 周',
+    can: '能独立带完一趟团：接团、通知行程、安全提醒、车上讲解、安排吃住、收尾道别。',
     desc: '接团、行程通知、安全提醒、车上讲解、吃饭、住店、费用、道别——走完一趟标准带团流程的全部话术。', units: STAGE2 },
-  { id: 's3', no: 4, title: '出行实务英语', lvl: 'A2 · 走得住',
+  { id: 's3', no: 4, title: '出行实务英语', lvl: 'A2 · 走得住', week: '约 2 周',
+    can: '机场、酒店、交通、购物、突发求助，全程自己办，不用人陪。',
     desc: '机场、酒店、交通、购物、突发求助——游客真正会遇到的五件事。', units: STAGE3 }
 ];
 
@@ -4523,11 +4541,43 @@ function renderCourse(){
   const doneCount = units.filter(u => courseRec(u.id).best >= 0).length;
   const pct = Math.round(doneCount / Math.max(units.length, 1) * 100);
 
-  let html = '<div class="stageCard">'
-    + '<div class="stitle">英语学习路线 <em>' + units.length + ' 个单元</em></div>'
-    + '<p class="sdesc">点阶段标题折叠／展开；点下面「AI 更新课程」，会按你的错词给每个阶段补新单元。</p>'
-    + '<div class="prog"><i style="width:' + pct + '%"></i></div>'
-    + '<p class="sdesc" style="margin-top:8px">已学完 ' + doneCount + ' / ' + units.length + ' 个单元</p>'
+  // 第一次进来：自动展开第一个还没学完的阶段，别让人对着一堆折叠的标题发愣
+  if(!DB.conf.stageInit && stages.length){
+    let firstUn = stages.findIndex(s => (s.units || []).some(u => !(courseRec(u.id).best >= 0)));
+    if(firstUn < 0) firstUn = 0;
+    DB.conf.stageOpen = DB.conf.stageOpen || {};
+    DB.conf.stageOpen[stages[firstUn].id || ('st' + firstUn)] = true;
+    DB.conf.stageInit = true;
+    saveDB();
+  }
+
+  // 路线总览：一屏看全每个阶段学什么、学完能干什么、要多久
+  let road = '<div class="stageCard">'
+    + '<div class="stitle">学习路线 <em>' + stages.length + ' 个阶段 · ' + units.length + ' 课</em></div>'
+    + '<p class="sdesc">从零基础到能带团讲讲解。想从哪个阶段开始都行，点一行直接跳过去。</p>'
+    + '<div class="prog" style="margin:12px 0 4px"><i style="width:' + pct + '%"></i></div>'
+    + '<p class="sdesc" style="margin:6px 0 4px">已学完 ' + doneCount + ' / ' + units.length + ' 课</p>';
+  stages.forEach((s, si) => {
+    const su = s.units || [];
+    const sid = s.id || ('st' + si);
+    const stDone = su.filter(u => courseRec(u.id).best >= 0).length;
+    const allDone = su.length && stDone === su.length;
+    road += '<button class="roadRow' + (allDone ? ' done' : '') + '" data-act="jump" data-id="' + sid + '">'
+      + '<span class="rn">' + (allDone ? '✓' : (s.no || si + 1)) + '</span>'
+      + '<span class="rt2"><b>' + s.title + (s.online ? ' ☁️' : '') + '</b>'
+      + '<span>' + (s.lvl || '') + ' · ' + su.length + ' 课 · ' + (s.week || '') + '</span></span>'
+      + '<span class="rp">' + stDone + '/' + su.length + '</span>'
+      + '<span class="chev">›</span>'
+      + '</button>';
+  });
+  const anyOpen = stages.some((s, si) => (DB.conf.stageOpen || {})[s.id || ('st' + si)]);
+  road += '<button class="btn ghost" style="width:100%;margin-top:12px" data-act="alltoggle">'
+    + (anyOpen ? '全部收起' : '全部展开') + '</button>'
+    + '</div>';
+
+  let html = road + '<div class="stageCard">'
+    + '<div class="stitle">阶段详情 <em>点标题折叠／展开</em></div>'
+    + '<p class="sdesc">「AI 更新课程」会按你的错词给每个阶段补新单元（标 AI 的课），内置课不会动。</p>'
     + '</div>';
 
   stages.forEach((s, si) => {
@@ -4535,14 +4585,17 @@ function renderCourse(){
     const sid = s.id || ('st' + si);
     const stDone = su.filter(u => courseRec(u.id).best >= 0).length;
     const open = !!(DB.conf.stageOpen || {})[sid];
-    html += '<div class="stageCard">'
+    html += '<div class="stageCard" data-stage="' + sid + '">'
       + '<button class="stageHead' + (open ? ' open' : '') + '" data-act="toggle" data-id="' + sid + '">'
       + '<span class="st">阶段 ' + (s.no || si + 1) + ' · ' + s.title
       + '<em>' + (s.online ? '☁️ 在线 · ' : '') + (s.lvl || '') + '</em></span>'
       + '<span class="cnt">' + su.length + ' 课 · 已练 ' + stDone + '</span>'
       + '<span class="chev">▾</span>'
       + '</button>'
-      + (open ? ((s.desc ? '<p class="sdesc">' + s.desc + '</p>' : '') + '<div class="unitbox">') : '');
+      + (open ? ((s.can ? '<p class="sdesc" style="color:var(--txt)"><b>学完能干什么：</b>' + s.can + '</p>' : '')
+          + (s.desc ? '<p class="sdesc">' + s.desc + '</p>' : '')
+          + (s.week ? '<p class="sdesc">建议用时 ' + s.week + '，每天 15 分钟</p>' : '')
+          + '<div class="unitbox">') : '');
     if(open){
       for(const meta of su){
         const u = unitById(meta.id) || meta;
@@ -5000,6 +5053,26 @@ $('#courseBox').addEventListener('click', function(e){
     DB.conf.stageOpen[sid] = !DB.conf.stageOpen[sid];
     saveDB();
     renderCourse();
+  }
+  else if(act === 'jump'){
+    // 从路线总览点某阶段：展开它并滚到它的位置
+    DB.conf.stageOpen = DB.conf.stageOpen || {};
+    DB.conf.stageOpen[b.dataset.id] = true;
+    DB.conf.stageInit = true;
+    saveDB();
+    renderCourse();
+    const t = document.querySelector('[data-stage="' + b.dataset.id + '"]');
+    if(t) t.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  else if(act === 'alltoggle'){
+    const stages = allStages();
+    const anyOpen = stages.some((s, si) => (DB.conf.stageOpen || {})[s.id || ('st' + si)]);
+    DB.conf.stageOpen = {};
+    if(!anyOpen) stages.forEach((s, si) => { DB.conf.stageOpen[s.id || ('st' + si)] = true; });
+    DB.conf.stageInit = true;
+    saveDB();
+    renderCourse();
+    scrollMainTop();
   }
   else if(act === 'back'){ cuDetail = null; cQuiz = null; renderCourse(); scrollMainTop(); }
   else if(act === 'pull'){ pullCourses(); }
@@ -6805,7 +6878,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.9.9（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.10.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + (Cloud.logged() ? '已登录 ' + Cloud.st.email + '，词库与进度会自动同步到云端。'
         : '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。');
@@ -6819,7 +6892,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.9.9');
+  set('rvVer', 'v6.10.0');
   set('rvAccount', Cloud.logged() ? (Cloud.st.email || '已登录') : '未登录');
   set('accSub', Cloud.logged() ? '已开启云同步' : '登录后词库和进度跟着账号走');
 }
