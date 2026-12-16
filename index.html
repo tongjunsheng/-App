@@ -6550,7 +6550,9 @@ function renderAccount(){
       + '</div>'
       + '<div class="accBtns"><button class="btn primary" id="accUp">立即上传</button>'
       + '<button class="btn" id="accDown">从云端下载</button></div>'
-      + '<div class="accBtns" style="margin-top:10px"><button class="btn" id="accOut" style="color:#ff8b93">退出登录</button></div>'
+      + '<div style="text-align:center;margin-top:16px">'
+      + '<button id="accOut" style="background:none;border:0;color:#ff8b93;font-family:inherit;'
+      + 'font-size:13.5px;padding:8px 14px;cursor:pointer">退出登录</button></div>'
       + '<p class="accNote">词库和进度每改一次会自动上传（合并 1.5 秒内的多次改动）。换手机时登录同一个邮箱、点「从云端下载」就能接着学。下载会覆盖本机数据，覆盖前会自动留一份备份。</p>';
 
     $('#accUp').onclick = async e => {
