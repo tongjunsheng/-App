@@ -5,3 +5,10 @@ ios/
 .DS_Store
 _selftest.js
 tools/
+
+# 服务端运行时数据：用户数据库与密钥，绝不入库/上传
+server/data/
+*.db
+*.db-wal
+*.db-shm
+secret.key

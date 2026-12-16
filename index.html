@@ -388,6 +388,21 @@
   .pCatBar button{flex:0 0 auto;background:var(--card);border:1.5px solid var(--line);color:var(--txt);
     border-radius:999px;padding:7px 13px;font-size:12.5px;font-family:inherit;white-space:nowrap;cursor:pointer}
   .pCatBar button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+  /* 账号与云同步 */
+  .accField{margin:0 0 12px}
+  .accField label{display:block;font-size:12.5px;color:var(--dim);margin:0 0 6px}
+  .accField input{width:100%;box-sizing:border-box;background:var(--card2);border:1.5px solid var(--line);
+    border-radius:12px;padding:12px 13px;font-size:15px;color:var(--txt);font-family:inherit}
+  .accField input:focus{outline:none;border-color:var(--blue)}
+  .accBtns{display:flex;gap:10px;margin-top:4px}
+  .accBtns .btn{flex:1;min-width:0}
+  .accCard{background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}
+  .accCard .em{font-size:15px;font-weight:600;word-break:break-all}
+  .accCard .pl{display:inline-block;margin-left:8px;font-size:11.5px;padding:2px 8px;border-radius:999px;
+    background:rgba(91,140,255,.14);color:var(--blue);font-weight:600;vertical-align:2px}
+  .accLine{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);margin-top:9px}
+  .accLine b{color:var(--txt);font-weight:600}
+  .accNote{font-size:12px;color:var(--dim);line-height:1.7;margin:12px 0 0}
   .pTip{font-size:13px;color:var(--dim);line-height:1.7;margin:2px 0 12px}
   #practiceRow{display:flex;flex-direction:column;gap:10px}
   #practiceRow .btn{width:100%;min-width:0}
@@ -738,6 +753,16 @@
 
 <!-- 我的：列表入口，点进去是独立二级页（无底部导航） -->
   <section class="view" id="v-settings">
+    <div class="secTitle">账号</div>
+    <div class="rowList">
+      <button class="rowItem" data-set="setAccount">
+        <span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.4-3.6 4.1-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></span>
+        <span class="rt"><b>账号与云同步</b><span id="accSub">登录后词库和进度跟着账号走</span></span>
+        <span class="rv" id="rvAccount">未登录</span>
+        <span class="ra">›</span>
+      </button>
+    </div>
+
     <div class="secTitle">学习</div>
     <div class="rowList">
       <button class="rowItem" data-set="setLang">
@@ -805,6 +830,11 @@
 
   <!-- 设置项内容：点击上面某一行时搬进二级页显示，平时不渲染 -->
   <div id="setPanels">
+    <div class="panel" id="setAccount">
+      <h3>账号与云同步</h3>
+      <div id="accBox"></div>
+    </div>
+
     <div class="panel" id="setLang">
       <h3>学习语言</h3>
       <select id="langSel2"></select>
@@ -1813,6 +1843,8 @@ function saveDB(){
   saveTimer = setTimeout(() => {
     try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }
     catch(e){ toast('手机存储空间不足，备份一下再清理'); }
+    // 已登录时顺带推到云端（合并 1.5 秒内的多次保存）
+    if(window.__ysCloud) window.__ysCloud.afterSave();
   }, 120);
 }
 
@@ -3429,6 +3461,7 @@ function openSetPanel(pid, title){
   showSubHead(title);
   currentSub = 'set';
   returnPanel = { pid, title };
+  if(pid === 'setAccount') renderAccount();
 }
 
 function closeSub(){
@@ -6369,6 +6402,225 @@ function applyLang(code){
   toast('已切到' + langInfo(code).name);
 }
 
+/* ==================== 云同步（账号 + 词库进度） ==================== */
+const Cloud = {
+  K: 'dancika.cloud',
+  st: null,
+  _pushT: null,
+  pushing: false,
+  queued: false,
+  pulling: false,
+
+  init(){
+    let s = null;
+    try{ s = JSON.parse(localStorage.getItem(this.K) || 'null'); }catch(e){ s = null; }
+    this.st = s && typeof s === 'object' ? s : {};
+    if(!this.st.baseUrl) this.st.baseUrl = this.defaultBase();
+    if(!this.st.rev) this.st.rev = 0;
+    this.st.token = this.st.token || '';
+    this.st.email = this.st.email || '';
+  },
+  save(){
+    try{ localStorage.setItem(this.K, JSON.stringify(this.st)); }catch(e){}
+  },
+  // 从后端的静态托管打开时用同源；file:// 或 App 内打开时用可配置地址
+  defaultBase(){
+    if(location.protocol === 'http:' || location.protocol === 'https:') return location.origin;
+    return 'http://127.0.0.1:8787';
+  },
+  logged(){ return !!this.st.token; },
+  logout(silent){
+    this.st.token = ''; this.st.email = ''; this.st.rev = 0;
+    this.save();
+    if(!silent) toast('已退出登录，本机数据保留');
+    renderAccount(); renderSettings();
+  },
+
+  async api(path, opt){
+    opt = opt || {};
+    const base = String(this.st.baseUrl || '').replace(/\/+$/, '');
+    const headers = { 'Content-Type': 'application/json' };
+    if(this.st.token) headers.Authorization = 'Bearer ' + this.st.token;
+    const res = await fetch(base + path, {
+      method: opt.method || 'GET',
+      headers,
+      body: opt.body === undefined ? undefined : JSON.stringify(opt.body),
+      cache: 'no-store',
+    });
+    let data = null;
+    try{ data = await res.json(); }catch(e){ data = {}; }
+    return { code: res.status, data: data || {} };
+  },
+
+  async register(p){
+    const r = await this.api('/api/auth/register', { method: 'POST', body: p });
+    if(r.code === 201){ this.adopt(r.data); return { ok: true, first: true }; }
+    return { ok: false, msg: r.data.error || ('注册失败（' + r.code + '）') };
+  },
+  async login(p){
+    const r = await this.api('/api/auth/login', { method: 'POST', body: p });
+    if(r.code === 200){ this.adopt(r.data); return { ok: true }; }
+    return { ok: false, msg: r.data.error || ('登录失败（' + r.code + '）') };
+  },
+  adopt(data){
+    this.st.token = data.token || '';
+    this.st.email = (data.user && data.user.email) || '';
+    this.st.plan = (data.user && data.user.plan) || 'free';
+    this.st.rev = 0;
+    this.st.lastSync = 0;
+    this.save();
+  },
+
+  // 下载云端整包覆盖本地（覆盖前把本机数据另存一份备份）
+  async pull(){
+    this.pulling = true;
+    const r = await this.api('/api/sync');
+    this.pulling = false;
+    if(r.code === 401){ this.logout(true); return { ok: false, msg: '登录已失效，请重新登录' }; }
+    if(r.code !== 200) return { ok: false, msg: r.data.error || ('拉取失败（' + r.code + '）') };
+    this.st.rev = r.data.rev || 0;
+    this.save();
+    if(!r.data.payload) return { ok: true, empty: true };
+
+    const old = localStorage.getItem(LS_KEY) || '';
+    if(old) localStorage.setItem('dancika.v3.bak.' + Date.now(), old);
+    localStorage.setItem(LS_KEY, JSON.stringify(r.data.payload));
+    return { ok: true, replaced: true };
+  },
+
+  // 上传当前 DB 整包
+  async push(){
+    if(!this.logged()) return { ok: false, msg: '未登录' };
+    if(this.pushing){ this.queued = true; return { ok: false, msg: '正在上传' }; }
+    this.pushing = true;
+    let r;
+    try{
+      r = await this.api('/api/sync', { method: 'PUT', body: { baseRev: this.st.rev, payload: DB } });
+    }catch(e){
+      this.pushing = false;
+      return { ok: false, msg: '连不上服务器，检查地址和网络' };
+    }
+    this.pushing = false;
+    if(this.queued){ this.queued = false; setTimeout(() => this.push(), 300); }
+
+    if(r.code === 200){
+      this.st.rev = r.data.rev;
+      this.st.lastSync = Date.now();
+      this.save();
+      renderAccount();
+      return { ok: true, rev: r.data.rev };
+    }
+    if(r.code === 401){ this.logout(true); return { ok: false, msg: '登录已失效，请重新登录' }; }
+    if(r.code === 409){
+      this.st.rev = r.data.rev || 0;
+      this.save();
+      renderAccount();
+      return { ok: false, conflict: true, msg: '另一台设备也改过，先点「从云端下载」对齐' };
+    }
+    return { ok: false, msg: r.data.error || ('上传失败（' + r.code + '）') };
+  },
+
+  // saveDB 之后调用：1.5 秒内的多次保存合并成一次上传
+  afterSave(){
+    if(!this.logged() || this.pulling) return;
+    clearTimeout(this._pushT);
+    this._pushT = setTimeout(() => { this.push(); }, 1500);
+  },
+};
+window.__ysCloud = Cloud;
+
+function accEsc(s){
+  return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function renderAccount(){
+  const box = $('#accBox');
+  if(!box) return;
+  const c = Cloud;
+
+  if(c.logged()){
+    const t = c.st.lastSync ? new Date(c.st.lastSync).toLocaleString('zh-CN', { hour12: false }) : '还没同步过';
+    const planName = ({ free: '免费版', pro: '会员' })[c.st.plan] || '免费版';
+    box.innerHTML =
+      '<div class="accCard">'
+      + '<div class="em">' + accEsc(c.st.email) + '<span class="pl">' + planName + '</span></div>'
+      + '<div class="accLine"><span>云端版本</span><b>第 ' + (c.st.rev || 0) + ' 版</b></div>'
+      + '<div class="accLine"><span>上次同步</span><b>' + t + '</b></div>'
+      + '<div class="accLine"><span>本机词条</span><b>' + DB.words.length + ' 个</b></div>'
+      + '</div>'
+      + '<div class="accBtns"><button class="btn primary" id="accUp">立即上传</button>'
+      + '<button class="btn" id="accDown">从云端下载</button></div>'
+      + '<div class="accBtns" style="margin-top:10px"><button class="btn" id="accOut" style="color:#ff8b93">退出登录</button></div>'
+      + '<p class="accNote">词库和进度每改一次会自动上传（合并 1.5 秒内的多次改动）。换手机时登录同一个邮箱、点「从云端下载」就能接着学。下载会覆盖本机数据，覆盖前会自动留一份备份。</p>';
+
+    $('#accUp').onclick = async e => {
+      const b = e.currentTarget;
+      b.disabled = true; b.textContent = '上传中…';
+      const r = await Cloud.push();
+      b.disabled = false; b.textContent = '立即上传';
+      toast(r.ok ? ('已上传 · 第 ' + r.rev + ' 版') : r.msg);
+    };
+    $('#accDown').onclick = async e => {
+      const b = e.currentTarget;
+      if(!confirm('从云端下载会覆盖这台手机上的词库和进度，确定继续？')) return;
+      b.disabled = true; b.textContent = '下载中…';
+      const r = await Cloud.pull();
+      b.disabled = false; b.textContent = '从云端下载';
+      if(!r.ok){ toast(r.msg); return; }
+      if(r.empty){ toast('云端还没有数据，先点「立即上传」'); return; }
+      toast('已从云端恢复，正在重载');
+      setTimeout(() => location.reload(), 600);
+    };
+    $('#accOut').onclick = () => {
+      if(!confirm('退出后这台手机不再自动同步，本机数据会保留。确定退出？')) return;
+      Cloud.logout(false);
+    };
+    return;
+  }
+
+  box.innerHTML =
+    '<div class="accField"><label>服务器地址</label>'
+    + '<input id="accBase" type="url" inputmode="url" autocomplete="off" value="' + accEsc(c.st.baseUrl) + '"></div>'
+    + '<div class="accField"><label>邮箱</label>'
+    + '<input id="accMail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></div>'
+    + '<div class="accField"><label>密码（至少 8 位）</label>'
+    + '<input id="accPwd" type="password" autocomplete="current-password" placeholder="••••••••"></div>'
+    + '<div class="accBtns"><button class="btn primary" id="accLogin">登录</button>'
+    + '<button class="btn" id="accReg">注册</button></div>'
+    + '<p class="accNote">登录后词库和进度会同步到云端，换手机、重装 App 都不丢。服务器地址填跑着后端的那台电脑的地址；在电脑上从 localhost:8787 打开时不用改。</p>';
+
+  const read = () => ({
+    email: ($('#accMail').value || '').trim(),
+    password: $('#accPwd').value || '',
+  });
+  const putBase = () => {
+    const v = ($('#accBase').value || '').trim().replace(/\/+$/, '');
+    Cloud.st.baseUrl = v || Cloud.defaultBase();
+    Cloud.save();
+  };
+
+  const doAuth = async (kind, btn) => {
+    putBase();
+    const p = read();
+    if(!p.email){ toast('先填邮箱'); return; }
+    if(p.password.length < 8){ toast('密码至少 8 位'); return; }
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = '处理中…';
+    const r = kind === 'reg' ? await Cloud.register(p) : await Cloud.login(p);
+    btn.disabled = false; btn.textContent = old;
+    if(!r.ok){ toast(r.msg); return; }
+    renderAccount(); renderSettings();
+    if(r.first){
+      const up = await Cloud.push();
+      toast(up.ok ? '注册成功，本机词库已上传' : '注册成功，稍后点「立即上传」');
+    }else{
+      toast('登录成功');
+    }
+  };
+  $('#accLogin').onclick = e => doAuth('login', e.currentTarget);
+  $('#accReg').onclick = e => doAuth('reg', e.currentTarget);
+}
+
 function renderSettings(){
   renderVoiceSelect();
   renderLangSelects();
@@ -6385,9 +6637,10 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.9.7（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.9.8（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
-    + '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。';
+    + (Cloud.logged() ? '已登录 ' + Cloud.st.email + '，词库与进度会自动同步到云端。'
+        : '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。');
 
   // 列表行的当前值摘要
   const set = (id, txt) => { const el = $('#' + id); if(el) el.textContent = txt; };
@@ -6398,7 +6651,9 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.9.7');
+  set('rvVer', 'v6.9.8');
+  set('rvAccount', Cloud.logged() ? (Cloud.st.email || '已登录') : '未登录');
+  set('accSub', Cloud.logged() ? '已开启云同步' : '登录后词库和进度跟着账号走');
 }
 $('#themeSel').onchange = () => {
   DB.conf.theme = $('#themeSel').value;
@@ -6593,6 +6848,7 @@ document.addEventListener('mousedown', e => {
 }, true);
 
 /* ==================== 启动 ==================== */
+Cloud.init();
 loadDB();
 applyTheme();
 syncInputLang();
