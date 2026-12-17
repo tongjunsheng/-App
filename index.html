@@ -997,6 +997,66 @@
   .node.done + .node::before{opacity:1;
     background:linear-gradient(180deg,var(--cd),var(--c))}
 
+  /* ---------- 课程：闯关大树（消消乐式蜿蜒路线） ---------- */
+  .treeWrap{position:relative;margin:2px 0 8px}
+  .treeWrap::before{content:'';position:absolute;left:50%;top:6px;bottom:6px;width:120px;margin-left:-60px;
+    border-radius:80px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(76,195,138,0),rgba(76,195,138,.055) 14%,
+      rgba(91,155,243,.05) 42%,rgba(141,123,232,.05) 68%,rgba(240,166,74,.06) 88%,rgba(240,166,74,0));
+    filter:blur(10px)}
+  body.dark .treeWrap::before{opacity:.7}
+  .treeSvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+
+  .tS1{--c:var(--c1);--cb:var(--c1bg);--cd:var(--c1d)}
+  .tS2{--c:var(--c2);--cb:var(--c2bg);--cd:var(--c2d)}
+  .tS3{--c:var(--c3);--cb:var(--c3bg);--cd:var(--c3d)}
+  .tS4{--c:var(--c4);--cb:var(--c4bg);--cd:var(--c4d)}
+
+  .tFlag{position:absolute;left:0;right:0;transform:translateY(-50%);display:flex;justify-content:center;
+    pointer-events:none;z-index:3}
+  .tFlag i{display:inline-flex;align-items:center;gap:7px;max-width:92%;font-style:normal;
+    padding:5px 12px 5px 5px;border-radius:99px;background:var(--card);
+    border:1px solid var(--cb);box-shadow:var(--sh)}
+  .tFlag s{text-decoration:none;width:21px;height:21px;border-radius:8px;flex:0 0 21px;
+    display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;
+    color:#fff;letter-spacing:.3px;background:linear-gradient(150deg,var(--c),var(--cd))}
+  .tFlag b{font-size:12.5px;font-weight:600;color:var(--txt);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .tFlag u{text-decoration:none;font-size:10.5px;color:var(--dim);white-space:nowrap;
+    padding-left:7px;border-left:1px solid var(--line)}
+
+  .tn{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;padding:0;
+    background:none;border:0;font-family:inherit;cursor:pointer;
+    transition:transform .17s cubic-bezier(.34,1.5,.5,1);z-index:2}
+  .tn:active{transform:scale(.93)}
+  .tnDot{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:var(--card);border:2.5px solid var(--cb);color:var(--cd);
+    font-size:17px;font-weight:600;box-shadow:var(--sh)}
+  .tn.done .tnDot{background:linear-gradient(150deg,var(--c),var(--cd));border-color:transparent;color:#fff;
+    box-shadow:0 12px 22px -12px var(--cd)}
+  .tn.done .tnDot svg{width:25px;height:25px;stroke:#fff;fill:none;stroke-width:2.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  .tn.now .tnDot{background:var(--card);border-color:var(--c);color:var(--c);
+    animation:tnPulse 2.6s ease-in-out infinite}
+  .tn.now .tnDot::after{content:'';position:absolute;inset:-9px;border-radius:50%;
+    border:1.5px dashed var(--c);opacity:.5;animation:tnSpin 26s linear infinite}
+  @keyframes tnPulse{0%,100%{box-shadow:0 0 0 0 var(--cb)}50%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+  @keyframes tnSpin{to{transform:rotate(360deg)}}
+  .tnLbl{position:absolute;left:50%;top:100%;transform:translateX(-50%);width:118px;margin-top:4px;
+    font-size:10.5px;line-height:1.34;color:var(--dim);text-align:center;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tn.done .tnLbl,.tn.now .tnLbl{color:var(--txt);font-weight:600}
+  .tnGo{position:absolute;left:50%;top:-19px;transform:translateX(-50%);
+    font-size:9.5px;font-weight:700;color:#fff;letter-spacing:.5px;
+    background:linear-gradient(150deg,var(--c),var(--cd));padding:3px 10px;border-radius:99px;
+    box-shadow:0 6px 12px -7px var(--cd);white-space:nowrap}
+  .tnStar{position:absolute;right:-7px;top:-5px;display:flex;gap:1px;align-items:center;
+    background:var(--card);border-radius:99px;padding:2px 4px;box-shadow:0 3px 9px -4px rgba(0,0,0,.28)}
+  .tnStar i{width:8px;height:8px;background:#E1E8E1;
+    clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+  body.dark .tnStar i{background:#2C3350}
+  .tnStar i.on{background:#EFC24B}
+
   .aiCard{margin-top:2px;background:var(--card);border:1px solid var(--line);border-radius:20px;
     box-shadow:var(--sh);padding:0 16px;overflow:hidden}
   .aiCard summary{padding:14px 0;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--txt);
@@ -5149,80 +5209,73 @@ function renderCourse(){
   const doneCount = units.filter(u => courseRec(u.id).best >= 0).length;
   const pct = Math.round(doneCount / Math.max(units.length, 1) * 100);
 
-  // 第一次进来：自动展开第一个还没学完的阶段，别让人对着一堆折叠的标题发愣
-  if(!DB.conf.stageInit && stages.length){
-    let firstUn = stages.findIndex(s => (s.units || []).some(u => !(courseRec(u.id).best >= 0)));
-    if(firstUn < 0) firstUn = 0;
-    DB.conf.stageOpen = DB.conf.stageOpen || {};
-    DB.conf.stageOpen[stages[firstUn].id || ('st' + firstUn)] = true;
-    DB.conf.stageInit = true;
-    saveDB();
-  }
-
-  const anyOpen = stages.some((s, si) => (DB.conf.stageOpen || {})[s.id || ('st' + si)]);
+  // 排布：每关占一行，每个阶段前留一条旗标行；节点左右蛇形摆动
+  const GAP = 104, PADT = 52;
+  const rows = [];
+  let ri = 0, gi = 0;
+  stages.forEach((s, si) => {
+    rows.push({ k: 'f', s: s, si: si, r: ri }); ri += 0.72;
+    (s.units || []).forEach((meta, ui) => {
+      rows.push({ k: 'u', s: s, si: si, meta: meta, ui: ui, gi: gi, r: ri });
+      gi++; ri += 1;
+    });
+    ri += 0.26;
+  });
+  const treeH = Math.round(ri * GAP + PADT + 16);
 
   let html = '<div class="mapHead">'
-    + '<div class="mhTop"><div><b>学习地图</b><span>' + stages.length + ' 个章节 · ' + units.length + ' 关</span></div>'
+    + '<div class="mhTop"><div><b>成长大树</b><span>' + stages.length + ' 个阶段 · ' + units.length + ' 关 · 想学哪关点哪关</span></div>'
     + '<div class="mhPct">' + pct + '<s>%</s></div></div>'
     + '<div class="mhBar"><i style="width:' + pct + '%"></i></div>'
     + '<div class="mhFoot"><span>已通关 ' + doneCount + ' / ' + units.length + ' 关</span>'
-    + '<button data-act="alltoggle">' + (anyOpen ? '全部收起' : '全部展开') + '</button></div>'
+    + '<button data-act="alltoggle">回到当前关</button></div>'
     + '</div>';
 
   let seenCurrent = false;
 
-  stages.forEach((s, si) => {
-    const su = s.units || [];
-    const sid = s.id || ('st' + si);
-    const stDone = su.filter(u => courseRec(u.id).best >= 0).length;
-    const open = !!(DB.conf.stageOpen || {})[sid];
-    const ringP = su.length ? Math.round(stDone / su.length * 100) : 0;
-    html += '<div class="chap s' + ((si % 4) + 1) + '" data-stage="' + sid + '">'
-      + '<button class="chHead' + (open ? ' open' : '') + '" data-act="toggle" data-id="' + sid + '">'
-      + '<span class="chNo">' + ('0' + (s.no || si + 1)).slice(-2) + '</span>'
-      + '<span class="chT"><b>' + s.title + '</b>'
-      + '<em>' + (s.lvl || '') + ' · ' + su.length + ' 关' + (s.week ? ' · 约 ' + s.week : '')
-      + (s.online ? ' · 在线' : '') + '</em></span>'
-      + '<span class="chRing" style="--p:' + ringP + '%"><s>' + stDone + '/' + su.length + '</s></span>'
-      + '<span class="chev">▾</span>'
-      + '</button>';
-    if(open){
-      html += '<div class="chBody">';
-      if(s.can) html += '<p class="chCan"><b>学完能做到：</b>' + s.can + '</p>';
-      html += '<div class="path">';
-      su.forEach((meta, ui) => {
-        const u = unitById(meta.id) || meta;
-        const rec = courseRec(u.id);
-        const done = rec.best >= 0;
-        const total = (u.quiz && u.quiz.length) || (u.quizCount || 0);
-        const rate = done && total ? rec.best / total : 0;
-        const stars = rate >= 0.999 ? 3 : (rate >= 0.7 ? 2 : (done ? 1 : 0));
-        const state = done ? 'done' : (seenCurrent ? 'next' : 'now');
-        if(!done && !seenCurrent) seenCurrent = true;
-        const sub = done
-          ? ('最好 ' + rec.best + ' / ' + total + ' 题')
-          : (Array.isArray(u.sents) && u.sents.length
-              ? (u.sents.length + ' 句 · ' + total + ' 题')
-              : '点开下载');
-        const tags = [];
-        if(u.ai) tags.push('AI');
-        html += '<button class="node ' + state + '" data-act="open" data-id="' + u.id + '">'
-          + '<span class="nDot">'
-          + (done
-              ? '<svg viewBox="0 0 24 24"><path d="M5.5 12.5 10 17l8.5-9"/></svg>'
-              : (state === 'now' ? (ui + 1) : (ui + 1)))
-          + '</span>'
-          + '<span class="nMain"><b>' + u.title + (u.ai ? ' <i style="font-style:normal;font-size:9.5px;font-weight:600;color:var(--c3d);background:var(--c3bg);padding:1px 5px;border-radius:99px">AI</i>' : '') + '</b>'
-          + '<em>' + sub + '</em>'
-          + '<span class="nStars"><i class="' + (stars > 0 ? 'on' : '') + '"></i><i class="' + (stars > 1 ? 'on' : '') + '"></i><i class="' + (stars > 2 ? 'on' : '') + '"></i></span>'
-          + '</span>'
-          + '<span class="nGo">›</span>'
-          + '</button>';
-      });
-      html += '</div></div>';
+  html += '<div class="treeWrap" id="treeWrap" style="height:' + treeH + 'px">'
+    + '<svg class="treeSvg" id="treeSvg"></svg>';
+
+  rows.forEach(function(row){
+    const cls = 'tS' + ((row.si % 4) + 1);
+    const y = Math.round(PADT + row.r * GAP);
+
+    if(row.k === 'f'){
+      const su = row.s.units || [];
+      const stDone = su.filter(function(u){ return courseRec(u.id).best >= 0; }).length;
+      html += '<div class="tFlag ' + cls + '" style="top:' + y + 'px"><i>'
+        + '<s>' + ('0' + (row.s.no || row.si + 1)).slice(-2) + '</s>'
+        + '<b>' + esc(row.s.title) + '</b>'
+        + '<u>' + esc(row.s.lvl || '') + ' · ' + stDone + '/' + su.length + '</u>'
+        + '</i></div>';
+      return;
     }
-    html += '</div>';
+
+    const u = unitById(row.meta.id) || row.meta;
+    const rec = courseRec(u.id);
+    const done = rec.best >= 0;
+    const total = (u.quiz && u.quiz.length) || (u.quizCount || 0);
+    const rate = done && total ? rec.best / total : 0;
+    const stars = rate >= 0.999 ? 3 : (rate >= 0.7 ? 2 : (done ? 1 : 0));
+    const state = done ? 'done' : (seenCurrent ? 'next' : 'now');
+    if(!done && !seenCurrent) seenCurrent = true;
+    const x = 50 + Math.sin(row.gi * 0.68 + 2.2) * 30;
+
+    html += '<button class="tn ' + state + ' ' + cls + '" data-act="open" data-id="' + u.id + '"'
+      + ' data-st="' + state + '" data-si="' + row.si + '"'
+      + ' style="left:' + x.toFixed(2) + '%;top:' + y + 'px">'
+      + '<span class="tnDot">'
+      + (done ? '<svg viewBox="0 0 24 24"><path d="M5.5 12.5 10 17l8.5-9"/></svg>' : (row.ui + 1))
+      + '</span>'
+      + (done
+          ? '<span class="tnStar"><i class="' + (stars > 0 ? 'on' : '') + '"></i><i class="' + (stars > 1 ? 'on' : '') + '"></i><i class="' + (stars > 2 ? 'on' : '') + '"></i></span>'
+          : '')
+      + (state === 'now' ? '<span class="tnGo">开始</span>' : '')
+      + '<span class="tnLbl">' + esc(u.title) + '</span>'
+      + '</button>';
   });
+
+  html += '</div>';
 
   html += '<details class="aiCard"><summary><span>课程更新 · 让 AI 按我的进度补课</span></summary><div class="inr">'
     + '<p class="sub">按你的练习成绩和最常错的词，给<b>每个章节各补 2 关</b>（标 AI 的关）。内置课不会动，重生成会替换上一批 AI 课。</p>'
@@ -5237,6 +5290,75 @@ function renderCourse(){
     + '</details></div></details>';
 
   box.innerHTML = html;
+  requestAnimationFrame(function(){
+    requestAnimationFrame(drawTreePath);
+    watchTree();
+  });
+  setTimeout(function(){
+    const now = document.querySelector('#treeWrap .tn.now');
+    if(!now) return;
+    const r = now.getBoundingClientRect();
+    if(r.top < 90 || r.bottom > window.innerHeight - 110){
+      now.scrollIntoView({ block: 'center', behavior: 'auto' });
+    }
+  }, 120);
+}
+
+function drawTreePath(){
+  const wrap = $('#treeWrap'), svg = $('#treeSvg');
+  if(!wrap || !svg) return;
+  const W = Math.round(wrap.getBoundingClientRect().width);
+  const H = wrap.offsetHeight;
+  if(!W || !H) return;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+  svg.innerHTML = '';
+  const nodes = Array.prototype.slice.call(wrap.querySelectorAll('.tn'));
+  if(nodes.length < 2) return;
+  const pts = nodes.map(n => ({
+    x: n.offsetLeft + n.offsetWidth / 2,
+    y: n.offsetTop + n.offsetHeight / 2,
+    st: n.dataset.st,
+    si: parseInt(n.dataset.si, 10) || 0
+  }));
+  const cols = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
+  const NS = 'http://www.w3.org/2000/svg';
+  for(let i = 0; i < pts.length - 1; i++){
+    const a = pts[i], b = pts[i + 1];
+    const dy = b.y - a.y;
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', 'M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1)
+      + ' C' + a.x.toFixed(1) + ' ' + (a.y + dy * 0.55).toFixed(1)
+      + ', ' + b.x.toFixed(1) + ' ' + (b.y - dy * 0.55).toFixed(1)
+      + ', ' + b.x.toFixed(1) + ' ' + b.y.toFixed(1));
+    p.setAttribute('fill', 'none');
+    p.style.strokeLinecap = 'round';
+    if(a.st === 'done'){
+      p.style.stroke = cols[a.si % 4];
+      p.style.strokeWidth = '5';
+      p.style.opacity = '.8';
+    }else{
+      p.style.stroke = 'var(--dim)';
+      p.style.strokeWidth = '6.5';
+      p.style.strokeDasharray = '0.1 13';
+      p.style.opacity = '.32';
+    }
+    svg.appendChild(p);
+  }
+}
+
+function watchTree(){
+  const wrap = $('#treeWrap');
+  if(!wrap || typeof ResizeObserver === 'undefined') return;
+  let lastW = Math.round(wrap.getBoundingClientRect().width);
+  wrap._ro = new ResizeObserver(function(){
+    const w = Math.round(wrap.getBoundingClientRect().width);
+    if(Math.abs(w - lastW) < 2) return;
+    lastW = w;
+    drawTreePath();
+  });
+  wrap._ro.observe(wrap);
 }
 
 function baseCourseUrl(){
@@ -5507,6 +5629,7 @@ function renderUnit(id){
     + '<button class="btn primary" data-act="quiz" style="width:100%">开始练习</button></div>';
 
   box.innerHTML = html;
+  requestAnimationFrame(function(){ requestAnimationFrame(drawTreePath); });
 }
 
 function startQuiz(){
@@ -5667,14 +5790,9 @@ $('#courseBox').addEventListener('click', function(e){
     if(t) t.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
   else if(act === 'alltoggle'){
-    const stages = allStages();
-    const anyOpen = stages.some((s, si) => (DB.conf.stageOpen || {})[s.id || ('st' + si)]);
-    DB.conf.stageOpen = {};
-    if(!anyOpen) stages.forEach((s, si) => { DB.conf.stageOpen[s.id || ('st' + si)] = true; });
-    DB.conf.stageInit = true;
-    saveDB();
-    renderCourse();
-    scrollMainTop();
+    const target = document.querySelector('#treeWrap .tn.now') || document.querySelector('#treeWrap .tn');
+    if(target && target.scrollIntoView) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    else toast('已经全部通关了');
   }
   else if(act === 'back'){ cuDetail = null; cQuiz = null; renderCourse(); scrollMainTop(); }
   else if(act === 'pull'){ pullCourses(); }
@@ -7480,7 +7598,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.12.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.13.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + (Cloud.logged() ? '已登录 ' + Cloud.st.email + '，词库与进度会自动同步到云端。'
         : '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。');
@@ -7494,7 +7612,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.12.0');
+  set('rvVer', 'v6.13.0');
   set('rvAccount', Cloud.logged() ? (Cloud.st.email || '已登录') : '未登录');
   set('accSub', Cloud.logged() ? '已开启云同步' : '登录后词库和进度跟着账号走');
 }
