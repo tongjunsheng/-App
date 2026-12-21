@@ -1571,6 +1571,64 @@
     border-bottom:1px dashed rgba(224,177,85,.22);font-size:12.5px;color:rgba(251,239,216,.8)}
   #v-course .planRow:last-child{border-bottom:0}
   #v-course .planRow u{text-decoration:none;color:#E0B155;font-weight:800;flex:none;min-width:44px;font-size:11.5px}
+
+  /* 内容库的书本入口 */
+  #libList .bookCard{
+    display:flex !important;align-items:center;gap:14px;width:100%;
+    padding:20px 18px 20px 26px !important;
+    border:0;border-radius:22px;font-family:inherit;text-align:left;cursor:pointer;
+    color:#FFF6E3 !important;position:relative;overflow:hidden;
+    background:linear-gradient(145deg,#C6402F 0%,#A32E22 58%,#7E2118 100%) !important;
+    box-shadow:0 6px 0 #6E1C12,inset 0 0 0 2px rgba(255,214,150,.32),inset -12px 0 26px rgba(0,0,0,.20) !important;
+    min-height:0 !important;
+  }
+  #libList .bookCard::before{
+    content:'';position:absolute;left:0;top:0;bottom:0;width:15px;
+    background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(255,255,255,.07));
+    box-shadow:inset -1px 0 0 rgba(255,214,150,.28);
+  }
+  #libList .bookCard::after{
+    content:'';position:absolute;right:-46px;top:-56px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(224,177,85,.34),transparent 70%);
+  }
+  #libList .bookCard:active{transform:translateY(3px);
+    box-shadow:0 3px 0 #6E1C12,inset 0 0 0 2px rgba(255,214,150,.32) !important}
+  #libList .bookCard .bkCover{
+    width:52px;height:52px;border-radius:14px;display:grid;place-items:center;flex:none;z-index:1;
+    background:rgba(255,230,180,.16) !important;color:#FFE6B0 !important;
+    box-shadow:inset 0 0 0 1.5px rgba(255,230,180,.4);
+  }
+  #libList .bookCard .bkCover svg{width:27px;height:27px}
+  #libList .bookCard .bkTx{flex:1;min-width:0;z-index:1}
+  #libList .bookCard .bkTx s{display:block;text-decoration:none;font-size:9px;letter-spacing:.22em;
+    color:rgba(255,230,180,.78) !important;margin-bottom:4px}
+  #libList .bookCard .bkTx b{display:block;font-size:18px;font-weight:800;letter-spacing:.02em;
+    color:#FFF6E3 !important}
+  #libList .bookCard .bkTx em{display:block;font-style:normal;font-size:11.5px;
+    color:rgba(255,240,220,.72) !important;margin-top:5px}
+  #libList .bookCard .bkGo{
+    flex:none;font-size:11.5px;font-weight:800;color:#8E2A20 !important;z-index:1;
+    background:linear-gradient(180deg,#FFE9BE,#EFC983);padding:7px 11px;border-radius:11px;
+    box-shadow:0 3px 0 rgba(110,28,18,.55);
+  }
+  .bkHint{font-size:11.5px;color:var(--dim);line-height:1.7;margin:12px 4px 0}
+
+  #libCourseList .crsCard{
+    display:flex;align-items:center;gap:12px;width:100%;padding:13px 15px;margin-bottom:10px;
+    border:0;border-radius:18px;font-family:inherit;text-align:left;cursor:pointer;
+    background:linear-gradient(180deg,#FFFDF8,#FBEED6);color:var(--ink);
+    box-shadow:0 4px 0 rgba(180,140,90,.34),inset 0 0 0 2px rgba(200,160,110,.18);
+  }
+  #libCourseList .crsCard:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(180,140,90,.34)}
+  #libCourseList .crsIc{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;
+    background:rgba(192,57,43,.09);color:#A32E22}
+  #libCourseList .crsIc svg{width:20px;height:20px}
+  #libCourseList .crsTx{flex:1;min-width:0}
+  #libCourseList .crsTx b{display:block;font-size:14.5px;font-weight:700}
+  #libCourseList .crsTx s{display:block;text-decoration:none;font-size:11.5px;color:var(--dim);margin-top:3px}
+  #libCourseList .crsGo{font-size:11.5px;font-weight:800;color:#A32E22;flex:none}
+  #libCourseList .crsEmpty{font-size:12px;color:var(--dim);line-height:1.8;
+    padding:16px;border-radius:16px;background:rgba(200,160,110,.10);margin-top:18px;text-align:center}
   body.game section.subPage{
     background:radial-gradient(120% 70% at 50% -10%,#FFF7E8 0%,#FBEED8 48%,#F5E4C8 100%);
   }
@@ -1645,12 +1703,22 @@
   <!-- 内容库：列表入口，点进去是独立二级页（无底部导航） -->
   <section class="view" id="v-library">
     <div class="rowList" id="libList">
-      <button class="rowItem" data-open="words">
-        <span class="ri"><svg viewBox="0 0 24 24"><path d="M4 5.5h6v14H4zM14 5.5h6v14h-6z"/><path d="M4 9.5h6M14 9.5h6"/></svg></span>
-        <span class="rt"><b>我的词库</b><span>导入词表 · 内置词包 · 在线词库</span></span>
-        <span class="rv" id="libWordsCnt"></span>
-        <span class="ra">›</span>
+      <button class="rowItem bookCard" data-open="course">
+        <span class="bkCover">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.5 5.2c2.6-.9 5.2-.9 7.5.6 2.3-1.5 4.9-1.5 7.5-.6v13.2c-2.6-.9-5.2-.9-7.5.6-2.3-1.5-4.9-1.5-7.5-.6z"/>
+            <path d="M12 5.8v13.2"/>
+          </svg>
+        </span>
+        <span class="bkTx">
+          <s>MY GUIDE COURSE</s>
+          <b>我的导游课程</b>
+          <em>按景点分章 · 三级英文 · 跟读与脱稿</em>
+        </span>
+        <span class="bkGo">翻开 ›</span>
       </button>
+      <p class="bkHint">上传一篇导游词，AI 会自动拆章、拆句、生成三级英文讲解，再从这里翻开逐关学。</p>
+      <div id="libCourseList"></div>
     </div>
   </section>
 
@@ -1710,6 +1778,16 @@
 
     <div class="secTitle">学习</div>
     <div class="rowList">
+      <button class="rowItem" data-open="script">
+        <span class="ri"><svg viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><path d="M8 12h7M8 15.5h5"/></svg></span>
+        <span class="rt"><b>课程添加</b><span>上传导游词，AI 分析成带团英语课程</span></span>
+        <span class="ra">›</span>
+      </button>
+      <button class="rowItem" data-open="words">
+        <span class="ri"><svg viewBox="0 0 24 24"><path d="M4 5.5h6v14H4zM14 5.5h6v14h-6z"/><path d="M4 9.5h6M14 9.5h6"/></svg></span>
+        <span class="rt"><b>我的词库</b><span>AI 生成的词、短语和例句</span></span>
+        <span class="ra">›</span>
+      </button>
       <button class="rowItem" data-set="setLang">
         <span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c4.8 4.8 4.8 12.2 0 17"/><path d="M12 3.5c-4.8 4.8-4.8 12.2 0 17"/></svg></span>
         <span class="rt"><b>学习语言</b></span>
@@ -4374,7 +4452,7 @@ if(navWrap && navThumb){
 
 /* ==================== 二级页面（无底部导航） ==================== */
 let currentSub = null, returnPanel = null;
-const SUB_TITLES = {gen:'AI 生成', words:'我的词库', course:'课程', favs:'收藏与生成历史', art:'文章翻译', script:'导入讲稿'};
+const SUB_TITLES = {gen:'AI 生成', words:'我的词库', course:'我的导游课程', favs:'收藏与生成历史', art:'文章翻译', script:'课程添加'};
 
 function showSubHead(title){
   const t = $('#subTitle'); if(t) t.textContent = title || '';
@@ -4442,7 +4520,36 @@ function closeSub(){
 
 if($('#subBack')) $('#subBack').onclick = closeSub;
 
+function renderLibCourses(){
+  const box = $('#libCourseList');
+  if(!box) return;
+  const list = Array.isArray(DB.conf.scripts) ? DB.conf.scripts : [];
+  if(!list.length){
+    box.innerHTML = '<div class="crsEmpty">还没有课程。去「我的 → 课程添加」上传一份导游词。</div>';
+    return;
+  }
+  let h = '<div class="secTitle" style="margin:22px 2px 10px">已生成的课程</div>';
+  list.forEach(function(sc){
+    let sn = 0;
+    (sc.chapters || []).forEach(function(c){ sn += (c.sents || []).length; });
+    h += '<button class="crsCard" data-cid="' + esc(sc.id) + '">'
+      + '<span class="crsIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+      + '<path d="M4.5 5.2c2.6-.9 5.2-.9 7.5.6 2.3-1.5 4.9-1.5 7.5-.6v13.2c-2.6-.9-5.2-.9-7.5.6-2.3-1.5-4.9-1.5-7.5-.6z"/><path d="M12 5.8v13.2"/></svg></span>'
+      + '<span class="crsTx"><b>' + esc(sc.name || '未命名课程') + '</b>'
+      + '<s>' + (sc.chapters || []).length + ' 章 · ' + sn + ' 句</s></span>'
+      + '<span class="crsGo">翻开 ›</span></button>';
+  });
+  box.innerHTML = h;
+  Array.prototype.forEach.call(box.querySelectorAll('.crsCard'), function(b){
+    b.onclick = function(){
+      cuDetail = null; cuStage = 'ps-' + b.getAttribute('data-cid');
+      window.__lvAll = false;
+      openSub('course');
+    };
+  });
+}
 function updateLibList(){
+  if(typeof renderLibCourses === 'function') renderLibCourses();
   const c = $('#libWordsCnt');
   if(c) c.textContent = DB.words.length + ' 词';
   const ac = $('#libArtCnt');
@@ -4465,6 +4572,10 @@ $$('#libList .rowItem').forEach(b => {
 });
 
 $$('#v-settings .rowItem').forEach(b => {
+  if(b.dataset.open){
+    b.onclick = () => openSub(b.dataset.open);
+    return;
+  }
   b.onclick = () => {
     const id = b.dataset.set;
     const name = b.querySelector('.rt b').textContent;
@@ -7989,10 +8100,23 @@ function scProg(pct, txt, isErr){
 function scPickHtml(){
   const st = scStateGet();
   return '<div class="panel">'
-    + '<h3 style="margin:0 0 6px">导入讲稿 <span class="badge gray">中文 → 中英课程</span></h3>'
+    + '<h3 style="margin:0 0 6px">课程添加 · 导游词分析 <span class="badge gray">中文 → 带团英语课程</span></h3>'
     + '<p class="sub" style="margin:0">把中文导游词放进来，自动分章、拆成好记的短句，生成初学者 / 进阶 / 带团三档英文，核对后存成你的个人课程。</p>'
     + '<div class="scFlow"><span class="on">原文</span><span>分章</span><span>翻译</span><span>核对</span><span>练习</span></div>'
     + '</div>'
+    + '<details class="aiCard"><summary><span>AI 会按这八步处理你的导游词</span></summary><div class="inr">'
+    + '<p class="sub" style="margin:0 0 8px;line-height:1.9">'
+    + '① 提取全文，清掉页眉页脚页码<br>'
+    + '② 识别景点与讲解主题<br>'
+    + '③ 按游览顺序分章<br>'
+    + '④ 抽出人名、年代、建筑名与专业术语<br>'
+    + '⑤ 拆成一句一个意思的短句<br>'
+    + '⑥ 生成初学者 / 进阶 / 带团三档英文<br>'
+    + '⑦ 关键词、短语与游客问答<br>'
+    + '⑧ 逐句跟读 → 整段脱稿'
+    + '</p>'
+    + '<p class="sub" style="margin:0">前六步这次都会跑；⑦⑧ 跟着课程一起生成，在「翻开」后的对应章节里练。</p>'
+    + '</div></details>'
     + '<div class="panel">'
     + '<p class="lbl">课程名称</p>'
     + '<input class="inp" id="scName" placeholder="如：故宫中轴线讲解" value="' + esc(st.name) + '" autocapitalize="none" autocorrect="off" spellcheck="false">'
@@ -9468,7 +9592,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.17.3（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.17.4（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + (Cloud.logged() ? '已登录 ' + Cloud.st.email + '，词库与进度会自动同步到云端。'
         : '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。');
@@ -9482,7 +9606,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.17.3');
+  set('rvVer', 'v6.17.4');
   set('rvAccount', Cloud.logged() ? (Cloud.st.email || '已登录') : '未登录');
   set('accSub', Cloud.logged() ? '已开启云同步' : '登录后词库和进度跟着账号走');
 }
