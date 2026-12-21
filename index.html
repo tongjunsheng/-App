@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>译学</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1318,6 +1318,7 @@
   body.onCourse .subHead b{color:#F4EDE1;font-weight:500}
   body.onCourse .subHead .back i{color:#F3DDAE}
 </style>
+<link href="tour/beijing.css" rel="stylesheet">
 </head>
 <body>
 
@@ -1341,6 +1342,7 @@
 
   <!-- 练习首页 -->
   <section class="view on" id="v-practice">
+    <div id="tourHome"></div>
     <div class="hero">
       <div class="hero-lab">Continue</div>
       <h3 id="pHeroT">今天练 5 分钟</h3>
@@ -1352,12 +1354,12 @@
     </div>
     <div class="today">
       <div class="today-top">
-        <div><b>今日目标</b><br><em>保持节奏，比冲刺更重要</em></div>
+        <div><b>单词练习目标</b><br><em>保持节奏，比冲刺更重要</em></div>
         <div class="today-num" id="pTodayNum">0<s> / 20 题</s></div>
       </div>
       <div class="bar2"><i id="pTodayBar" style="width:0%"></i></div>
     </div>
-    <div class="sec2"><h2>选一种练法</h2></div>
+    <div class="sec2"><h2>单词与句子</h2></div>
     <div class="pHome">
       <button class="pCard" id="pMatchBtn" data-p="match">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg></div>
@@ -1387,6 +1389,7 @@
 
   <!-- 内容库：列表入口，点进去是独立二级页（无底部导航） -->
   <section class="view" id="v-library">
+    <div id="tourShelf"></div>
     <div class="rowList" id="libList">
       <button class="rowItem" data-open="gen">
         <span class="ri"><svg viewBox="0 0 24 24"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18l-1.8-5.4L4.5 10.8 10.2 9 12 3.5Z"/></svg></span>
@@ -1421,6 +1424,7 @@
 
   <!-- 进度 -->
   <section class="view" id="v-stats">
+    <div id="tourStats"></div>
     <div class="grid">
       <div class="stat"><div class="n" id="sTotal">0</div><div class="l">词库总量</div></div>
       <div class="stat"><div class="n" id="sLearned">0</div><div class="l">已开课</div></div>
@@ -1448,6 +1452,7 @@
 
 <!-- 我的：列表入口，点进去是独立二级页（无底部导航） -->
   <section class="view" id="v-settings">
+    <div id="tourSettings"></div>
     <div class="me">
       <div class="me-top">
         <div class="ava2">学</div>
@@ -1553,7 +1558,7 @@
     <div class="panel" id="setTheme">
       <h3>外观</h3>
       <select id="themeSel">
-        <option value="adv">奇幻冒险（默认）</option>
+        <option value="jade">北京之旅（默认）</option><option value="adv">奇幻冒险</option>
         <option value="light">白色</option>
         <option value="dark">暗色系</option>
         <option value="eye">护眼模式</option>
@@ -2401,7 +2406,7 @@ const DEFAULT_CONF = {
   // 在线词库目录（指向仓库里 packs 文件夹的公开地址，结尾不要带斜杠）
   packBase: '',
   // 外观：light = 浅色极简（视频同款，宽卡 + 堆叠），dark = 深色翻牌
-  theme: 'adv',
+  theme: 'jade', themeMig: 4,
   // 生存英语各单元练习成绩
   course: {},
   // 在线课程：目录地址 / 拉到的阶段 / 已下载的单元内容 / 上次结果提示
@@ -2538,8 +2543,9 @@ function loadDB(){
       DB.conf  = Object.assign({}, DEFAULT_CONF, s.conf || {});
       DB.conf.wrongIds = Array.isArray(DB.conf.wrongIds) ? DB.conf.wrongIds.slice() : [];
       // v6.5.0：白色 / 暗色系 / 护眼模式三套主题可选，老数据统一落在 light
-      DB.conf.theme = ['adv','light','dark','eye'].includes(DB.conf.theme) ? DB.conf.theme : 'adv';
-      if(DB.conf.themeMig !== 3){ DB.conf.theme = 'adv'; DB.conf.themeMig = 3; }
+      DB.conf.theme = ['adv','light','dark','eye','jade'].includes(DB.conf.theme) ? DB.conf.theme : 'jade';
+      if(s.conf?.themeMig !== 4 && DB.conf.theme === 'adv') DB.conf.theme = 'jade';
+      DB.conf.themeMig = 4;
       DB.gen   = s.gen && typeof s.gen === 'object'
         ? { items: s.gen.items || [], favs: s.gen.favs || [], hist: s.gen.hist || [], sents: s.gen.sents || [] }
         : { items: [], favs: [], hist: [], sents: [] };
@@ -3300,7 +3306,7 @@ function renderTop(){
   const hi = h < 5 ? '夜深了' : h < 11 ? '早上好' : h < 13 ? '中午好' : h < 18 ? '下午好' : '晚上好';
   const lv = 1 + Math.floor(s.allCount / 60);
   const set = (sel, v) => { const e = $(sel); if(e) e.textContent = v; };
-  set('#tbHi', hi);
+  set('#tbHi', hi + (curTheme()==='jade' ? '，导游！' : ''));
   set('#tbLv', 'LV.' + lv);
   set('#tbStage', curStageName());
   set('#tbGem', s.allRight);
@@ -3330,6 +3336,7 @@ function renderTop(){
 }
 
 function renderPracticeHome(){
+  window.YiTour?.refresh();
   renderTop();
   const map = { match: '#pStatMatch', textmatch: '#pStatText', sent: '#pStatSent' };
   const sentN = sentPoolLang().length;
@@ -5462,9 +5469,9 @@ function renderCourse(){
   const reached = stages.filter(s => (s.units || []).some(u => courseRec(u.id).best >= 0)).length;
 
   let html = '<div class="wmHead">'
-    + '<s>THE WORLD OF LINGO</s>'
-    + '<div class="wmHt"><h2>世界地图</h2><div class="wmPct">' + pct + '<s>%</s></div></div>'
-    + '<p>已踏足 ' + reached + ' / ' + stages.length + ' 片土地 · 想学哪片点哪片</p>'
+    + '<s>LINGO · LEARNING JOURNEY</s>'
+    + '<div class="wmHt"><h2>学习地图</h2><div class="wmPct">' + pct + '<s>%</s></div></div>'
+    + '<p>已探索 ' + reached + ' / ' + stages.length + ' 个章节 · 点击地标选课</p>'
     + '<div class="wmBar"><i style="width:' + pct + '%"></i></div>'
     + '</div>';
 
@@ -6218,11 +6225,11 @@ function loadNext(){
 }
 
 /* ---------- 外观：白色 / 暗色系 / 护眼模式（只换配色，结构完全一致） ---------- */
-const THEMES = { adv:'奇幻冒险', light:'白色', dark:'暗色系', eye:'护眼模式' };
-const THEME_BG = { adv:'#08131F', light:'#ffffff', dark:'#0f1220', eye:'#eef3e8' };
+const THEMES = { jade:'北京之旅', adv:'奇幻冒险', light:'白色', dark:'暗色系', eye:'护眼模式' };
+const THEME_BG = { jade:'#f4f8f7', adv:'#08131F', light:'#ffffff', dark:'#0f1220', eye:'#eef3e8' };
 function curTheme(){
   const t = DB.conf && DB.conf.theme;
-  return THEMES[t] ? t : 'adv';
+  return THEMES[t] ? t : 'jade';
 }
 function isLight(){ return true; }
 function sysDark(){
@@ -6232,7 +6239,7 @@ function sysDark(){
 function applyTheme(){
   const t = curTheme();
   DB.conf.theme = t;
-  document.body.classList.remove('light','dark','eye','adv');
+  document.body.classList.remove('light','dark','eye','adv','jade');
   document.body.classList.add(t);
   const bgc = THEME_BG[t];
   document.documentElement.style.background = bgc;
@@ -7606,7 +7613,8 @@ function renderStats(){
 }
 
 $('#exportBtn').onclick = () => {
-  const blob = new Blob([JSON.stringify(DB)], { type: 'application/json' });
+  const backup = {...DB, conf:{...DB.conf, llmKey:'', ttsKey:''}, tour:window.YiTour?.backup()};
+  const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
   const a = document.createElement('a');
   const d = new Date();
   a.href = URL.createObjectURL(blob);
@@ -7626,7 +7634,10 @@ $('#backupFile').onchange = async (e) => {
     DB.words = s.words;
     DB.logs = Array.isArray(s.logs) ? s.logs : [];
     DB.seq = s.seq || (DB.words.reduce((m, w) => Math.max(m, w.id || 0), 0) + 1);
-    DB.conf = Object.assign({}, DEFAULT_CONF, s.conf || {});
+    DB.conf = Object.assign({}, DEFAULT_CONF, s.conf || {}, {llmKey:DB.conf.llmKey,ttsKey:DB.conf.ttsKey});
+    if(Array.isArray(s.arts)) DB.arts = s.arts;
+    if(s.tour) window.YiTour?.restore(s.tour);
+    applyTheme();
     if(!Array.isArray(DB.conf.wrongIds)) DB.conf.wrongIds = [];
     // 备份里若带了 AI 生成的内容（收藏 / 历史 / 拼句素材 / 预览），一并恢复
     if(s.gen && typeof s.gen === 'object'){
@@ -7934,7 +7945,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.14.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.15.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + (Cloud.logged() ? '已登录 ' + Cloud.st.email + '，词库与进度会自动同步到云端。'
         : '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。');
@@ -7948,7 +7959,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.14.0');
+  set('rvVer', 'v6.15.0');
   set('rvAccount', Cloud.logged() ? (Cloud.st.email || '已登录') : '未登录');
   set('accSub', Cloud.logged() ? '已开启云同步' : '登录后词库和进度跟着账号走');
 }
@@ -8174,6 +8185,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
+<script src="tour/lessons.js"></script>
+<script src="tour/reader.js"></script>
+<script src="tour/guide.js"></script>
 </body>
 </html>
 
