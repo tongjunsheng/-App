@@ -1353,6 +1353,39 @@
 .scLibA .scRm{color:#D08C77}
 #v-script .scSent textarea{min-height:38px}
 #v-script textarea.scAuto{min-height:38px}
+.rtSum{display:flex;gap:10px;margin:14px 0 0}
+.rtSum span{flex:1;text-align:center;padding:10px 4px;border-radius:14px;border:1px solid rgba(216,182,122,.22);background:rgba(216,182,122,.06);font-size:11px;color:rgba(244,237,225,.55);letter-spacing:.5px}
+.rtSum b{display:block;font-size:19px;color:#F3DDAE;font-weight:600;margin-bottom:2px}
+.rtReview{width:100%;margin-top:12px;text-align:left;border:1px solid rgba(216,182,122,.42);border-radius:16px;background:linear-gradient(135deg,rgba(216,182,122,.16),rgba(216,182,122,.05));padding:13px 14px;color:#F4EDE1}
+.rtReview b{display:block;font-size:13.5px;color:#F3DDAE;margin-bottom:3px}
+.rtReview s{font-size:11.5px;color:rgba(244,237,225,.6);text-decoration:none}
+.rtStep{margin-top:12px;border:1px solid rgba(216,182,122,.16);border-radius:18px;background:rgba(14,32,51,.72);overflow:hidden}
+.rtStep.on{border-color:rgba(216,182,122,.34)}
+.rtHead{width:100%;display:flex;align-items:center;gap:11px;background:none;border:none;padding:14px;color:#F4EDE1;text-align:left}
+.rtMark{flex:0 0 34px;height:34px;border-radius:11px;border:1px solid rgba(216,182,122,.4);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:14px;color:#F3DDAE}
+.rtStep.on .rtMark{background:rgba(216,182,122,.16)}
+.rtT{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rtT b{font-size:14.5px;letter-spacing:.5px}
+.rtT s{font-size:11px;color:rgba(244,237,225,.5);text-decoration:none}
+.rtPct{font-size:12px;color:#D8B67A;letter-spacing:.5px}
+.rtBar{height:3px;background:rgba(255,255,255,.05)}
+.rtBar i{display:block;height:100%;background:linear-gradient(90deg,#C09A5E,#F3DDAE);transition:width .3s}
+.rtList{padding:6px 10px 12px}
+.rtLv{width:100%;display:flex;align-items:center;gap:10px;background:none;border:none;border-top:1px solid rgba(216,182,122,.1);padding:11px 2px;color:#F4EDE1;text-align:left}
+.rtLv:first-child{border-top:none}
+.rtNo{flex:0 0 24px;height:24px;border-radius:8px;border:1px solid rgba(216,182,122,.25);display:flex;align-items:center;justify-content:center;font-size:11px;color:rgba(244,237,225,.6)}
+.rtLv.done .rtNo{border-color:rgba(216,182,122,.6);color:#F3DDAE}
+.rtLvT{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rtLvT b{font-size:13.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rtLvT s{font-size:10.5px;color:rgba(244,237,225,.45);text-decoration:none}
+.rtGo{color:rgba(244,237,225,.35);font-size:16px}
+.rtBlind{width:100%;margin-bottom:10px;padding:9px;border-radius:12px;border:1px dashed rgba(216,182,122,.4);background:rgba(216,182,122,.06);color:#F3DDAE;font-size:12px}
+#courseBox.blind .sent .st{cursor:pointer}
+#courseBox.blind .sent .se{filter:blur(7px);opacity:.55;transition:filter .22s ease,opacity .22s ease}
+#courseBox.blind .sent.on .se{filter:none;opacity:1}
+.rtAi{width:100%;margin-top:12px;text-align:left;border:1px dashed rgba(216,182,122,.4);border-radius:16px;background:rgba(216,182,122,.05);padding:13px 14px;color:#F4EDE1}
+.rtAi b{display:block;font-size:13px;color:#F3DDAE;margin-bottom:3px}
+.rtAi s{font-size:11.5px;color:rgba(244,237,225,.55);text-decoration:none;line-height:1.5}
 </style>
 </head>
 <body>
@@ -5619,6 +5652,7 @@ function renderStage(){
   const s = stages.find(x => x.id === cuStage);
   if(!s){ cuStage = null; renderCourse(); return; }
   const i = stages.indexOf(s);
+  if(s.personal) return renderRoute(s, i);
   const su = s.units || [];
   const dn = su.filter(u => courseRec(u.id).best >= 0).length;
   const pct = su.length ? Math.round(dn / su.length * 100) : 0;
@@ -5681,6 +5715,122 @@ function renderStage(){
   if(firstUndone){
     html += '<button class="rgCta" data-act="open" data-id="' + esc(firstUndone.id) + '">'
       + (dn ? ('继续第 ' + (firstUndone.no || 1) + ' 关') : '从这里开始') + '</button>';
+  }
+
+  $('#courseBox').innerHTML = html;
+}
+
+/* ---------- 讲稿学习路线（关键词 → 短句 → 表达 → 完整讲解 → 生活英语） ---------- */
+const SC_STEPS = [
+  { key: 'w', name: '关键词', sub: '先记住景点名和专业词', mark: 'Ⅰ' },
+  { key: 's', name: '短句', sub: '一句一个意思，先能开口', mark: 'Ⅱ' },
+  { key: 'e', name: '常用表达', sub: '现场最常用的那几句', mark: 'Ⅲ' },
+  { key: 'f', name: '完整讲解', sub: '整段串起来，练到脱稿', mark: 'Ⅳ' },
+  { key: 'l', name: '生活英语', sub: '辅助 · 问路 点餐 购物 交通', mark: '附' }
+];
+function rtDays(a, b){
+  if(!a) return 0;
+  const d1 = new Date(String(a).slice(0, 10) + 'T00:00:00').getTime();
+  const d2 = new Date(String(b).slice(0, 10) + 'T00:00:00').getTime();
+  if(isNaN(d1) || isNaN(d2)) return 0;
+  return Math.max(0, Math.round((d2 - d1) / 86400000));
+}
+function rtNeedReview(u, today){
+  const rec = courseRec(u.id);
+  if(!(typeof rec.best === 'number' && rec.best >= 0)) return false;
+  const total = (u.quiz || []).length || 1;
+  if(rec.best / total < 0.75) return true;
+  if((rec.wrong || []).length) return true;
+  return !!(rec.ts && rtDays(rec.ts, today) >= 2);
+}
+function renderRoute(s, i){
+  const units = (s.units || []).map(function(m){ return unitById(m.id) || m; });
+  const today = todayStr();
+  let done = 0, weak = 0, due = 0;
+  const review = [];
+  units.forEach(function(u){
+    const rec = courseRec(u.id);
+    if(rec.best >= 0){
+      done++;
+      const total = (u.quiz || []).length || 1;
+      if(rec.best === 0 || (rec.wrong || []).length >= 2) weak++;
+      if(rtNeedReview(u, today)){ due++; review.push(u); }
+    }
+  });
+  const pct = units.length ? Math.round(done / units.length * 100) : 0;
+  const firstUndone = units.find(function(u){ const b = courseRec(u.id).best; return !(typeof b === 'number' && b >= 0); }) || null;
+  const curKey = firstUndone ? firstUndone.step : 'f';
+
+  let html = '<div class="rgHero">'
+    + '<button class="rgBack" data-act="backstage">‹ 世界地图</button>'
+    + '<div class="rgInfo">'
+    + '<s>YOUR ROUTE · 学习路线</s>'
+    + '<h2>' + esc(s.title) + '</h2>'
+    + '<em>' + units.length + ' 课 · 关键词 → 短句 → 表达 → 整段讲解</em>'
+    + '<div class="rgProg"><span>' + done + ' / ' + units.length + '</span>'
+    + '<div class="bar"><i style="width:' + pct + '%"></i></div><span>' + pct + '%</span></div>'
+    + '</div></div>';
+
+  html += '<div class="rtSum">'
+    + '<span><b>' + done + '</b>已学</span>'
+    + '<span><b>' + due + '</b>待复习</span>'
+    + '<span><b>' + weak + '</b>还不熟</span>'
+    + '</div>';
+
+  const hasKw = units.some(function(u){ return u.step === 'w'; });
+  if(!hasKw){
+    html += '<button class="rtAi" data-act="aiwords" data-id="' + esc(String(s.id).replace(/^ps-/, '')) + '">'
+      + '<b>还没有关键词卡</b><s>' + ((DB.conf.llmKey || '').trim() ? '点这里让 AI 挑 14–20 个关键词' : '在设置里配好 API Key 后可以自动生成，或在术语表里补几条') + '</s></button>';
+  }
+
+  if(review.length){
+    html += '<button class="rtReview" data-act="open" data-id="' + esc(review[0].id) + '">'
+      + '<b>该复习了</b><s>' + review.length + ' 课要过一遍 · 从「' + esc(review[0].title) + '」开始</s></button>';
+  }
+
+  SC_STEPS.forEach(function(st){
+    const list = units.filter(function(u){ return u.step === st.key; });
+    if(!list.length) return;
+    const dn = list.filter(function(u){ return courseRec(u.id).best >= 0; }).length;
+    const o = (DB.conf.rtOpen || {})[s.id + st.key];
+    const open = (o === undefined) ? (curKey === st.key) : !!o;
+    html += '<div class="rtStep' + (open ? ' on' : '') + '">'
+      + '<button class="rtHead" data-act="rtstep" data-sid="' + esc(s.id) + '" data-step="' + st.key + '">'
+      + '<span class="rtMark">' + st.mark + '</span>'
+      + '<span class="rtT"><b>' + st.name + '</b><s>' + st.sub + '</s></span>'
+      + '<span class="rtPct">' + dn + '/' + list.length + '</span>'
+      + '</button>'
+      + '<div class="rtBar"><i style="width:' + (list.length ? Math.round(dn / list.length * 100) : 0) + '%"></i></div>';
+    if(open){
+      html += '<div class="rtList">';
+      list.forEach(function(u, k){
+        const rec = courseRec(u.id);
+        const ok = rec.best >= 0;
+        const total = (u.quiz || []).length || 1;
+        const rate = ok ? rec.best / total : 0;
+        const st2 = rate >= 0.999 ? 3 : (rate >= 0.7 ? 2 : (ok ? 1 : 0));
+        const need = ok && rtNeedReview(u, today);
+        html += '<button class="rtLv' + (ok ? ' done' : '') + '" data-act="open" data-id="' + esc(u.id) + '">'
+          + '<span class="rtNo">' + (k + 1) + '</span>'
+          + '<span class="rtLvT"><b>' + esc(u.title) + '</b><s>' + (u.sents || []).length + ' 句 · ' + (u.quiz || []).length + ' 题'
+          + (need ? ' · 该复习' : '') + '</s></span>'
+          + (ok ? ('<span class="rgStars"><i class="' + (st2 > 0 ? 'on' : '') + '"></i><i class="' + (st2 > 1 ? 'on' : '') + '"></i><i class="' + (st2 > 2 ? 'on' : '') + '"></i></span>') : '<span class="rtGo">›</span>')
+          + '</button>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+
+  html += '<div class="rgYield">'
+    + '<span><b>' + units.reduce(function(a, u){ return a + (u.words || []).length; }, 0) + '</b>单词</span>'
+    + '<span><b>' + units.reduce(function(a, u){ return a + (u.sents || []).length; }, 0) + '</b>句型</span>'
+    + '<span><b>' + done + '</b>已学课</span>'
+    + '</div>';
+
+  if(firstUndone){
+    html += '<button class="rgCta" data-act="open" data-id="' + esc(firstUndone.id) + '">'
+      + (done ? ('继续第 ' + (firstUndone.no || 1) + ' 课') : '开始第一课') + '</button>';
   }
 
   $('#courseBox').innerHTML = html;
@@ -5993,21 +6143,35 @@ function renderUnit(id){
     + '<p class="sub" style="margin:0">' + u.goal + '</p>'
     + '<div class="core">' + u.core.map(c => '<span>' + c + '</span>').join('') + '</div></div>';
 
-  html += '<div class="panel"><h3>核心句型 <span class="badge gray">点右侧听发音</span></h3>';
-  html += u.sents.map(([en, zh], i) =>
-    '<div class="sent"><div class="st"><div class="se">' + esc(en) + '</div><div class="sc">' + zh + '</div></div>'
-    + '<button class="sp" data-act="say" data-text="' + esc(en) + '"><svg class="spkIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.6L12 5.6v12.8L7.6 14.5H4z"/><path d="M15.6 9.2a3.9 3.9 0 0 1 0 5.6"/></svg></button></div>').join('');
-  html += '</div>';
+  if(u.step === 'w'){
+    html += '<div class="panel"><h3>关键词卡 <span class="badge gray">点一下听发音</span></h3>'
+      + '<div class="wordgrid">'
+      + u.words.map(([w, m]) => '<button class="wchip" data-act="say" data-text="' + esc(w) + '"><b>' + esc(w) + '</b><span>' + m + '</span></button>').join('')
+      + '</div>'
+      + '<button class="btn" data-act="import" style="width:100%;margin-top:12px">把这课的词加进词库</button>'
+      + '</div>';
+  }else{
+    html += '<div class="panel"><h3>核心句型 <span class="badge gray">点右侧听发音</span></h3>';
+    if(u.step === 'f'){
+      html += '<button class="rtBlind" data-act="blind">脱稿模式 · 先遮住英文，练不看稿</button>';
+    }
+    html += u.sents.map(([en, zh], i) =>
+      '<div class="sent"><div class="st" data-act="reveal"><div class="se">' + esc(en) + '</div><div class="sc">' + zh + '</div></div>'
+      + '<button class="sp" data-act="say" data-text="' + esc(en) + '"><svg class="spkIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.6L12 5.6v12.8L7.6 14.5H4z"/><path d="M15.6 9.2a3.9 3.9 0 0 1 0 5.6"/></svg></button></div>').join('');
+    html += '</div>';
 
-  html += '<div class="panel"><h3>关键词汇 <span class="badge gray">点一下听发音</span></h3>'
-    + '<div class="wordgrid">'
-    + u.words.map(([w, m]) => '<button class="wchip" data-act="say" data-text="' + esc(w) + '"><b>' + esc(w) + '</b><span>' + m + '</span></button>').join('')
-    + '</div>'
-    + '<button class="btn" data-act="import" style="width:100%;margin-top:12px">➕ 把这课的词加进词库</button>'
-    + '</div>';
+    if((u.words || []).length){
+      html += '<div class="panel"><h3>关键词汇 <span class="badge gray">点一下听发音</span></h3>'
+        + '<div class="wordgrid">'
+        + u.words.map(([w, m]) => '<button class="wchip" data-act="say" data-text="' + esc(w) + '"><b>' + esc(w) + '</b><span>' + m + '</span></button>').join('')
+        + '</div>'
+        + '<button class="btn" data-act="import" style="width:100%;margin-top:12px">把这课的词加进词库</button>'
+        + '</div>';
+    }
+  }
 
   html += '<div class="panel"><h3>小测 <span class="badge gray">' + u.quiz.length + ' 题</span></h3>'
-    + '<p class="sub">选择题选中文，填空题写英文。答错的题下次会先出现。</p>'
+    + '<p class="sub">' + (u.step === 'w' ? '看中文选英文词。' : '选择题选中文，填空题写英文。') + '答错的题下次会先出现。</p>'
     + '<button class="btn primary" data-act="quiz" style="width:100%">开始练习</button></div>';
 
   box.innerHTML = html;
@@ -6177,6 +6341,25 @@ $('#courseBox').addEventListener('click', function(e){
     const target = document.querySelector('#treeWrap .tn.now') || document.querySelector('#treeWrap .tn');
     if(target && target.scrollIntoView) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
     else toast('已经全部通关了');
+  }
+  else if(act === 'rtstep'){
+    DB.conf.rtOpen = DB.conf.rtOpen || {};
+    const k = b.dataset.sid + b.dataset.step;
+    const stepEl = b.closest('.rtStep');
+    const wasOpen = !!(stepEl && stepEl.classList.contains('on'));
+    DB.conf.rtOpen[k] = !wasOpen;
+    saveDB();
+    renderCourse();
+  }
+  else if(act === 'aiwords'){ scAIWords(b.dataset.id); }
+  else if(act === 'blind'){
+    const on = document.querySelector('#courseBox').classList.toggle('blind');
+    b.textContent = on ? '显示英文' : '脱稿模式 · 先遮住英文，练不看稿';
+  }
+  else if(act === 'reveal'){
+    if(!document.querySelector('#courseBox').classList.contains('blind')) return;
+    const p = b.closest('.sent');
+    if(p) p.classList.toggle('on');
   }
   else if(act === 'back'){ cuDetail = null; cQuiz = null; renderCourse(); scrollMainTop(); }
   else if(act === 'pull'){ pullCourses(); }
@@ -7536,10 +7719,10 @@ function scPickHtml(){
     + '<textarea id="scTerms" class="scAuto" style="min-height:64px" placeholder="午门 | Meridian Gate&#10;祈年殿 | Hall of Prayer for Good Harvests" autocapitalize="none" autocorrect="off" spellcheck="false">' + esc(st.termsText) + '</textarea>'
     + '<p class="lbl">讲稿内容</p>'
     + '<div class="split">'
-    + '<label class="btn" id="scPickFile">选择 PDF / TXT<input type="file" id="scFile" accept=".pdf,.txt,application/pdf,text/plain" style="display:none"></label>'
+    + '<label class="btn" id="scPickFile">选择文件<input type="file" id="scFile" accept=".pdf,.docx,.txt,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none"></label>'
     + '<button class="btn ghost" id="scClear">清空文字</button>'
     + '</div>'
-    + '<p class="scHint">支持 PDF（≤' + SC_MAX_PAGES + ' 页 / ' + SC_MAX_MB + 'MB，优先取文字层）和 .txt。文件只在本机读取，不会上传。</p>'
+    + '<p class="scHint">支持 Word(.docx)、PDF（≤' + SC_MAX_PAGES + ' 页 / ' + SC_MAX_MB + 'MB）、.txt。文件只在本机读取，不会上传。</p>'
     + '<textarea id="scText" class="scAuto" style="min-height:170px;margin-top:8px" placeholder="也可以直接把讲稿粘贴到这里…">' + esc(st.text) + '</textarea>'
     + '<div class="scProgWrap" id="scProgWrap" style="display:none"><div class="scProg"><i id="scProg"></i></div><p class="scHint" id="scProgTxt"></p></div>'
     + '<div class="split" style="margin-top:12px"><button class="btn primary" id="scSplit">整理并分章</button>'
@@ -7637,6 +7820,47 @@ async function scTidy(){
     else if(msg === 'KEY_BAD') scProg(0, 'API Key 无效，检查设置', true);
     else if(msg === 'NO_MONEY') scProg(0, '接口额度不足或太频繁', true);
     else scProg(0, 'AI 整理失败：' + msg.slice(0, 80) + '（可以用本地「整理并分章」）', true);
+  }finally{
+    scBusy = false;
+  }
+}
+async function scAIWords(sid){
+  const sc = (DB.conf.scripts || []).find(function(x){ return x.id === sid; });
+  if(!sc) return;
+  if(!(DB.conf.llmKey || '').trim()){ toast('先去「我的 → 设置 → AI 接口」填好 API Key'); return; }
+  if(scBusy) return;
+  scBusy = true;
+  toast('AI 正在挑关键词…');
+  try{
+    const all = (sc.chapters || []).map(function(c){
+      return (c.sents || []).map(function(x){ return x.zh || ''; }).join('；');
+    }).join('\n').slice(0, 6000);
+    const terms = (sc.terms || []).map(function(pr){ return pr[0] + ' | ' + pr[1]; }).join('\n');
+    const user = '从下面的中文导游词里挑出 14–20 个最值得先学的关键词（景点名、建筑名、朝代年代、专业词），给出对应英文。\n'
+      + '只输出 JSON：{"words":[{"zh":"中文","en":"English"}]}\n'
+      + '规则：英文用景点官方通用译名；不挑虚词；不重复；按重要性排序。\n'
+      + (terms ? ('已有术语，沿用这些译法：\n' + terms + '\n') : '')
+      + '\n原文：\n' + all;
+    const res = await callLLM('你是英语导游词的关键词整理助手，只输出 JSON 对象，不要解释。', user, { temp: 0.3, max: 1400, timeout: 60000 });
+    const o = scPickObj(res);
+    if(!o || !Array.isArray(o.words)) throw new Error('模型没按 JSON 返回');
+    const got = o.words.map(function(w){
+      return [String((w && w.zh) || '').trim(), String((w && w.en) || '').trim()];
+    }).filter(function(pr){ return pr[0] && pr[1]; });
+    if(got.length < 3) throw new Error('生成的关键词太少');
+    sc.terms = sc.terms || [];
+    const seen = {};
+    sc.terms.forEach(function(pr){ seen[pr[0]] = 1; });
+    let added = 0;
+    got.forEach(function(pr){ if(!seen[pr[0]]){ sc.terms.push(pr); seen[pr[0]] = 1; added++; } });
+    saveDB();
+    toast('加了 ' + added + ' 个关键词');
+    renderCourse();
+  }catch(e){
+    const msg = String((e && e.message) || e);
+    if(msg === 'NO_KEY') toast('还没配置 API Key');
+    else if(msg === 'KEY_BAD') toast('API Key 无效，检查设置');
+    else toast('生成失败：' + msg.slice(0, 40));
   }finally{
     scBusy = false;
   }
@@ -7761,6 +7985,70 @@ async function scReadPdf(file){
   }
   return all;
 }
+async function scZipEntry(buf, wantName){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  const min = Math.max(0, buf.byteLength - 66000);
+  for(let i = buf.byteLength - 22; i >= min; i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error('这个文件不是有效的 Word（docx）');
+  const n = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder('utf-8');
+  for(let k = 0; k < n; k++){
+    if(off + 46 > buf.byteLength) break;
+    if(dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true);
+    const compSize = dv.getUint32(off + 20, true);
+    const nameLen = dv.getUint16(off + 28, true);
+    const extraLen = dv.getUint16(off + 30, true);
+    const cmtLen = dv.getUint16(off + 32, true);
+    const localOff = dv.getUint32(off + 42, true);
+    const name = dec.decode(u8.subarray(off + 46, off + 46 + nameLen));
+    if(name === wantName){
+      const lNameLen = dv.getUint16(localOff + 26, true);
+      const lExtraLen = dv.getUint16(localOff + 28, true);
+      const start = localOff + 30 + lNameLen + lExtraLen;
+      const data = u8.subarray(start, start + compSize);
+      if(method === 0) return dec.decode(data);
+      if(typeof DecompressionStream === 'undefined'){
+        throw new Error('这台设备不支持直接解压 Word。请用 Word 另存为 PDF，或把文字复制粘贴进来。');
+      }
+      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      const out = await new Response(stream).arrayBuffer();
+      return dec.decode(out);
+    }
+    off += 46 + nameLen + extraLen + cmtLen;
+  }
+  return null;
+}
+function scDocxXmlToText(xml){
+  const dec = function(x){
+    return x.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  };
+  return xml.split(/<\/w:p>/).map(function(p){
+    const parts = [];
+    const re = /<w:t[^>]*>([\s\S]*?)<\/w:t>/g;
+    let m;
+    while((m = re.exec(p))) parts.push(m[1]);
+    if(!parts.length && /<w:tab\/>/.test(p)) return '';
+    return dec(parts.join(''));
+  }).join('\n');
+}
+async function scReadDocx(file){
+  const buf = await file.arrayBuffer();
+  scProg(35, '正在解开 Word 文档…');
+  const xml = await scZipEntry(buf, 'word/document.xml');
+  if(!xml) throw new Error('这个 Word 里没找到正文（可能是老式 .doc 改了后缀）。请另存为 .docx 或 PDF。');
+  scProg(70, '正在提取文字…');
+  const text = scDocxXmlToText(xml);
+  if(text.replace(/\s/g, '').length < 20){
+    throw new Error('这个 Word 没读到文字（正文可能是图片）。请把文字复制粘贴进来。');
+  }
+  return text;
+}
 async function scOnFile(file){
   if(!file) return;
   if(file.size > SC_MAX_MB * 1024 * 1024){ toast('文件超过 ' + SC_MAX_MB + 'MB 了'); return; }
@@ -7771,6 +8059,8 @@ async function scOnFile(file){
   try{
     let text = '';
     if(/\.pdf$/i.test(file.name) || file.type === 'application/pdf') text = await scReadPdf(file);
+    else if(/\.docx$/i.test(file.name) || /wordprocessingml/.test(file.type || '')) text = await scReadDocx(file);
+    else if(/\.doc$/i.test(file.name)) throw new Error('老版 .doc 打不开，请用 Word 另存为 .docx 或 PDF。');
     else text = await file.text();
     st.text = String(text || '').trim();
     if($('#scText')) $('#scText').value = st.text;
@@ -8020,63 +8310,194 @@ async function scRunAI(){
 }
 
 /* ---------- 保存为个人课程 ---------- */
-function scChapterQuiz(ch){
-  const pool = (ch.sents || []).filter(function(x){ return x && String(x.zh || '').trim() && (x.s || x.t); });
+/* ---------- 生活英语（辅助内容，固定包） ---------- */
+const LIFE_PACKS = [
+  { key: 'road', title: '问路 · Asking the Way', sents: [
+    ['Excuse me, how do I get to the subway station?', '打扰一下，地铁站怎么走？'],
+    ['Go straight and turn left at the second crossing.', '一直往前走，第二个路口左转。'],
+    ['Is it far from here?', '离这儿远吗？'],
+    ['It takes about ten minutes on foot.', '走路大概十分钟。'],
+    ['Could you show me on the map?', '能在地图上指给我看吗？'],
+    ['Sorry, I think I am lost.', '不好意思，我好像迷路了。']
+  ], words: [['subway station', '地铁站'], ['crossing', '路口'], ['on foot', '步行'], ['lost', '迷路的']] },
+  { key: 'food', title: '点餐 · Ordering Food', sents: [
+    ['A table for two, please.', '两位，谢谢。'],
+    ['Could I see the menu?', '可以看一下菜单吗？'],
+    ['What do you recommend?', '你们有什么推荐的？'],
+    ['I would like this one, not spicy.', '我要这个，不要辣。'],
+    ['Could we have the bill, please?', '麻烦买单。'],
+    ['Can I pay by card?', '可以刷卡吗？']
+  ], words: [['menu', '菜单'], ['recommend', '推荐'], ['spicy', '辣的'], ['the bill', '账单']] },
+  { key: 'shop', title: '购物 · Shopping', sents: [
+    ['How much is this?', '这个多少钱？'],
+    ['Do you have a bigger size?', '有大一号的吗？'],
+    ['Can I try it on?', '可以试穿吗？'],
+    ['It is a little too expensive.', '有点太贵了。'],
+    ['I will take it.', '这个我要了。'],
+    ['Do you accept mobile payment?', '可以手机支付吗？']
+  ], words: [['size', '尺码'], ['try on', '试穿'], ['expensive', '贵的'], ['take it', '买下']] },
+  { key: 'trans', title: '交通 · Getting Around', sents: [
+    ['Where can I get a taxi?', '在哪儿能打到车？'],
+    ['How long does it take to the airport?', '到机场要多久？'],
+    ['Which line goes downtown?', '哪条线到市中心？'],
+    ['Please stop at the next station.', '下一站请停一下。'],
+    ['Is this seat taken?', '这个位子有人吗？'],
+    ['I need to get off here.', '我在这儿下车。']
+  ], words: [['taxi', '出租车'], ['airport', '机场'], ['downtown', '市中心'], ['get off', '下车']] }
+];
+
+function scChunk(arr, n){
+  const out = [];
+  for(let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
+  return out;
+}
+function scQuizFromList(list, seed, rev){
+  const pool = (list || []).filter(function(x){ return x && x.en && x.zh; });
   if(pool.length < 2) return [];
   const out = [];
-  for(let i = 0; i < Math.min(5, pool.length); i++){
+  const n = Math.min(6, pool.length);
+  for(let i = 0; i < n; i++){
     const p = pool[i];
-    const en = String(p.t || p.s || '').trim(), zh = String(p.zh || '').trim();
-    if(!en) continue;
+    const right = rev ? p.en : p.zh;
     const others = pool.filter(function(x){ return x !== p; })
-      .map(function(x){ return String(x.zh || '').trim(); })
-      .filter(function(z){ return z && z !== zh; });
-    if(others.length < 2) continue;
-    const opts = [zh, others[0], others[others.length > 1 ? 1 : 0]];
-    const rot = en.length % 3;
+      .map(function(x){ return rev ? x.en : x.zh; })
+      .filter(function(z){ return z && z !== right; });
+    if(!others.length) continue;
+    if(!rev && i % 3 === 2 && p.en.split(/\s+/).length >= 3){
+      out.push({ type: 'fill', q: p.zh, a: p.en, say: p.en });
+      continue;
+    }
+    const opts = [right].concat(others.slice(0, 2));
+    const rot = (p.en.length + (seed || 0)) % opts.length;
     const sh = opts.slice(rot).concat(opts.slice(0, rot));
-    out.push({ type: 'choice', q: en, say: en, a: sh.indexOf(zh), opts: sh });
+    out.push({ type: 'choice', q: rev ? p.zh : p.en, say: p.en, a: sh.indexOf(right), opts: sh });
   }
   return out;
 }
-function scChapterWords(ch, terms){
-  const all = (ch.sents || []).map(function(x){ return String(x.zh || ''); }).join(' ');
-  return (terms || []).filter(function(pr){ return pr[0] && all.indexOf(pr[0]) >= 0; })
-    .slice(0, 8).map(function(pr){ return [pr[1], pr[0]]; });
+function scUnitSents(ch, onlyEn){
+  return (ch.sents || []).filter(function(x){
+    return x && String(x.zh || '').trim() && (String(x.s || '').trim() || String(x.t || '').trim());
+  });
 }
+const SC_EXPR_RE = /(请|大家|注意|跟紧|这边|欢迎|结束|出发|集合|稍等|谢谢|跟着我|小心|排队|上车|下车|洗手间|拍照|自由活动|时间|集合点|往前走|回头看|抬头|跟我来)/;
+
+function scBuildUnits(sc){
+  const chapters = sc.chapters || [];
+  const terms = (sc.terms || []).filter(function(pr){ return pr && pr[0] && pr[1]; });
+  const units = [];
+  let no = 0;
+
+  /* 1 关键词：术语表优先，其次 AI 补的词 */
+  const allZh = chapters.map(function(c){ return (c.sents || []).map(function(x){ return x.zh || ''; }).join(' '); }).join(' ');
+  let kw = terms.filter(function(pr){ return allZh.indexOf(pr[0]) >= 0; });
+  if(kw.length < 2) kw = terms.slice();
+  if(kw.length < 2 && Array.isArray(sc.words)) kw = sc.words.slice();
+  if(kw.length >= 2){
+    scChunk(kw, 10).forEach(function(g, i){
+      no++;
+      const pairs = g.map(function(pr){ return [pr[1], pr[0]]; });
+      units.push({
+        id: sc.id + '-w' + (i + 1), no: no, step: 'w',
+        title: '关键词 ' + (i + 1),
+        goal: '先把景点名和专业词记住，后面讲起来才顺',
+        core: ['听发音', '中英对照'],
+        sents: pairs, words: pairs, quiz: scQuizFromList(pairs.map(function(x){ return { en: x[0], zh: x[1] }; }), i, true)
+      });
+    });
+  }
+
+  /* 2 短句：每章句子用短句版，6 句一课 */
+  const shortPool = [];
+  chapters.forEach(function(ch){
+    scUnitSents(ch).forEach(function(se){
+      shortPool.push({ en: String(se.s || se.t || '').trim(), zh: String(se.zh).trim(), ch: ch.title || '' });
+    });
+  });
+  scChunk(shortPool, 6).forEach(function(g, i){
+    no++;
+    units.push({
+      id: sc.id + '-s' + (i + 1), no: no, step: 's',
+      title: '短句 ' + (i + 1) + (g[0].ch ? (' · ' + g[0].ch) : ''),
+      goal: '一句一个意思，先能张口说出来',
+      core: ['看中文说英文', '听音跟读'],
+      sents: g.map(function(x){ return [x.en, x.zh]; }), words: [],
+      quiz: scQuizFromList(g, i)
+    });
+  });
+
+  /* 3 常用表达：挑带团队用语 */
+  const exprs = [];
+  const seen = {};
+  chapters.forEach(function(ch){
+    scUnitSents(ch).forEach(function(se){
+      if(!SC_EXPR_RE.test(String(se.zh || ''))) return;
+      const en = String(se.t || se.s || '').trim();
+      if(!en || seen[en]) return;
+      seen[en] = 1;
+      exprs.push({ en: en, zh: String(se.zh).trim(), ch: ch.title || '' });
+    });
+  });
+  scChunk(exprs, 6).forEach(function(g, i){
+    no++;
+    units.push({
+      id: sc.id + '-e' + (i + 1), no: no, step: 'e',
+      title: '带团表达 ' + (i + 1),
+      goal: '现场最常用的那几句，脱口而出',
+      core: ['常用表达', '跟读模仿'],
+      sents: g.map(function(x){ return [x.en, x.zh]; }), words: [],
+      quiz: scQuizFromList(g, i)
+    });
+  });
+
+  /* 4 完整讲解：一章一课，能整段串下来 */
+  chapters.forEach(function(ch, i){
+    const list = scUnitSents(ch);
+    if(!list.length) return;
+    no++;
+    const sents = list.map(function(se){ return [String(se.t || se.s || '').trim(), String(se.zh).trim()]; });
+    units.push({
+      id: sc.id + '-f' + (i + 1), no: no, step: 'f',
+      title: ch.title || ('第 ' + (i + 1) + ' 章'),
+      goal: '整段串起来讲，练到不看稿也能说',
+      core: ['脱稿讲解', '完整跟读'],
+      sents: sents, words: [], quiz: scQuizFromList(sents.map(function(p){ return { en: p[0], zh: p[1] }; }), i)
+    });
+  });
+
+  /* 5 生活英语：辅助 */
+  LIFE_PACKS.forEach(function(pk){
+    no++;
+    units.push({
+      id: 'life-' + pk.key, no: no, step: 'l',
+      title: pk.title,
+      goal: '日常用得上，穿插着学，别当负担',
+      core: ['辅助内容', '常用表达'],
+      sents: pk.sents, words: pk.words,
+      quiz: scQuizFromList(pk.sents.map(function(x){ return { en: x[0], zh: x[1] }; }), 0)
+    });
+  });
+
+  return units;
+}
+
 function personalStages(){
   const list = Array.isArray(DB.conf.scripts) ? DB.conf.scripts : [];
   return list.map(function(sc){
-    const units = (sc.chapters || []).map(function(ch, i){
-      const sents = (ch.sents || []).filter(function(x){
-        return x && String(x.zh || '').trim() && (String(x.s || '').trim() || String(x.t || '').trim());
-      }).map(function(x){
-        return [String(x.t || x.s || '').trim(), String(x.zh || '').trim()];
-      });
-      return {
-        id: sc.id + '-c' + (i + 1),
-        no: i + 1,
-        title: ch.title || ('第 ' + (i + 1) + ' 章'),
-        goal: '导入讲稿 · ' + (sc.name || ''),
-        core: ['逐句跟读', '中英对照'],
-        sents: sents,
-        words: scChapterWords(ch, sc.terms),
-        quiz: (function(){ const tmp = { sents: (ch.sents || []).filter(function(x){ return String(x.zh || '').trim() && (x.s || x.t); }) }; return scChapterQuiz(tmp); })()
-      };
-    }).filter(function(u){ return u.sents.length; });
+    const units = scBuildUnits(sc);
     return {
       id: 'ps-' + sc.id,
       no: 0,
       title: sc.name || '我的讲稿',
-      lvl: '个人讲稿 · ' + units.length + ' 章',
+      lvl: '学习路线 · ' + units.length + ' 课',
       week: '导入',
       can: '',
-      desc: '从你自己的导游词整理出来的课',
+      desc: '从你自己的导游词整理出来的学习路线',
       units: units,
       personal: true
     };
   }).filter(function(s){ return s.units.length; });
 }
+
 function scConfirm(msg, okText, cancelText){
   return new Promise(function(res){
     const w = document.createElement('div');
@@ -8752,7 +9173,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.15.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.16.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + (Cloud.logged() ? '已登录 ' + Cloud.st.email + '，词库与进度会自动同步到云端。'
         : '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。');
@@ -8766,7 +9187,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.15.0');
+  set('rvVer', 'v6.16.0');
   set('rvAccount', Cloud.logged() ? (Cloud.st.email || '已登录') : '未登录');
   set('accSub', Cloud.logged() ? '已开启云同步' : '登录后词库和进度跟着账号走');
 }
