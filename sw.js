@@ -3,7 +3,6 @@ const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './tour/guide.js','./tour/reader.js','./tour/lessons.js','./tour/beijing.css','./icons/beijing.webp','./icons/journey.webp',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png'
@@ -17,7 +16,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k.startsWith('dancika-') && k !== CACHE).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
@@ -34,7 +33,7 @@ self.addEventListener('fetch', e => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
         return res;
-      }).catch(() => req.mode === 'navigate' ? caches.match('./index.html') : Response.error());
+      }).catch(() => caches.match('./index.html'));
     })
   );
 });

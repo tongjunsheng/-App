@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>译学</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1317,8 +1317,41 @@
   body.onCourse .subHead .back{color:rgba(244,237,225,.72)}
   body.onCourse .subHead b{color:#F4EDE1;font-weight:500}
   body.onCourse .subHead .back i{color:#F3DDAE}
+/* ==================== 导入讲稿（v6.15） ==================== */
+.scFlow{display:flex;gap:6px;margin:12px 0 0}
+.scFlow span{flex:1;text-align:center;padding:6px 2px;border-radius:9px;border:1px solid var(--line);color:var(--dim);font-size:10.5px;letter-spacing:.5px}
+.scFlow span.on{color:var(--gold,#F3DDAE);border-color:rgba(216,182,122,.55);background:rgba(216,182,122,.09)}
+.scHint{font-size:11.5px;color:var(--dim);line-height:1.6;margin:6px 0 0}
+.scHint.err{color:#E39A83}
+.scTop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0}
+.scTop b{font-size:15px}
+.scProg{height:6px;border-radius:4px;background:rgba(128,128,128,.18);overflow:hidden;margin-top:10px}
+.scProg i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#C09A5E,#F3DDAE);transition:width .3s ease}
+.scCh{margin-top:12px}
+.scChTitle{font-weight:700}
+.scSent{border:1px solid var(--line);border-radius:14px;padding:10px 10px 9px;margin-top:9px;background:rgba(128,128,128,.05);transition:border-color .2s}
+.scSentHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.scNo{font-size:10px;letter-spacing:1.5px;color:var(--gold,#C09A5E);opacity:.85}
+.scDel{background:none;border:none;color:var(--dim);font-size:17px;line-height:1;padding:0 4px}
+.scSent textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.14);color:var(--txt);padding:7px 9px;font-size:13px;line-height:1.55;resize:none;font-family:inherit;overflow:hidden}
+.scSent textarea:focus{outline:none;border-color:rgba(216,182,122,.65)}
+.scEn{margin-top:7px}
+.scEn em{display:block;font-size:9.5px;letter-spacing:1.2px;color:var(--dim);margin-bottom:3px;font-style:normal}
+.scSent.err textarea.scShort,.scSent.err textarea.scTour{border-color:rgba(201,138,106,.85)}
+.scAdd{width:100%;margin-top:9px;background:none;border:1px dashed var(--line);border-radius:11px;color:var(--dim);padding:9px;font-size:12px}
+.scAdd:active{opacity:.6}
+#scPickFile{display:flex;align-items:center;justify-content:center}
+.scMask{position:fixed;inset:0;z-index:9999;background:rgba(4,10,18,.66);display:flex;align-items:center;justify-content:center;padding:24px;animation:scFade .18s ease}
+@keyframes scFade{from{opacity:0}to{opacity:1}}
+.scDlg{width:100%;max-width:340px;background:var(--card,#0E2033);border:1px solid rgba(216,182,122,.28);border-radius:18px;padding:18px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.scDlg p{margin:0 0 14px;font-size:13.5px;line-height:1.7;color:var(--txt, #F4EDE1)}
+.scLib{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.scLibT{display:flex;flex-direction:column;gap:2px;min-width:0}
+.scLibT b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scLibA{display:flex;gap:6px;flex:0 0 auto}
+.scLibA button{background:none;border:1px solid var(--line);border-radius:9px;color:var(--txt);font-size:11.5px;padding:5px 10px}
+.scLibA .scRm{color:#D08C77}
 </style>
-<link href="tour/beijing.css" rel="stylesheet">
 </head>
 <body>
 
@@ -1342,7 +1375,6 @@
 
   <!-- 练习首页 -->
   <section class="view on" id="v-practice">
-    <div id="tourHome"></div>
     <div class="hero">
       <div class="hero-lab">Continue</div>
       <h3 id="pHeroT">今天练 5 分钟</h3>
@@ -1354,12 +1386,12 @@
     </div>
     <div class="today">
       <div class="today-top">
-        <div><b>单词练习目标</b><br><em>保持节奏，比冲刺更重要</em></div>
+        <div><b>今日目标</b><br><em>保持节奏，比冲刺更重要</em></div>
         <div class="today-num" id="pTodayNum">0<s> / 20 题</s></div>
       </div>
       <div class="bar2"><i id="pTodayBar" style="width:0%"></i></div>
     </div>
-    <div class="sec2"><h2>单词与句子</h2></div>
+    <div class="sec2"><h2>选一种练法</h2></div>
     <div class="pHome">
       <button class="pCard" id="pMatchBtn" data-p="match">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg></div>
@@ -1389,7 +1421,6 @@
 
   <!-- 内容库：列表入口，点进去是独立二级页（无底部导航） -->
   <section class="view" id="v-library">
-    <div id="tourShelf"></div>
     <div class="rowList" id="libList">
       <button class="rowItem" data-open="gen">
         <span class="ri"><svg viewBox="0 0 24 24"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18l-1.8-5.4L4.5 10.8 10.2 9 12 3.5Z"/></svg></span>
@@ -1413,6 +1444,11 @@
         <span class="rv" id="libArtCnt"></span>
         <span class="ra">›</span>
       </button>
+      <button class="rowItem" data-open="script">
+        <span class="ri"><svg viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><path d="M8 12h7M8 15.5h5"/><circle cx="16.5" cy="17.5" r="2.2"/></svg></span>
+        <span class="rt"><b>导入讲稿</b><span>中文导游词 → 自动分章 · 双语课程</span></span>
+        <span class="ra">›</span>
+      </button>
       <button class="rowItem" data-open="fav">
         <span class="ri"><svg viewBox="0 0 24 24"><path d="m12 4 2.5 5.2 5.5.8-4 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4-3.9 5.5-.8L12 4Z"/></svg></span>
         <span class="rt"><b>收藏与生成历史</b><span>收起来的词和句子都在这</span></span>
@@ -1424,7 +1460,6 @@
 
   <!-- 进度 -->
   <section class="view" id="v-stats">
-    <div id="tourStats"></div>
     <div class="grid">
       <div class="stat"><div class="n" id="sTotal">0</div><div class="l">词库总量</div></div>
       <div class="stat"><div class="n" id="sLearned">0</div><div class="l">已开课</div></div>
@@ -1452,7 +1487,6 @@
 
 <!-- 我的：列表入口，点进去是独立二级页（无底部导航） -->
   <section class="view" id="v-settings">
-    <div id="tourSettings"></div>
     <div class="me">
       <div class="me-top">
         <div class="ava2">学</div>
@@ -1558,7 +1592,7 @@
     <div class="panel" id="setTheme">
       <h3>外观</h3>
       <select id="themeSel">
-        <option value="jade">北京之旅（默认）</option><option value="adv">奇幻冒险</option>
+        <option value="adv">奇幻冒险（默认）</option>
         <option value="light">白色</option>
         <option value="dark">暗色系</option>
         <option value="eye">护眼模式</option>
@@ -1783,6 +1817,11 @@
       <button data-ft="hist">🕘 生成历史</button>
     </div>
     <div id="favList"></div>
+  </section>
+
+  <!-- 导入讲稿（内容库 → 导入讲稿）：导游词 → 分章拆句 → 双语课程 -->
+  <section class="subPage" id="v-script">
+    <div id="scBody"></div>
   </section>
 
   <!-- 文章翻译（内容库 → 文章翻译）：整篇译文 + 自动归档生词 / 短语 / 句子 -->
@@ -2406,7 +2445,7 @@ const DEFAULT_CONF = {
   // 在线词库目录（指向仓库里 packs 文件夹的公开地址，结尾不要带斜杠）
   packBase: '',
   // 外观：light = 浅色极简（视频同款，宽卡 + 堆叠），dark = 深色翻牌
-  theme: 'jade', themeMig: 4,
+  theme: 'adv',
   // 生存英语各单元练习成绩
   course: {},
   // 在线课程：目录地址 / 拉到的阶段 / 已下载的单元内容 / 上次结果提示
@@ -2543,9 +2582,8 @@ function loadDB(){
       DB.conf  = Object.assign({}, DEFAULT_CONF, s.conf || {});
       DB.conf.wrongIds = Array.isArray(DB.conf.wrongIds) ? DB.conf.wrongIds.slice() : [];
       // v6.5.0：白色 / 暗色系 / 护眼模式三套主题可选，老数据统一落在 light
-      DB.conf.theme = ['adv','light','dark','eye','jade'].includes(DB.conf.theme) ? DB.conf.theme : 'jade';
-      if(s.conf?.themeMig !== 4 && DB.conf.theme === 'adv') DB.conf.theme = 'jade';
-      DB.conf.themeMig = 4;
+      DB.conf.theme = ['adv','light','dark','eye'].includes(DB.conf.theme) ? DB.conf.theme : 'adv';
+      if(DB.conf.themeMig !== 3){ DB.conf.theme = 'adv'; DB.conf.themeMig = 3; }
       DB.gen   = s.gen && typeof s.gen === 'object'
         ? { items: s.gen.items || [], favs: s.gen.favs || [], hist: s.gen.hist || [], sents: s.gen.sents || [] }
         : { items: [], favs: [], hist: [], sents: [] };
@@ -3306,7 +3344,7 @@ function renderTop(){
   const hi = h < 5 ? '夜深了' : h < 11 ? '早上好' : h < 13 ? '中午好' : h < 18 ? '下午好' : '晚上好';
   const lv = 1 + Math.floor(s.allCount / 60);
   const set = (sel, v) => { const e = $(sel); if(e) e.textContent = v; };
-  set('#tbHi', hi + (curTheme()==='jade' ? '，导游！' : ''));
+  set('#tbHi', hi);
   set('#tbLv', 'LV.' + lv);
   set('#tbStage', curStageName());
   set('#tbGem', s.allRight);
@@ -3336,7 +3374,6 @@ function renderTop(){
 }
 
 function renderPracticeHome(){
-  window.YiTour?.refresh();
   renderTop();
   const map = { match: '#pStatMatch', textmatch: '#pStatText', sent: '#pStatSent' };
   const sentN = sentPoolLang().length;
@@ -4180,7 +4217,7 @@ if(navWrap && navThumb){
 
 /* ==================== 二级页面（无底部导航） ==================== */
 let currentSub = null, returnPanel = null;
-const SUB_TITLES = {gen:'AI 生成', words:'我的词库', course:'课程', favs:'收藏与生成历史', art:'文章翻译'};
+const SUB_TITLES = {gen:'AI 生成', words:'我的词库', course:'课程', favs:'收藏与生成历史', art:'文章翻译', script:'导入讲稿'};
 
 function showSubHead(title){
   const t = $('#subTitle'); if(t) t.textContent = title || '';
@@ -4209,6 +4246,7 @@ function openSub(v){
   if(v === 'course') renderCourse();
   if(v === 'favs') renderFavs();
   if(v === 'art') artShowList();
+  if(v === 'script') renderScript();
 }
 
 function openSetPanel(pid, title){
@@ -5411,7 +5449,8 @@ function onlineStages(){ return Array.isArray(DB.conf.onlineStages) ? DB.conf.on
 function aiUnits(){ return (DB.conf.aiUnits && typeof DB.conf.aiUnits === 'object') ? DB.conf.aiUnits : {}; }
 function allStages(){
   const list = STAGES.map(s => Object.assign({}, s, { units: (s.units || []).slice() }))
-    .concat(onlineStages().map(s => Object.assign({}, s, { units: (s.units || []).slice() })));
+    .concat(onlineStages().map(s => Object.assign({}, s, { units: (s.units || []).slice() })))
+    .concat(typeof personalStages === 'function' ? personalStages() : []);
   const ai = aiUnits();
   list.forEach(s => {
     const extra = ai[s.id];
@@ -5469,9 +5508,9 @@ function renderCourse(){
   const reached = stages.filter(s => (s.units || []).some(u => courseRec(u.id).best >= 0)).length;
 
   let html = '<div class="wmHead">'
-    + '<s>LINGO · LEARNING JOURNEY</s>'
-    + '<div class="wmHt"><h2>学习地图</h2><div class="wmPct">' + pct + '<s>%</s></div></div>'
-    + '<p>已探索 ' + reached + ' / ' + stages.length + ' 个章节 · 点击地标选课</p>'
+    + '<s>THE WORLD OF LINGO</s>'
+    + '<div class="wmHt"><h2>世界地图</h2><div class="wmPct">' + pct + '<s>%</s></div></div>'
+    + '<p>已踏足 ' + reached + ' / ' + stages.length + ' 片土地 · 想学哪片点哪片</p>'
     + '<div class="wmBar"><i style="width:' + pct + '%"></i></div>'
     + '</div>';
 
@@ -6225,11 +6264,11 @@ function loadNext(){
 }
 
 /* ---------- 外观：白色 / 暗色系 / 护眼模式（只换配色，结构完全一致） ---------- */
-const THEMES = { jade:'北京之旅', adv:'奇幻冒险', light:'白色', dark:'暗色系', eye:'护眼模式' };
-const THEME_BG = { jade:'#f4f8f7', adv:'#08131F', light:'#ffffff', dark:'#0f1220', eye:'#eef3e8' };
+const THEMES = { adv:'奇幻冒险', light:'白色', dark:'暗色系', eye:'护眼模式' };
+const THEME_BG = { adv:'#08131F', light:'#ffffff', dark:'#0f1220', eye:'#eef3e8' };
 function curTheme(){
   const t = DB.conf && DB.conf.theme;
-  return THEMES[t] ? t : 'jade';
+  return THEMES[t] ? t : 'adv';
 }
 function isLight(){ return true; }
 function sysDark(){
@@ -6239,7 +6278,7 @@ function sysDark(){
 function applyTheme(){
   const t = curTheme();
   DB.conf.theme = t;
-  document.body.classList.remove('light','dark','eye','adv','jade');
+  document.body.classList.remove('light','dark','eye','adv');
   document.body.classList.add(t);
   const bgc = THEME_BG[t];
   document.documentElement.style.background = bgc;
@@ -7415,6 +7454,721 @@ function artRenderBody(){
 }
 
 /* 把长文按段落聚成块，单块约 1000 字符 */
+/* ---------- 导入讲稿模块（v6.15） ---------- */
+/* ==================== 导入讲稿：中文导游词 → 中英课程（v6.15） ==================== */
+const SC_MAX_PAGES = 100, SC_MAX_MB = 20, SC_BATCH = 8;
+let scState = null, scBusy = false, scStop = false, scPdfPromise = null, scDraftTimer = null;
+
+function scStateGet(){
+  if(!scState){
+    const d = DB.conf.scriptDraft || {};
+    scState = {
+      id: d.id || '',
+      name: d.name || '',
+      termsText: d.termsText || '',
+      text: d.text || '',
+      chapters: Array.isArray(d.chapters) ? d.chapters : [],
+      step: (Array.isArray(d.chapters) && d.chapters.length) ? 'review' : 'pick',
+      err: ''
+    };
+  }
+  return scState;
+}
+function scSaveDraft(){
+  clearTimeout(scDraftTimer);
+  scDraftTimer = setTimeout(function(){
+    const st = scStateGet();
+    DB.conf.scriptDraft = {
+      id: st.id, name: st.name, termsText: st.termsText, text: st.text,
+      chapters: st.chapters
+    };
+    saveDB();
+  }, 700);
+}
+function scTerms(){
+  const out = [];
+  String(scStateGet().termsText || '').split('\n').forEach(function(line){
+    const t = line.trim();
+    if(!t) return;
+    const i = t.indexOf('|');
+    if(i < 1) return;
+    const zh = t.slice(0, i).trim(), en = t.slice(i + 1).trim();
+    if(zh && en) out.push([zh, en]);
+  });
+  return out;
+}
+function scAllSents(){
+  const st = scStateGet(), out = [];
+  (st.chapters || []).forEach(function(ch, ci){
+    (ch.sents || []).forEach(function(se, si){ out.push({ ci: ci, si: si, ch: ch, se: se }); });
+  });
+  return out;
+}
+
+/* ---------- 渲染 ---------- */
+function scAutoH(t){
+  if(!t) return;
+  t.style.height = 'auto';
+  t.style.height = Math.min(220, Math.max(34, t.scrollHeight + 2)) + 'px';
+}
+function scProg(pct, txt, isErr){
+  const w = $('#scProgWrap'), bar = $('#scProg'), t = $('#scProgTxt');
+  if(w) w.style.display = '';
+  if(bar) bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  if(t){
+    t.textContent = txt || '';
+    t.className = 'scHint' + (isErr ? ' err' : '');
+  }
+}
+function scPickHtml(){
+  const st = scStateGet();
+  return '<div class="panel">'
+    + '<h3 style="margin:0 0 6px">导入讲稿 <span class="badge gray">中文 → 中英课程</span></h3>'
+    + '<p class="sub" style="margin:0">把中文导游词放进来，自动分章、拆成好记的短句，生成「短句版 + 带团版」两套英文，核对后存成你的个人课程。</p>'
+    + '<div class="scFlow"><span class="on">原文</span><span>分章</span><span>翻译</span><span>核对</span><span>练习</span></div>'
+    + '</div>'
+    + '<div class="panel">'
+    + '<p class="lbl">课程名称</p>'
+    + '<input class="inp" id="scName" placeholder="如：故宫中轴线讲解" value="' + esc(st.name) + '" autocapitalize="none" autocorrect="off" spellcheck="false">'
+    + '<p class="lbl">专业术语表 <span class="scHint" style="display:inline">可选 · 每行「中文 | English」</span></p>'
+    + '<textarea id="scTerms" class="scAuto" style="min-height:64px" placeholder="午门 | Meridian Gate&#10;祈年殿 | Hall of Prayer for Good Harvests" autocapitalize="none" autocorrect="off" spellcheck="false">' + esc(st.termsText) + '</textarea>'
+    + '<p class="lbl">讲稿内容</p>'
+    + '<div class="split">'
+    + '<label class="btn" id="scPickFile">选择 PDF / TXT<input type="file" id="scFile" accept=".pdf,.txt,application/pdf,text/plain" style="display:none"></label>'
+    + '<button class="btn ghost" id="scClear">清空文字</button>'
+    + '</div>'
+    + '<p class="scHint">支持 PDF（≤' + SC_MAX_PAGES + ' 页 / ' + SC_MAX_MB + 'MB，优先取文字层）和 .txt。文件只在本机读取，不会上传。</p>'
+    + '<textarea id="scText" class="scAuto" style="min-height:170px;margin-top:8px" placeholder="也可以直接把讲稿粘贴到这里…">' + esc(st.text) + '</textarea>'
+    + '<div class="scProgWrap" id="scProgWrap" style="display:none"><div class="scProg"><i id="scProg"></i></div><p class="scHint" id="scProgTxt"></p></div>'
+    + '<button class="btn primary" id="scSplit" style="width:100%;margin-top:12px">整理并分章</button>'
+    + '</div>' + scLibraryHtml();
+}
+function scLibraryHtml(){
+  const list = Array.isArray(DB.conf.scripts) ? DB.conf.scripts : [];
+  if(!list.length) return '';
+  let h = '<div class="panel"><h3 style="margin:0 0 6px">已导入的讲稿 <span class="badge gray">' + list.length + '</span></h3>';
+  list.forEach(function(sc){
+    let n = 0;
+    (sc.chapters || []).forEach(function(c){ n += (c.sents || []).length; });
+    h += '<div class="scLib">'
+      + '<div class="scLibT"><b>' + esc(sc.name || '未命名') + '</b><span class="scHint">' + (sc.chapters || []).length + ' 章 · ' + n + ' 句</span></div>'
+      + '<div class="scLibA"><button class="scEdit" data-id="' + esc(sc.id) + '">编辑</button>'
+      + '<button class="scRm" data-id="' + esc(sc.id) + '">删除</button></div></div>';
+  });
+  return h + '</div>';
+}
+function scEditLoad(id){
+  const sc = (DB.conf.scripts || []).find(function(x){ return x.id === id; });
+  if(!sc) return;
+  const st = scStateGet();
+  st.id = sc.id;
+  st.name = sc.name || '';
+  st.termsText = (sc.terms || []).map(function(pr){ return pr[0] + ' | ' + pr[1]; }).join('\n');
+  st.chapters = (sc.chapters || []).map(function(c){
+    return { title: c.title || '', sents: (c.sents || []).map(function(x){ return { zh: x.zh || '', s: x.s || '', t: x.t || '' }; }) };
+  });
+  st.step = 'review';
+  st.err = '';
+  scSaveDraft();
+  renderScript();
+}
+async function scDeleteById(id){
+  const sc = (DB.conf.scripts || []).find(function(x){ return x.id === id; });
+  if(!sc) return;
+  if(!(await scConfirm('删除「' + (sc.name || '未命名') + '」？这门课的句子和学习记录会一起删掉，不能恢复。', '删除'))) return;
+  DB.conf.scripts = (DB.conf.scripts || []).filter(function(x){ return x.id !== id; });
+  Object.keys(DB.conf.course || {}).forEach(function(k){ if(k.indexOf(id + '-c') === 0) delete DB.conf.course[k]; });
+  Object.keys(DB.conf.bestScore || {}).forEach(function(k){ if(k.indexOf(id + '-c') === 0) delete DB.conf.bestScore[k]; });
+  if(Array.isArray(DB.conf.wrongIds)) DB.conf.wrongIds = DB.conf.wrongIds.filter(function(k){ return String(k).indexOf(id + '-c') !== 0; });
+  if(scState && scState.id === id){ scState = null; DB.conf.scriptDraft = null; }
+  saveDB();
+  renderScript();
+  toast('已删除');
+}
+function scChaptersHtml(){
+  const st = scStateGet();
+  return st.chapters.map(function(ch, ci){
+    let h = '<div class="panel scCh">'
+      + '<input class="inp scChTitle" data-ci="' + ci + '" value="' + esc(ch.title || '') + '" placeholder="章节名">'
+      + '<div class="scSents">';
+    (ch.sents || []).forEach(function(se, si){
+      const bad = !(String(se.s || '').trim() || String(se.t || '').trim());
+      h += '<div class="scSent' + (bad ? ' err' : '') + '" data-ci="' + ci + '" data-si="' + si + '">'
+        + '<div class="scSentHead"><span class="scNo">' + String(si + 1).padStart(2, '0') + '</span>'
+        + '<button class="scDel" data-ci="' + ci + '" data-si="' + si + '">×</button></div>'
+        + '<textarea class="scZh scAuto" rows="1" placeholder="中文句子">' + esc(se.zh || '') + '</textarea>'
+        + '<div class="scEn"><em>短句版 · 初学者</em><textarea class="scShort scAuto" rows="1" placeholder="简单、好开口" autocapitalize="none" autocorrect="off" spellcheck="false">' + esc(se.s || '') + '</textarea></div>'
+        + '<div class="scEn"><em>带团版 · 讲解</em><textarea class="scTour scAuto" rows="1" placeholder="自然、专业" autocapitalize="none" autocorrect="off" spellcheck="false">' + esc(se.t || '') + '</textarea></div>'
+        + '</div>';
+    });
+    h += '</div><button class="scAdd" data-ci="' + ci + '">＋ 加一句</button></div>';
+    return h;
+  }).join('');
+}
+function scReviewHtml(){
+  const st = scStateGet();
+  const all = scAllSents();
+  const done = all.filter(function(x){ return String(x.se.s || '').trim() || String(x.se.t || '').trim(); }).length;
+  const left = all.length - done;
+  return '<div class="panel">'
+    + '<div class="scTop"><b>' + esc(st.name || '未命名课程') + '</b>'
+    + '<span class="scHint">' + st.chapters.length + ' 章 · ' + all.length + ' 句 · 已译 ' + done + '</span></div>'
+    + '<div class="scFlow"><span>原文</span><span class="on">分章</span><span class="' + (done ? 'on' : '') + '">翻译</span><span class="on">核对</span><span>练习</span></div>'
+    + '<div class="scProgWrap" id="scProgWrap" style="display:none"><div class="scProg"><i id="scProg"></i></div><p class="scHint" id="scProgTxt"></p></div>'
+    + '<p class="scHint" id="scErr" style="' + (st.err ? '' : 'display:none') + '">' + esc(st.err || '') + '</p>'
+    + '<div class="split" style="margin-top:12px">'
+    + '<button class="btn primary" id="scAI"' + (left > 0 ? '' : ' disabled') + '>' + (left > 0 ? ('AI 翻译 ' + left + ' 句') : '已全部翻译') + '</button>'
+    + '<button class="btn ghost" id="scCancel">' + (scBusy ? '取消' : '返回原文') + '</button>'
+    + '</div>'
+    + '</div>'
+    + '<div id="scChWrap">' + scChaptersHtml() + '</div>'
+    + '<button class="btn primary" id="scSave" style="width:100%;margin-top:14px">保存并开始学习</button>';
+}
+function renderScript(){
+  const box = $('#scBody');
+  if(!box) return;
+  const st = scStateGet();
+  box.innerHTML = (st.step === 'review') ? scReviewHtml() : scPickHtml();
+  $$('#scBody textarea.scAuto').forEach(function(t){ scAutoH(t); });
+  requestAnimationFrame(function(){
+    $$('#scBody textarea.scAuto').forEach(function(t){ scAutoH(t); });
+    setTimeout(function(){ $$('#scBody textarea.scAuto').forEach(function(t){ scAutoH(t); }); }, 60);
+  });
+  if(st.err && st.step === 'review'){
+    const e = $('#scErr'); if(e){ e.textContent = st.err; e.style.display = ''; }
+  }
+}
+
+/* ---------- 文件读取 ---------- */
+function scLoadPdf(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(scPdfPromise) return scPdfPromise;
+  scPdfPromise = new Promise(function(res, rej){
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+    s.onload = function(){
+      if(!window.pdfjsLib){ rej(new Error('PDF 引擎加载失败')); return; }
+      try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'; }catch(e){}
+      res(window.pdfjsLib);
+    };
+    s.onerror = function(){ rej(new Error('PDF 引擎需要联网加载一次，现在加载失败。可以先粘贴文字，或连网重试。')); };
+    document.head.appendChild(s);
+  });
+  scPdfPromise.catch(function(){ scPdfPromise = null; });
+  return scPdfPromise;
+}
+function scPageToText(items){
+  const rows = [];
+  (items || []).forEach(function(it){
+    if(!it || !it.str) return;
+    const tr = it.transform || [0, 0, 0, 0, 0, 0];
+    const y = Math.round(tr[5]);
+    let row = null;
+    for(let i = 0; i < rows.length; i++){ if(Math.abs(rows[i].y - y) <= 3){ row = rows[i]; break; } }
+    if(!row){ row = { y: y, parts: [] }; rows.push(row); }
+    row.parts.push({ x: tr[4], s: it.str });
+  });
+  rows.sort(function(a, b){ return b.y - a.y; });
+  return rows.map(function(r){
+    return r.parts.sort(function(a, b){ return a.x - b.x; }).map(function(p){ return p.s; }).join('')
+      .replace(/[\u4e00-\u9fa5]\s+(?=[\u4e00-\u9fa5])/g, function(m){ return m.charAt(0); })
+      .replace(/\s{2,}/g, ' ').trim();
+  }).filter(Boolean).join('\n');
+}
+async function scReadPdf(file){
+  const pdfjs = await scLoadPdf();
+  const buf = await file.arrayBuffer();
+  let pdf;
+  try{
+    pdf = await pdfjs.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+  }catch(e){
+    const msg = String((e && e.message) || e);
+    if(/password/i.test(msg) || (e && e.name === 'PasswordException')){
+      throw new Error('这个 PDF 有密码，App 打不开。先在电脑上取消密码，或直接把文字粘贴进来。');
+    }
+    throw new Error('PDF 打不开：' + msg.slice(0, 60));
+  }
+  const n = pdf.numPages;
+  if(n > SC_MAX_PAGES) throw new Error('PDF 有 ' + n + ' 页，超过 ' + SC_MAX_PAGES + ' 页上限。请拆成几个文件，或直接粘贴文字。');
+  const pages = [];
+  for(let p = 1; p <= n; p++){
+    if(scStop) throw new Error('CANCELLED');
+    scProg(p / n * 100, '正在读取第 ' + p + ' / ' + n + ' 页…');
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    pages.push(scPageToText(tc.items));
+    await new Promise(function(r){ setTimeout(r, 0); });
+  }
+  const all = pages.filter(Boolean).join('\n\n');
+  if(all.replace(/\s/g, '').length < 20){
+    throw new Error('这个 PDF 没有可提取的文字层（多半是扫描件）。请在电脑或手机上把文字复制出来粘贴，或换一个有文字层的 PDF。');
+  }
+  return all;
+}
+async function scOnFile(file){
+  if(!file) return;
+  if(file.size > SC_MAX_MB * 1024 * 1024){ toast('文件超过 ' + SC_MAX_MB + 'MB 了'); return; }
+  const st = scStateGet();
+  if(String(st.text || '').trim() && !(await scConfirm('输入框里已经有内容，读取文件会替换掉它。继续？', '替换'))) return;
+  scBusy = true; scStop = false;
+  scProg(0, '正在读取 ' + file.name + ' …');
+  try{
+    let text = '';
+    if(/\.pdf$/i.test(file.name) || file.type === 'application/pdf') text = await scReadPdf(file);
+    else text = await file.text();
+    st.text = String(text || '').trim();
+    if($('#scText')) $('#scText').value = st.text;
+    if(!String(st.name || '').trim()){
+      st.name = file.name.replace(/\.[^.]+$/, '').slice(0, 40);
+      if($('#scName')) $('#scName').value = st.name;
+    }
+    scSaveDraft();
+    scProg(100, '读取完成：' + st.text.replace(/\s/g, '').length + ' 字');
+    toast('读取完成');
+  }catch(e){
+    const msg = String((e && e.message) || e);
+    if(msg === 'CANCELLED') scProg(0, '已取消读取');
+    else scProg(0, msg, true);
+  }finally{
+    scBusy = false;
+  }
+}
+
+/* ---------- 本地分章 / 拆句 ---------- */
+function scLooksTitle(s){
+  const t = String(s || '').trim();
+  if(!t || t.length > 22) return false;
+  if(/[。！？；，、,]$/.test(t)) return false;
+  if(/^(第[一二三四五六七八九十百\d]+[章节部分讲篇]|[一二三四五六七八九十]+[、.．]|[\d]+[、.．]|[（(][一二三四五六七八九十\d]+[）)]|【|◆|■|●)/.test(t)) return true;
+  if(/(讲解|介绍|概述|概况|简介|导览|前言|结语|注意事项|集合|接团|送团|开场|欢迎词|欢送词|结束语|提示|须知|稿|词)$/.test(t)) return true;
+  return false;
+}
+function scClean(raw){
+  let t = String(raw || '').replace(/\r\n?/g, '\n').replace(/\u3000/g, ' ').replace(/[ \t]+$/gm, ' ');
+  let lines = t.split('\n').map(function(l){ return l.trim(); });
+  const cnt = {};
+  lines.forEach(function(l){ if(l && l.length <= 24) cnt[l] = (cnt[l] || 0) + 1; });
+  const junk = {};
+  Object.keys(cnt).forEach(function(k){ if(cnt[k] >= 3 && !/[。！？；：]$/.test(k)) junk[k] = 1; });
+  lines = lines.filter(function(l){ return !junk[l]; });
+  const out = [];
+  lines.forEach(function(l){
+    if(!l){ out.push(''); return; }
+    const prev = out.length ? out[out.length - 1] : '';
+    const prevOpen = prev && !/[。！？；：!?;:]$/.test(prev) && !scLooksTitle(prev);
+    if(prevOpen && !scLooksTitle(l) && !/^[•·\-–—*]/.test(l)){
+      out[out.length - 1] = prev + (/[A-Za-z0-9]$/.test(prev) ? ' ' : '') + l;
+    }else{
+      out.push(l);
+    }
+  });
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+function scSplitChapters(text){
+  const lines = String(text || '').split('\n');
+  const chs = [];
+  let cur = { title: '', paras: [] };
+  function flush(){
+    if(cur.paras.join('').trim()){
+      chs.push({ title: cur.title || '', paras: cur.paras.slice() });
+    }else if(cur.title){
+      chs.push({ title: cur.title, paras: [cur.title] });
+    }
+    cur = { title: '', paras: [] };
+  }
+  lines.forEach(function(l){
+    const t = l.trim();
+    if(!t){ cur.paras.push(''); return; }
+    if(scLooksTitle(t)){
+      if(cur.title && !cur.paras.join('').trim()){ cur.paras.push(cur.title); cur.title = ''; flush(); }
+      else flush();
+      cur.title = t;
+      return;
+    }
+    cur.paras.push(t);
+  });
+  flush();
+  if(!chs.length) chs.push({ title: '全文讲解', paras: [text] });
+  chs.forEach(function(c, i){
+    if(c.title) return;
+    const first = (c.paras.filter(Boolean)[0] || '').replace(/\s+/g, ' ').trim();
+    c.title = first ? (first.length > 14 ? first.slice(0, 14) + '…' : first) : ('第 ' + (i + 1) + ' 部分');
+  });
+  return chs;
+}
+function scSplitSents(chunk, terms){
+  let s = String(chunk || '');
+  const guards = [];
+  (terms || []).forEach(function(pr){
+    if(!pr[0]) return;
+    const holder = '\u0001' + guards.length + '\u0001';
+    if(s.indexOf(pr[0]) >= 0){ s = s.split(pr[0]).join(holder); guards.push(pr[0]); }
+  });
+  s = s.replace(/([。！？!?；;])/g, '$1\n');
+  const raw = s.split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+  const out = [];
+  raw.forEach(function(line){
+    let segs;
+    if(line.length <= 64) segs = [line];
+    else{
+      const parts = line.replace(/([，,：:])/g, '$1\n').split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+      segs = [];
+      let buf = '';
+      parts.forEach(function(g){
+        if(buf && (buf + g).length > 64){ segs.push(buf); buf = g; }
+        else buf += g;
+      });
+      if(buf) segs.push(buf);
+    }
+    segs.forEach(function(seg){
+      let v = seg;
+      guards.forEach(function(g, i){ v = v.split('\u0001' + i + '\u0001').join(g); });
+      v = v.trim().replace(/^[\s\u0001]+/, '');
+      if(v.replace(/[\s\p{P}]/gu, '').length < 2) return;
+      out.push(v);
+    });
+  });
+  return out;
+}
+function scDoSplit(){
+  const st = scStateGet();
+  const raw = String(st.text || '').trim();
+  if(raw.replace(/\s/g, '').length < 20){ toast('讲稿内容太少了，至少几十个字'); return; }
+  if(scBusy) return;
+  scProg(20, '清洗段落…');
+  const clean = scClean(raw);
+  scProg(55, '识别章节…');
+  const chs = scSplitChapters(clean);
+  const terms = scTerms();
+  scProg(80, '拆分句子…');
+  const chapters = [];
+  chs.forEach(function(c){
+    const sents = scSplitSents(c.paras.join('\n'), terms).map(function(zh){ return { zh: zh, s: '', t: '' }; });
+    if(!sents.length) return;
+    const prev = chapters[chapters.length - 1];
+    if(prev && sents.length <= 2 && /^[\d]+[、.．]/.test(String(c.title || '').trim())){
+      prev.sents = prev.sents.concat(sents);
+      return;
+    }
+    chapters.push({ title: c.title, sents: sents });
+  });
+  if(!chapters.length){ toast('没拆出句子，检查一下内容'); scProg(0, ''); return; }
+  st.chapters = chapters;
+  st.step = 'review';
+  st.err = '';
+  st.id = st.id || ('sc_' + Date.now().toString(36));
+  scSaveDraft();
+  renderScript();
+  const n = scAllSents().length;
+  scProg(100, '分章完成：' + chapters.length + ' 章 · ' + n + ' 句');
+  toast(chapters.length + ' 章 · ' + n + ' 句');
+  if(n > 260) toast('句子有点多，翻译会分多批，耐心等一下');
+}
+
+/* ---------- AI 分级翻译 ---------- */
+function scPickArr(s){
+  const t = String(s || '').replace(/```json|```/g, '');
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if(a >= 0 && b > a){
+    try{ const o = JSON.parse(t.slice(a, b + 1)); if(Array.isArray(o.items)) return o.items; }catch(e){}
+  }
+  const c = t.indexOf('['), d = t.lastIndexOf(']');
+  if(c >= 0 && d > c){
+    try{ const o = JSON.parse(t.slice(c, d + 1)); if(Array.isArray(o)) return o; }catch(e){}
+  }
+  return null;
+}
+async function scAskLLM(batch, terms){
+  const sys = '你是英语导游讲解稿的双语改写助手。你只输出 JSON，不要任何解释文字，不要代码块标记。';
+  let termStr = '';
+  if(terms.length){
+    termStr = '必须使用下面的术语译法：\n' + terms.map(function(p){ return p[0] + ' = ' + p[1]; }).join('\n') + '\n';
+  }
+  const list = batch.map(function(u, i){
+    return '[' + (i + 1) + ']（' + (u.ch.title || '') + '）' + u.se.zh;
+  }).join('\n');
+  const user = '把下面每一句中文改写成两个英文版本：\n'
+    + '- s：初学者短句版，用最常见的词，一句话一个意思，不超过 14 个词，好读好背\n'
+    + '- t：带团讲解版，自然、专业，像真实导游在景点现场说话，可以更长更连贯\n'
+    + '规则：\n'
+    + '1. 严格保持原意，不编造历史事实，不添加原文没有的解说。\n'
+    + '2. 景点名、人名、朝代、年代、数字必须准确，不要换成别的名字。\n'
+    + termStr
+    + '3. 输出数量必须和输入完全一致，按顺序一一对应，不能合并或漏句。\n'
+    + '4. 只输出这个 JSON：{"items":[{"i":1,"s":"...","t":"..."}]}\n\n'
+    + list;
+  const res = await callLLM(sys, user, { temp: 0.35, max: 3000, timeout: 90000 });
+  let arr = scPickArr(res);
+  if(!arr || !arr.length) throw new Error('模型没按 JSON 返回');
+  if(arr.length && arr[0] && arr[0].i != null){
+    arr = arr.slice().sort(function(x, y){ return (Number(x.i) || 0) - (Number(y.i) || 0); });
+  }
+  return arr;
+}
+async function scRunAI(){
+  if(scBusy) return;
+  const st = scStateGet();
+  if(!(DB.conf.llmKey || '').trim()){ toast('先去「我的 → 设置 → AI 接口」填好 API Key'); return; }
+  const units = [];
+  st.chapters.forEach(function(ch, ci){
+    ch.sents.forEach(function(se, si){
+      if(!(String(se.s || '').trim() || String(se.t || '').trim())) units.push({ ci: ci, si: si, ch: ch, se: se });
+    });
+  });
+  if(!units.length){ toast('没有需要翻译的句子'); return; }
+  const base = (DB.conf.llmBase || DEFAULT_CONF.llmBase).replace(/\/+$/, '');
+  const model = DB.conf.llmModel || DEFAULT_CONF.llmModel;
+  if(!(await scConfirm('接下来会把 ' + units.length + ' 句中文发送到：\n' + base + '\n模型：' + model + '\n\n只用来生成英文翻译，可能产生接口费用。', '开始翻译'))) return;
+
+  scBusy = true; scStop = false; st.err = '';
+  const cBtn = $('#scCancel'), aBtn = $('#scAI');
+  if(cBtn) cBtn.textContent = '取消';
+  if(aBtn){ aBtn.disabled = true; aBtn.textContent = '翻译中…'; }
+  const terms = scTerms();
+  let ok = 0, fail = 0;
+  scProg(0, '准备翻译 ' + units.length + ' 句…');
+  for(let i = 0; i < units.length; i += SC_BATCH){
+    if(scStop){ st.err = '已取消，已完成的 ' + ok + ' 句保留着。'; break; }
+    const batch = units.slice(i, i + SC_BATCH);
+    scProg(Math.round(i / units.length * 100), '正在翻译 ' + (i + 1) + '–' + (i + batch.length) + ' / ' + units.length + ' 句…');
+    try{
+      const arr = await scAskLLM(batch, terms);
+      batch.forEach(function(u, k){
+        const r = arr[k];
+        const s = r ? String(r.s || '').trim() : '';
+        const t = r ? String(r.t || '').trim() : '';
+        u.se.s = s; u.se.t = t;
+        u.se.err = !(s || t);
+        if(s || t) ok++; else fail++;
+      });
+    }catch(e){
+      const msg = String((e && e.message) || e);
+      if(msg === 'NO_KEY') st.err = '还没配置 API Key，去「我的 → 设置 → AI 接口」填一下。';
+      else if(msg === 'KEY_BAD') st.err = 'API Key 无效，检查一下设置里的 Key。';
+      else if(msg === 'NO_MONEY') st.err = '接口额度不足或请求过于频繁，稍后再试。';
+      else st.err = '接口出错：' + msg.slice(0, 90);
+      break;
+    }
+    await new Promise(function(r){ setTimeout(r, 60); });
+  }
+  scBusy = false;
+  st.step = 'review';
+  scSaveDraft();
+  renderScript();
+  const left = units.length - ok;
+  if(left > 0 && !st.err){
+    st.err = '还有 ' + left + ' 句没翻译成功，可以点「AI 翻译」重试。';
+    const e = $('#scErr'); if(e){ e.textContent = st.err; e.style.display = ''; }
+  }
+  toast('完成 ' + ok + ' 句' + (fail ? ('，失败 ' + fail) : ''));
+}
+
+/* ---------- 保存为个人课程 ---------- */
+function scChapterQuiz(ch){
+  const pool = (ch.sents || []).filter(function(x){ return x && String(x.zh || '').trim() && (x.s || x.t); });
+  if(pool.length < 2) return [];
+  const out = [];
+  for(let i = 0; i < Math.min(5, pool.length); i++){
+    const p = pool[i];
+    const en = String(p.t || p.s || '').trim(), zh = String(p.zh || '').trim();
+    if(!en) continue;
+    const others = pool.filter(function(x){ return x !== p; })
+      .map(function(x){ return String(x.zh || '').trim(); })
+      .filter(function(z){ return z && z !== zh; });
+    if(others.length < 2) continue;
+    const opts = [zh, others[0], others[others.length > 1 ? 1 : 0]];
+    const rot = en.length % 3;
+    const sh = opts.slice(rot).concat(opts.slice(0, rot));
+    out.push({ type: 'choice', q: en, say: en, a: sh.indexOf(zh), opts: sh });
+  }
+  return out;
+}
+function scChapterWords(ch, terms){
+  const all = (ch.sents || []).map(function(x){ return String(x.zh || ''); }).join(' ');
+  return (terms || []).filter(function(pr){ return pr[0] && all.indexOf(pr[0]) >= 0; })
+    .slice(0, 8).map(function(pr){ return [pr[1], pr[0]]; });
+}
+function personalStages(){
+  const list = Array.isArray(DB.conf.scripts) ? DB.conf.scripts : [];
+  return list.map(function(sc){
+    const units = (sc.chapters || []).map(function(ch, i){
+      const sents = (ch.sents || []).filter(function(x){
+        return x && String(x.zh || '').trim() && (String(x.s || '').trim() || String(x.t || '').trim());
+      }).map(function(x){
+        return [String(x.t || x.s || '').trim(), String(x.zh || '').trim()];
+      });
+      return {
+        id: sc.id + '-c' + (i + 1),
+        no: i + 1,
+        title: ch.title || ('第 ' + (i + 1) + ' 章'),
+        goal: '导入讲稿 · ' + (sc.name || ''),
+        core: ['逐句跟读', '中英对照'],
+        sents: sents,
+        words: scChapterWords(ch, sc.terms),
+        quiz: (function(){ const tmp = { sents: (ch.sents || []).filter(function(x){ return String(x.zh || '').trim() && (x.s || x.t); }) }; return scChapterQuiz(tmp); })()
+      };
+    }).filter(function(u){ return u.sents.length; });
+    return {
+      id: 'ps-' + sc.id,
+      no: 0,
+      title: sc.name || '我的讲稿',
+      lvl: '个人讲稿 · ' + units.length + ' 章',
+      week: '导入',
+      can: '',
+      desc: '从你自己的导游词整理出来的课',
+      units: units,
+      personal: true
+    };
+  }).filter(function(s){ return s.units.length; });
+}
+function scConfirm(msg, okText, cancelText){
+  return new Promise(function(res){
+    const w = document.createElement('div');
+    w.className = 'scMask';
+    w.innerHTML = '<div class="scDlg"><p>' + esc(msg).replace(/\n/g, '<br>') + '</p>'
+      + '<div class="split"><button class="btn ghost" data-r="0">' + esc(cancelText || '取消') + '</button>'
+      + '<button class="btn primary" data-r="1">' + esc(okText || '确定') + '</button></div></div>';
+    document.body.appendChild(w);
+    w.addEventListener('click', function(e){
+      const b = e.target.closest ? e.target.closest('[data-r]') : null;
+      if(b){ w.remove(); res(b.dataset.r === '1'); }
+      else if(e.target === w){ w.remove(); res(false); }
+    });
+  });
+}
+async function scSave(){
+  if(scBusy){ toast('还在处理，等一下'); return; }
+  const st = scStateGet();
+  const name = String(st.name || '').trim() || '我的讲稿课程';
+  let empty = 0, noEn = 0, total = 0;
+  st.chapters.forEach(function(ch){
+    (ch.sents || []).forEach(function(se){
+      if(!String(se.zh || '').trim()){ empty++; return; }
+      total++;
+      if(!(String(se.s || '').trim() || String(se.t || '').trim())) noEn++;
+    });
+  });
+  if(!total){ toast('没有可保存的句子'); return; }
+  if(empty && !(await scConfirm('有 ' + empty + ' 句中文是空的，会被跳过。继续？', '继续'))) return;
+  if(noEn && !(await scConfirm('有 ' + noEn + ' 句还没有英文，练习里会跳过它们。要现在保存吗？', '保存', '再改改'))) return;
+
+  const id = st.id || ('sc_' + Date.now().toString(36));
+  const chapters = st.chapters.map(function(ch){
+    return {
+      title: String(ch.title || '').trim() || '未命名章节',
+      sents: (ch.sents || []).filter(function(se){ return String(se.zh || '').trim(); })
+        .map(function(se){ return { zh: String(se.zh || '').trim(), s: String(se.s || '').trim(), t: String(se.t || '').trim() }; })
+    };
+  }).filter(function(ch){ return ch.sents.length; });
+  if(!chapters.length){ toast('没有可保存的句子'); return; }
+
+  DB.conf.scripts = DB.conf.scripts || [];
+  const old = DB.conf.scripts.find(function(x){ return x.id === id; });
+  const keys = Object.keys(DB.conf.course || {}).filter(function(k){ return k.indexOf(id + '-c') === 0; });
+  if(old && keys.length){
+    if(!(await scConfirm('这门课已经练过了。保存修改会清空它的成绩和错题，从第一章重新开始。确定重置吗？', '重置并保存'))) return;
+  }
+  keys.forEach(function(k){ delete DB.conf.course[k]; });
+  Object.keys(DB.conf.bestScore || {}).forEach(function(k){ if(k.indexOf(id + '-c') === 0) delete DB.conf.bestScore[k]; });
+  if(Array.isArray(DB.conf.wrongIds)) DB.conf.wrongIds = DB.conf.wrongIds.filter(function(k){ return String(k).indexOf(id + '-c') !== 0; });
+
+  const rec = {
+    id: id,
+    name: name,
+    terms: scTerms(),
+    chapters: chapters,
+    ts: (old && old.ts) || Date.now(),
+    upd: Date.now()
+  };
+  if(old) Object.assign(old, rec);
+  else DB.conf.scripts.push(rec);
+
+  DB.conf.scriptDraft = null;
+  scState = null;
+  saveDB();
+  cuDetail = null;
+  cuStage = 'ps-' + id;
+  openSub('course');
+  toast('已存为「' + name + '」，开始第一章');
+  setTimeout(function(){ openUnitById(id + '-c1'); }, 260);
+}
+
+/* ---------- 事件 ---------- */
+(function(){
+  const box = document.getElementById('scBody');
+  if(!box) return;
+  box.addEventListener('click', function(e){
+    const t = e.target;
+    const st = scStateGet();
+    const ed = t.closest('.scEdit');
+    if(ed){ scEditLoad(ed.dataset.id); return; }
+    const rm = t.closest('.scRm');
+    if(rm){ scDeleteById(rm.dataset.id); return; }
+    if(t.closest('#scSplit')){ scDoSplit(); return; }
+    if(t.closest('#scAI')){ scRunAI(); return; }
+    if(t.closest('#scCancel')){
+      if(scBusy){ scStop = true; t.textContent = '正在停止…'; return; }
+      st.step = 'pick'; st.err = ''; renderScript(); return;
+    }
+    if(t.closest('#scSave')){ scSave(); return; }
+    if(t.closest('#scClear')){
+      st.text = '';
+      if($('#scText')) $('#scText').value = '';
+      if($('#scProgWrap')) $('#scProgWrap').style.display = 'none';
+      scSaveDraft();
+      return;
+    }
+    const del = t.closest('.scDel');
+    if(del){
+      const ci = Number(del.dataset.ci), si = Number(del.dataset.si);
+      st.chapters[ci].sents.splice(si, 1);
+      renderScript();
+      scSaveDraft();
+      return;
+    }
+    const add = t.closest('.scAdd');
+    if(add){
+      const ci = Number(add.dataset.ci);
+      st.chapters[ci].sents.push({ zh: '', s: '', t: '' });
+      renderScript();
+      const wrap = $$('#scBody .scCh')[ci];
+      if(wrap){ const rows = wrap.querySelectorAll('.scSent'); const last = rows[rows.length - 1]; if(last){ last.scrollIntoView({ block: 'center' }); const ta = last.querySelector('.scZh'); if(ta) ta.focus(); } }
+      scSaveDraft();
+      return;
+    }
+  });
+  box.addEventListener('input', function(e){
+    const t = e.target;
+    const st = scStateGet();
+    if(t.id === 'scName'){ st.name = t.value; scSaveDraft(); return; }
+    if(t.id === 'scTerms'){ st.termsText = t.value; scSaveDraft(); return; }
+    if(t.id === 'scText'){ st.text = t.value; scSaveDraft(); return; }
+    if(t.classList.contains('scAuto')) scAutoH(t);
+    if(t.classList.contains('scChTitle')){
+      st.chapters[Number(t.dataset.ci)].title = t.value;
+      scSaveDraft();
+      return;
+    }
+    const row = t.closest ? t.closest('.scSent') : null;
+    if(row && (t.classList.contains('scZh') || t.classList.contains('scShort') || t.classList.contains('scTour'))){
+      const ci = Number(row.dataset.ci), si = Number(row.dataset.si);
+      const se = st.chapters[ci].sents[si];
+      if(t.classList.contains('scZh')) se.zh = t.value;
+      else if(t.classList.contains('scShort')) se.s = t.value;
+      else se.t = t.value;
+      if(String(se.s || '').trim() || String(se.t || '').trim()) row.classList.remove('err');
+      scSaveDraft();
+    }
+  });
+  box.addEventListener('change', function(e){
+    if(e.target && e.target.id === 'scFile'){
+      const f = e.target.files && e.target.files[0];
+      if(f) scOnFile(f);
+      e.target.value = '';
+    }
+  });
+})();
+
 function artChunks(text, size){
   const paras = String(text || '').replace(/\r/g, '').split(/\n+/).map(s => s.trim()).filter(Boolean);
   const out = []; let buf = '';
@@ -7613,8 +8367,7 @@ function renderStats(){
 }
 
 $('#exportBtn').onclick = () => {
-  const backup = {...DB, conf:{...DB.conf, llmKey:'', ttsKey:''}, tour:window.YiTour?.backup()};
-  const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify(DB)], { type: 'application/json' });
   const a = document.createElement('a');
   const d = new Date();
   a.href = URL.createObjectURL(blob);
@@ -7634,10 +8387,7 @@ $('#backupFile').onchange = async (e) => {
     DB.words = s.words;
     DB.logs = Array.isArray(s.logs) ? s.logs : [];
     DB.seq = s.seq || (DB.words.reduce((m, w) => Math.max(m, w.id || 0), 0) + 1);
-    DB.conf = Object.assign({}, DEFAULT_CONF, s.conf || {}, {llmKey:DB.conf.llmKey,ttsKey:DB.conf.ttsKey});
-    if(Array.isArray(s.arts)) DB.arts = s.arts;
-    if(s.tour) window.YiTour?.restore(s.tour);
-    applyTheme();
+    DB.conf = Object.assign({}, DEFAULT_CONF, s.conf || {});
     if(!Array.isArray(DB.conf.wrongIds)) DB.conf.wrongIds = [];
     // 备份里若带了 AI 生成的内容（收藏 / 历史 / 拼句素材 / 预览），一并恢复
     if(s.gen && typeof s.gen === 'object'){
@@ -8185,9 +8935,6 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
-<script src="tour/lessons.js"></script>
-<script src="tour/reader.js"></script>
-<script src="tour/guide.js"></script>
 </body>
 </html>
 

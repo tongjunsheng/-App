@@ -4,10 +4,8 @@
   "private": true,
   "description": "译学 - iOS 打包工程（Capacitor 套壳）",
   "scripts": {
-    "copy-web": "node ios-tools/copy.cjs",
-    "build:ios": "npm run copy-web && npx cap add ios && npx cap sync ios",
-    "capacitor:sync:after": "node ios-tools/install.cjs",
-    "test:guide": "node tests/guide.cjs"
+    "copy-web": "rm -rf www && mkdir -p www && cp index.html manifest.webmanifest sw.js www/ && cp -R icons www/icons",
+    "build:ios": "npm run copy-web && npx cap add ios && npx cap sync ios"
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^6.1.0",
@@ -15,7 +13,21 @@
     "@capacitor/ios": "^7.6.11"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.6.11",
-    "pdfjs-dist": "5.6.205"
+    "@capacitor/cli": "^7.6.11"
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
