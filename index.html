@@ -7542,7 +7542,8 @@ function scPickHtml(){
     + '<p class="scHint">支持 PDF（≤' + SC_MAX_PAGES + ' 页 / ' + SC_MAX_MB + 'MB，优先取文字层）和 .txt。文件只在本机读取，不会上传。</p>'
     + '<textarea id="scText" class="scAuto" style="min-height:170px;margin-top:8px" placeholder="也可以直接把讲稿粘贴到这里…">' + esc(st.text) + '</textarea>'
     + '<div class="scProgWrap" id="scProgWrap" style="display:none"><div class="scProg"><i id="scProg"></i></div><p class="scHint" id="scProgTxt"></p></div>'
-    + '<button class="btn primary" id="scSplit" style="width:100%;margin-top:12px">整理并分章</button>'
+    + '<div class="split" style="margin-top:12px"><button class="btn primary" id="scSplit">整理并分章</button>'
+    + '<button class="btn ghost" id="scTidy">AI 整理</button></div>'
     + '</div>' + scLibraryHtml();
 }
 function scLibraryHtml(){
@@ -7586,6 +7587,59 @@ async function scDeleteById(id){
   saveDB();
   renderScript();
   toast('已删除');
+}
+function scPickObj(s){
+  const t = String(s || '').replace(/```json|```/g, '');
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if(a < 0 || b <= a) return null;
+  try{ return JSON.parse(t.slice(a, b + 1)); }catch(e){ return null; }
+}
+async function scTidy(){
+  if(scBusy) return;
+  const st = scStateGet();
+  const raw = String(st.text || '').trim();
+  if(raw.replace(/\s/g, '').length < 20){ toast('讲稿内容太少了，至少几十个字'); return; }
+  if(!(DB.conf.llmKey || '').trim()){ toast('先去「我的 → 设置 → AI 接口」填好 API Key'); return; }
+  const base = (DB.conf.llmBase || DEFAULT_CONF.llmBase).replace(/\/+$/, '');
+  if(!(await scConfirm('把全文发到 ' + base + ' 让模型重新分章、拆句？\n会覆盖当前的分章结果（已填的英文也会清掉）。', '开始整理'))) return;
+
+  scBusy = true; scStop = false;
+  scProg(25, 'AI 正在通读全文…');
+  const sys = '你是中文导游词的整理助手。你只输出 JSON 对象，不要解释，不要代码块标记。';
+  const user = '把下面这篇中文讲稿按讲解场景分章（例如景点介绍、集合提醒、接团开场），并把每章拆成适合逐句讲解和记忆的短句。\n'
+    + '规则：\n1. 保持原文顺序和原意，不增删内容。\n2. 一句话表达一个完整意思。\n3. 人名、地名、年代、专名不要拆开。\n'
+    + '4. 原文的标题、小节名只作为章节名，不要当正文句子。\n5. 不确定的景点名可以标「待确认」，不要编造。\n'
+    + '只输出这个 JSON：{"chapters":[{"title":"章节名","sents":["句子","句子"]}]}\n\n原文：\n' + raw.slice(0, 8000);
+  try{
+    const res = await callLLM(sys, user, { temp: 0.25, max: 4000, timeout: 120000 });
+    const o = scPickObj(res);
+    if(!o || !Array.isArray(o.chapters)) throw new Error('模型没按 JSON 返回');
+    const chapters = [];
+    o.chapters.forEach(function(c){
+      const sents = (Array.isArray(c.sents) ? c.sents : [])
+        .map(function(x){ return String(x || '').trim(); })
+        .filter(function(x){ return x.replace(/[\s\p{P}]/gu, '').length >= 2; })
+        .map(function(zh){ return { zh: zh, s: '', t: '' }; });
+      if(sents.length) chapters.push({ title: String(c.title || '').trim() || ('第 ' + (chapters.length + 1) + ' 部分'), sents: sents });
+    });
+    if(!chapters.length) throw new Error('模型分出来的章节是空的');
+    st.chapters = chapters;
+    st.step = 'review';
+    st.err = '';
+    st.id = st.id || ('sc_' + Date.now().toString(36));
+    scSaveDraft();
+    renderScript();
+    scProg(100, 'AI 整理完成：' + chapters.length + ' 章 · ' + scAllSents().length + ' 句');
+    toast('AI 整理好了 ' + chapters.length + ' 章');
+  }catch(e){
+    const msg = String((e && e.message) || e);
+    if(msg === 'NO_KEY') scProg(0, '还没配置 API Key', true);
+    else if(msg === 'KEY_BAD') scProg(0, 'API Key 无效，检查设置', true);
+    else if(msg === 'NO_MONEY') scProg(0, '接口额度不足或太频繁', true);
+    else scProg(0, 'AI 整理失败：' + msg.slice(0, 80) + '（可以用本地「整理并分章」）', true);
+  }finally{
+    scBusy = false;
+  }
 }
 function scChaptersHtml(){
   const st = scStateGet();
@@ -8107,6 +8161,7 @@ async function scSave(){
     const rm = t.closest('.scRm');
     if(rm){ scDeleteById(rm.dataset.id); return; }
     if(t.closest('#scSplit')){ scDoSplit(); return; }
+    if(t.closest('#scTidy')){ scTidy(); return; }
     if(t.closest('#scAI')){ scRunAI(); return; }
     if(t.closest('#scCancel')){
       if(scBusy){ scStop = true; t.textContent = '正在停止…'; return; }
