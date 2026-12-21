@@ -1386,6 +1386,181 @@
 .rtAi{width:100%;margin-top:12px;text-align:left;border:1px dashed rgba(216,182,122,.4);border-radius:16px;background:rgba(216,182,122,.05);padding:13px 14px;color:#F4EDE1}
 .rtAi b{display:block;font-size:13px;color:#F3DDAE;margin-bottom:3px}
 .rtAi s{font-size:11.5px;color:rgba(244,237,225,.55);text-decoration:none;line-height:1.5}
+
+  /* ================= 故宫游园皮肤（故宫红 · 鎏金 · 米白 · 3D 卡通） ================= */
+  body.game{
+    --serif:"Songti SC",Georgia,"Noto Serif SC",serif;
+    --bg:#FBF1DF; --card:#FFFDF8; --card2:#F8ECD6; --line:rgba(180,140,90,.22);
+    --txt:#3A2A22; --dim:rgba(58,42,34,.55); --ink2:#7A5B3A;
+    --green:#B23A2B; --gd:#C6923A; --blue:#B23A2B; --gold:#C6923A;
+    --navdim:#B29B7C; --navbg:rgba(255,250,240,.96);
+    --c1:#C0392B; --c1bg:rgba(192,57,43,.10); --c1d:#A32E22;
+    --c2:#C6923A; --c2bg:rgba(224,177,85,.18); --c2d:#A87C2A;
+    --c3:#8C6A45; --c3bg:rgba(140,106,69,.12); --c3d:#6E5233;
+    --c4:#B08A4E; --c4bg:rgba(176,138,78,.12); --c4d:#8A6A3A;
+    --thumbbg:linear-gradient(180deg,#D9564A,#BC3B2B);
+    --thumbbd:transparent;
+    --thumbbg2:linear-gradient(180deg,#E0655A,#C64332);
+    --thumbsh:0 4px 0 #8E2A20,inset 0 2px 0 rgba(255,255,255,.30);
+    --thumbsh0:0 4px 0 #8E2A20,inset 0 2px 0 rgba(255,255,255,.30);
+    --sh:0 10px 24px -18px rgba(150,100,50,.70);
+    --sh2:0 18px 40px -26px rgba(150,100,50,.80);
+  }
+  body.game{background:radial-gradient(120% 70% at 50% -10%,#FFF7E8 0%,#FBEED8 48%,#F5E4C8 100%)}
+  body.game::before{background:none}
+  body.game.adv::before{background:none}
+  body.game h1,body.game h2,body.game h3{font-weight:800;letter-spacing:-.15px;font-family:inherit}
+  body.game .panel,body.game .today,body.game .pCard,body.game .rowItem,body.game .fold,
+  body.game .favTabs,body.game .aiCard,body.game .statCard{
+    background:linear-gradient(180deg,#FFFDF8,#FBEED6);
+    border:0;
+    box-shadow:0 4px 0 rgba(180,140,90,.38),inset 0 0 0 2px rgba(200,160,110,.20);
+    border-radius:18px;
+  }
+  body.game .btn,body.game .mainBtn,body.game .pbtn{
+    background:linear-gradient(180deg,#D9564A,#BC3B2B);color:#FFF6E3;
+    box-shadow:0 4px 0 #8E2A20,inset 0 2px 0 rgba(255,255,255,.25);
+    border:0;font-weight:800;border-radius:14px;
+    transition:transform .12s ease,box-shadow .12s ease;
+  }
+  body.game .btn:active,body.game .mainBtn:active,body.game .pbtn:active{
+    transform:translateY(3px);box-shadow:0 1px 0 #8E2A20,inset 0 2px 0 rgba(255,255,255,.2);
+  }
+  /* 底部导航：米金凹槽 + 红色药丸滑块 */
+  body.game nav{
+    background:rgba(255,250,240,.96);
+    border-top:2px solid rgba(200,160,110,.28);
+  }
+  body.game nav .wrap{background:linear-gradient(180deg,#F6E7CC,#EDD9B6);border-radius:20px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(160,120,70,.18);padding:4px}
+  body.game .navThumb{border-radius:16px;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+  body.game nav button{color:#A88E68;font-weight:700}
+  body.game nav button.on{color:#FFF6E3;font-weight:800}
+  body.game nav button svg{stroke:currentColor}
+  /* 课程页：暗红宫廷底 + 鎏金字 */
+  body.game #v-course{
+    --txt:#FBEFD8; --dim:rgba(251,239,216,.56); --ink2:#E3C07A;
+    --card:rgba(255,240,214,.07); --card2:rgba(255,240,214,.13);
+    --line:rgba(224,177,85,.26); --bg:#2A1512;
+    --green:#E0B155; --gd:#E0B155; --blue:#D9564A; --gold:#E0B155;
+    background:radial-gradient(125% 72% at 50% -10%,#3E1F18 0%,#2A1512 56%,#1D0F0D 100%);
+    color:#FBEFD8;
+  }
+  body.game #v-course section.subPage{background:transparent}
+  body.game #v-course .rgBack{color:rgba(251,239,216,.8)}
+  body.game #v-course .rgHero{
+    border-radius:22px;overflow:hidden;
+    box-shadow:0 6px 0 rgba(0,0,0,.34),inset 0 0 0 2px rgba(224,177,85,.28);
+    margin:0 12px;width:auto;
+  }
+
+  /* --- 故宫游园：主卡 / 主按钮 / 滑块 / 分节 --- */
+  body.game .hero{
+    background:linear-gradient(160deg,#FFF6E2 0%,#FBE7C0 52%,#F6DCAB 100%);
+    box-shadow:0 6px 0 rgba(180,140,90,.34),inset 0 0 0 2px rgba(200,160,110,.22);
+    border-radius:22px;
+  }
+  body.game .hero-lab{color:#B08A4E;letter-spacing:.18em;font-weight:800}
+  body.game .hero h3,body.game .hero p{color:#3A2A22}
+  body.game .hero p{color:rgba(58,42,34,.62)}
+  body.game .btnGo{
+    background:linear-gradient(180deg,#D9564A,#BC3B2B);
+    color:#FFF6E3;font-weight:800;border:0;
+    box-shadow:0 4px 0 #8E2A20,inset 0 2px 0 rgba(255,255,255,.26);
+    transition:transform .12s ease,box-shadow .12s ease;
+  }
+  body.game .btnGo:active{transform:translateY(3px);box-shadow:0 1px 0 #8E2A20}
+  body.game .navThumb{
+    background:linear-gradient(180deg,#D9564A,#BC3B2B) !important;
+    border:0 !important;
+    box-shadow:0 4px 0 #8E2A20,inset 0 2px 0 rgba(255,255,255,.30) !important;
+    backdrop-filter: none !important;-webkit-backdrop-filter:none !important;
+    top:6px !important;bottom:6px !important;border-radius:15px !important;
+  }
+  body.game .navThumb.dragging{background:linear-gradient(180deg,#E0655A,#C64332) !important}
+  body.game nav .wrap{background:linear-gradient(180deg,#F6E7CC,#EDD9B6) !important;
+    border-radius:19px;padding:0;box-shadow:inset 0 2px 0 rgba(255,255,255,.85)}
+  body.game nav{background:rgba(255,250,240,.96) !important;border-top:2px solid rgba(200,160,110,.28)}
+  body.game nav button{color:#A88E68 !important;font-weight:700}
+  body.game nav button.on{color:#FFF6E3 !important;font-weight:800}
+  body.game .pCard{background:linear-gradient(180deg,#FFFDF8,#FBEED6);
+    box-shadow:0 4px 0 rgba(180,140,90,.38),inset 0 0 0 2px rgba(200,160,110,.20);border-radius:18px}
+  body.game .seg button,body.game .seg span{font-weight:700}
+
+  /* --- 故宫游园：去掉旧插画光晕、换头像 --- */
+  body.game .hero::before{background:none !important}
+  body.game .hero::after{
+    background:radial-gradient(circle,rgba(224,177,85,.34),transparent 68%) !important;
+    right:-56px !important;top:-86px !important;width:190px !important;height:190px !important;
+  }
+  body.game .ava{
+    background:linear-gradient(150deg,#FBE7BE,#F0CE8A) !important;
+    color:#A32E22 !important;font-weight:800;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 3px 0 rgba(180,140,90,.4);
+  }
+  body.game .pill{background:rgba(224,177,85,.20) !important;color:#8A5B1E !important}
+  body.game .tbTxt b{color:#3A2A22}
+  body.game .tbTxt span,body.game .tbTxt i{color:rgba(58,42,34,.55)}
+
+  body.game .subHead{background:rgba(255,250,240,.97) !important;border-bottom:1px solid rgba(200,160,110,.32)}
+  body.game .subHead .back{color:#5C4630 !important}
+  body.game .subHead .back i{color:#BC3B2B !important}
+  body.game .subHead b{color:#3A2A22 !important;font-weight:800}
+  body.game.onCourse .subHead{background:linear-gradient(180deg,#371B15,#2A1512) !important;
+    border-bottom:1px solid rgba(224,177,85,.26) !important}
+  body.game.onCourse .subHead .back{color:#E3C07A !important}
+  body.game.onCourse .subHead .back i{color:#E0B155 !important}
+  body.game.onCourse .subHead b{color:#FBEFD8 !important}
+
+  /* --- 十四关：带团闯关 --- */
+  #v-course .lvHead{padding:4px 2px 14px}
+  #v-course .lvHead > s{display:block;font-size:9.5px;letter-spacing:.22em;color:#E0B155;
+    text-decoration:none;font-weight:800;margin-bottom:6px}
+  #v-course .lvHead h2{margin:0;font-size:26px;font-weight:800;color:#FBEFD8;letter-spacing:.02em}
+  #v-course .lvHead p{margin:7px 0 0;font-size:12.5px;color:rgba(251,239,216,.6)}
+  #v-course .lvBar{height:6px;border-radius:99px;background:rgba(255,240,214,.12);margin-top:12px;overflow:hidden}
+  #v-course .lvBar i{display:block;height:100%;border-radius:99px;
+    background:linear-gradient(90deg,#E0B155,#F3D69A)}
+  #v-course .lvGroup{font-size:11px;font-weight:800;letter-spacing:.14em;color:rgba(224,177,85,.8);
+    margin:20px 2px 9px}
+  #v-course .lvRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    padding:12px 14px;margin-bottom:10px;border:0;font-family:inherit;border-radius:18px;
+    color:#FBEFD8;cursor:pointer;
+    background:linear-gradient(180deg,rgba(255,240,214,.11),rgba(255,240,214,.055));
+    box-shadow:0 4px 0 rgba(0,0,0,.30),inset 0 0 0 1.5px rgba(224,177,85,.20);
+    transition:transform .12s ease,box-shadow .12s ease}
+  #v-course .lvRow:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.30),inset 0 0 0 1.5px rgba(224,177,85,.20)}
+  #v-course .lvRow.now{background:linear-gradient(180deg,#CE4A34,#A7301F);
+    box-shadow:0 5px 0 #6E1C12,inset 0 0 0 2px rgba(255,214,150,.45)}
+  #v-course .lvRow.now:active{box-shadow:0 2px 0 #6E1C12,inset 0 0 0 2px rgba(255,214,150,.45)}
+  #v-course .lvRow.lock{opacity:.55}
+  #v-course .lvNo{font-size:12px;font-weight:800;color:#E0B155;min-width:20px;letter-spacing:.04em}
+  #v-course .lvRow.now .lvNo{color:#FFE6B0}
+  #v-course .lvEm{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;
+    font-size:19px;background:rgba(224,177,85,.15);box-shadow:inset 0 0 0 1px rgba(224,177,85,.28);flex:none}
+  #v-course .lvRow.now .lvEm{background:rgba(255,230,180,.22);box-shadow:inset 0 0 0 1px rgba(255,230,180,.5)}
+  #v-course .lvTx{flex:1;min-width:0}
+  #v-course .lvTx b{display:block;font-size:14.5px;font-weight:700;color:#FBEFD8;line-height:1.35}
+  #v-course .lvTx s{display:block;text-decoration:none;font-size:10.5px;letter-spacing:.06em;
+    color:rgba(251,239,216,.45);margin-top:2px;text-transform:uppercase}
+  #v-course .lvRow.now .lvTx s{color:rgba(255,235,205,.7)}
+  #v-course .lvSt{font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;flex:none;
+    background:rgba(224,177,85,.16);color:#E0B155}
+  #v-course .lvRow.now .lvSt{background:rgba(255,235,205,.9);color:#8E2A20}
+  #v-course .lvRow.lock .lvSt{background:rgba(255,255,255,.07);color:rgba(251,239,216,.45)}
+  #v-course .lvFree{display:block;width:100%;margin:16px 0 6px;padding:13px;border-radius:16px;
+    border:1.5px dashed rgba(224,177,85,.4);background:rgba(224,177,85,.07);color:#E3C07A;
+    font-family:inherit;font-size:13px;font-weight:700}
+  #v-course .lvAllWrap{margin-top:6px}
+
+  body.game .ava2{background:linear-gradient(150deg,#FBE7BE,#EFC983) !important;
+    color:#A32E22 !important;font-weight:800;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 rgba(180,140,90,.35)}
+
+  body.game .stat b,body.game .statBox b,body.game .kpi b{color:#B23A2B}
+  body.game section.subPage{
+    background:radial-gradient(120% 70% at 50% -10%,#FFF7E8 0%,#FBEED8 48%,#F5E4C8 100%);
+  }
 </style>
 </head>
 <body>
@@ -2617,8 +2792,8 @@ function loadDB(){
       DB.conf  = Object.assign({}, DEFAULT_CONF, s.conf || {});
       DB.conf.wrongIds = Array.isArray(DB.conf.wrongIds) ? DB.conf.wrongIds.slice() : [];
       // v6.5.0：白色 / 暗色系 / 护眼模式三套主题可选，老数据统一落在 light
-      DB.conf.theme = ['adv','light','dark','eye'].includes(DB.conf.theme) ? DB.conf.theme : 'adv';
-      if(DB.conf.themeMig !== 3){ DB.conf.theme = 'adv'; DB.conf.themeMig = 3; }
+      DB.conf.theme = ['game','adv','light','dark','eye'].includes(DB.conf.theme) ? DB.conf.theme : 'game';
+      if(DB.conf.themeMig !== 4){ DB.conf.theme = 'game'; DB.conf.themeMig = 4; }
       DB.gen   = s.gen && typeof s.gen === 'object'
         ? { items: s.gen.items || [], favs: s.gen.favs || [], hist: s.gen.hist || [], sents: s.gen.sents || [] }
         : { items: [], favs: [], hist: [], sents: [] };
@@ -5530,11 +5705,88 @@ function areaOf(s, i){
   return a ? a : [s.title || ('区域 ' + (i + 1)), 'AREA ' + (i + 1)];
 }
 
+
+const LV14 = [
+  ['g1','落地接团',[
+    ['🛬','首都机场接机','Airport Pickup'],
+    ['🚌','北京欢迎词','Welcome Speech'],
+    ['🏨','酒店入住','Hotel Check-in']
+  ]],
+  ['g2','城心三景',[
+    ['🇨🇳','天安门广场','Tiananmen Square'],
+    ['🏯','故宫博物院','The Palace Museum']
+  ]],
+  ['g3','京郊名胜',[
+    ['🧱','八达岭长城','Badaling Great Wall'],
+    ['🌳','颐和园','Summer Palace'],
+    ['🏛️','天坛公园','Temple of Heaven']
+  ]],
+  ['g4','胡同与味道',[
+    ['🛺','北京胡同','Beijing Hutongs'],
+    ['🦆','北京烤鸭','Peking Duck']
+  ]],
+  ['g5','收官',[
+    ['🏮','恭王府','Prince Gong Mansion'],
+    ['🐉','明十三陵','Ming Tombs'],
+    ['✈️','送机欢送词','Farewell Speech'],
+    ['🏆','独立带团综合考核','Final Assessment']
+  ]]
+];
+
+function lv14Html(pct){
+  let n = 0, html = '';
+  html += '<div class="lvHead"><s>BEIJING GUIDE · 14 STAGES</s>'
+    + '<h2>北京带团闯关</h2>'
+    + '<p>14 个带团场景，从接机到送团，一关一关走完</p>'
+    + '<div class="lvBar"><i style="width:' + pct + '%"></i></div></div>';
+  LV14.forEach(function(g){
+    html += '<div class="lvGroup">' + esc(g[1]) + '</div>';
+    g[2].forEach(function(it){
+      n++;
+      const no = (n < 10 ? '0' : '') + n;
+      const cls = n === 1 ? 'lvRow now' : (n <= 3 ? 'lvRow' : 'lvRow lock');
+      const st = n === 1 ? '开始' : (n <= 3 ? '可学' : '待解锁');
+      html += '<button class="' + cls + '" data-lv="' + n + '" data-lvn="' + esc(it[1]) + '">'
+        + '<span class="lvNo">' + no + '</span>'
+        + '<span class="lvEm">' + it[0] + '</span>'
+        + '<span class="lvTx"><b>' + esc(it[1]) + '</b><s>' + esc(it[2]) + '</s></span>'
+        + '<span class="lvSt">' + st + '</span>'
+        + '</button>';
+    });
+  });
+  html += '<button class="lvFree" data-act="lvfree">自由练习 · 想先学哪关就点哪关</button>';
+  html += '<div class="lvAllWrap"><button class="lvFree" data-act="lvall" style="border-style:solid">'
+    + '查看全部课程（世界地图）</button></div>';
+  return html;
+}
+
+function mountLv14(){
+  const wrap = $('#lvWrap');
+  if(!wrap) return;
+  wrap.addEventListener('click', function(e){
+    const b = e.target.closest('[data-lv]');
+    if(b){
+      const no = b.getAttribute('data-lv'), nm = b.getAttribute('data-lvn');
+      toast('第 ' + no + ' 关「' + nm + '」的讲解内容还没导入，先去「导入讲稿」或点自由练习');
+      return;
+    }
+    const f = e.target.closest('[data-act]');
+    if(!f) return;
+    if(f.getAttribute('data-act') === 'lvfree'){ toast('自由练习：从下面的选择里挑一种练法'); }
+    if(f.getAttribute('data-act') === 'lvall'){ window.__lvAll = true; renderCourse(); }
+  });
+}
+
 function renderCourse(){
   const box = $('#courseBox');
   if(cQuiz){ renderQuiz(); return; }
   if(cuDetail){ renderUnit(cuDetail); return; }
   if(cuStage){ renderStage(); return; }
+  if(curTheme() === 'game' && !window.__lvAll){
+    box.innerHTML = '<div id="lvWrap">' + lv14Html(0) + '</div>';
+    requestAnimationFrame(mountLv14);
+    return;
+  }
 
   const stages = allStages();
   const units = stages.reduce((a, s) => a.concat(s.units || []), []);
@@ -6449,11 +6701,11 @@ function loadNext(){
 }
 
 /* ---------- 外观：白色 / 暗色系 / 护眼模式（只换配色，结构完全一致） ---------- */
-const THEMES = { adv:'奇幻冒险', light:'白色', dark:'暗色系', eye:'护眼模式' };
-const THEME_BG = { adv:'#08131F', light:'#ffffff', dark:'#0f1220', eye:'#eef3e8' };
+const THEMES = { game:'故宫游园', adv:'奇幻冒险', light:'白色', dark:'暗色系', eye:'护眼模式' };
+const THEME_BG = { game:'#FBF1DF', adv:'#08131F', light:'#ffffff', dark:'#0f1220', eye:'#eef3e8' };
 function curTheme(){
   const t = DB.conf && DB.conf.theme;
-  return THEMES[t] ? t : 'adv';
+  return THEMES[t] ? t : 'game';
 }
 function isLight(){ return true; }
 function sysDark(){
@@ -6463,7 +6715,7 @@ function sysDark(){
 function applyTheme(){
   const t = curTheme();
   DB.conf.theme = t;
-  document.body.classList.remove('light','dark','eye','adv');
+  document.body.classList.remove('light','dark','eye','adv','game');
   document.body.classList.add(t);
   const bgc = THEME_BG[t];
   document.documentElement.style.background = bgc;
@@ -9173,7 +9425,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.16.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.17.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + (Cloud.logged() ? '已登录 ' + Cloud.st.email + '，词库与进度会自动同步到云端。'
         : '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。');
@@ -9187,7 +9439,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.16.0');
+  set('rvVer', 'v6.17.0');
   set('rvAccount', Cloud.logged() ? (Cloud.st.email || '已登录') : '未登录');
   set('accSub', Cloud.logged() ? '已开启云同步' : '登录后词库和进度跟着账号走');
 }
