@@ -2063,30 +2063,6 @@
   <section class="subPage" id="v-words">
     <div class="catBar" id="catBar"></div>
     <div class="panel">
-      <h3>导入词表</h3>
-      <p class="sub">支持 CSV / TXT。每行一个：<b>单词 + 分隔符 + 中文释义</b>，逗号、制表符、分号都行，第一行表头自动跳过。Excel 请先另存为 CSV。</p>
-      <input type="file" id="file" accept=".csv,.txt,text/plain,text/csv" class="inp" style="padding:10px">
-      <textarea id="paste" placeholder="也可以直接粘贴，例如：&#10;apple,苹果&#10;banana,香蕉"></textarea>
-      <p class="lbl">导入到分类（可选）</p>
-      <select id="importCat"></select>
-      <div class="split">
-        <button class="btn" id="importMerge">追加导入</button>
-        <button class="btn" id="importReplace" style="color:#ff8b93">清空后导入</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h3>内置词包 <span class="badge gray">点一下直接导入</span></h3>
-      <div class="packgrid">
-        <button class="btn" data-pack="travel">旅游出行</button>
-        <button class="btn" data-pack="business">商务职场</button>
-        <button class="btn" data-pack="daily">日常生活</button>
-        <button class="btn" data-pack="food">餐饮美食</button>
-        <button class="btn primary wide" data-pack="gugong">故宫导游词 245 条</button>
-      </div>
-    </div>
-
-    <div class="panel">
       <h3>AI 随机出题 <span class="badge gray">每次都不一样</span></h3>
       <input class="inp" id="genTheme" placeholder="主题，如：机场值机 / 宋朝历史 / 雅思小作文" autocapitalize="none" autocorrect="off" spellcheck="false">
       <select id="genCat" style="margin-top:-1px"></select>
@@ -2108,22 +2084,6 @@
       <button class="btn primary" id="genBtn" style="width:100%;margin-top:10px">🎲 生成一批</button>
       <div id="genOut" class="sub" style="margin:10px 0 0;white-space:pre-wrap;word-break:break-word;display:none"></div>
       <p class="sub" style="margin:10px 0 0">走「我的 → 大模型讲解」里那套接口（DeepSeek 等），点一次生成一次，同样主题两次出的词不一样，已经有的词会自动跳过。</p>
-    </div>
-
-    <div class="panel">
-      <h3>在线词库 <span class="badge gray">联网下载</span></h3>
-      <p class="sub" style="margin:0 0 10px">词包放在你自己的仓库里，改一条 CSV 推上去，手机上点一下就能拿到，不用重新打包。</p>
-      <input class="inp" id="packBase" placeholder="词库地址，如 https://cdn.jsdelivr.net/gh/用户名/仓库@main/packs" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <button class="btn" id="onlineBtn" style="width:100%">打开在线词库</button>
-      <div id="onlineList" style="margin-top:6px;display:none"></div>
-    </div>
-
-    <div class="panel">
-      <h3>手动加一个</h3>
-      <input class="inp" id="nwWord" placeholder="单词，如 abandon" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <input class="inp" id="nwMean" placeholder="中文释义，如 放弃；抛弃">
-      <select id="nwCat"></select>
-      <button class="btn primary" id="addWord">添加</button>
     </div>
 
     <div class="panel">
@@ -6972,7 +6932,7 @@ function renderWords(reset){
 
   const box = $('#wlist');
   if(!show.length){
-    box.innerHTML = '<div class="empty">' + (scoped.length ? '没搜到，换个词试试' : '这个范围还没有单词，先导入一份词表吧') + '</div>';
+    box.innerHTML = '<div class="empty">' + (scoped.length ? '没搜到，换个词试试' : '这个范围还没有单词，用上面的 AI 随机出题生成一批') + '</div>';
     return;
   }
   box.innerHTML = show.map(w => {
@@ -7030,8 +6990,8 @@ async function doImport(mode){
   renderCatBar();
   if(mode === 'replace'){ cur = null; }
 }
-$('#importMerge').onclick = () => doImport('merge');
-$('#importReplace').onclick = () => doImport('replace');
+if($('#importMerge')) $('#importMerge').onclick = () => doImport('merge');
+if($('#importReplace')) $('#importReplace').onclick = () => doImport('replace');
 
 const PACK_CAT = { travel: 'travel', business: 'biz', daily: 'daily', food: 'daily', gugong: 'travel' };
 $$('[data-pack]').forEach(b => b.onclick = () => {
@@ -7211,9 +7171,9 @@ async function downloadPack(btn){
   }
 }
 
-$('#onlineBtn').onclick = openOnlinePacks;
+if($('#onlineBtn')) $('#onlineBtn').onclick = openOnlinePacks;
 
-$('#addWord').onclick = () => {
+if($('#addWord')) $('#addWord').onclick = () => {
   const word = $('#nwWord').value.trim();
   const mean = $('#nwMean').value.trim();
   if(!word || !mean){ toast('单词和释义都要填'); return; }
@@ -9508,7 +9468,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.17.2（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.17.3（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + (Cloud.logged() ? '已登录 ' + Cloud.st.email + '，词库与进度会自动同步到云端。'
         : '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。');
@@ -9522,7 +9482,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.17.2');
+  set('rvVer', 'v6.17.3');
   set('rvAccount', Cloud.logged() ? (Cloud.st.email || '已登录') : '未登录');
   set('accSub', Cloud.logged() ? '已开启云同步' : '登录后词库和进度跟着账号走');
 }
