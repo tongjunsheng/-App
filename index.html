@@ -1351,6 +1351,8 @@
 .scLibA{display:flex;gap:6px;flex:0 0 auto}
 .scLibA button{background:none;border:1px solid var(--line);border-radius:9px;color:var(--txt);font-size:11.5px;padding:5px 10px}
 .scLibA .scRm{color:#D08C77}
+#v-script .scSent textarea{min-height:38px}
+#v-script textarea.scAuto{min-height:38px}
 </style>
 </head>
 <body>
@@ -7592,7 +7594,7 @@ function scChaptersHtml(){
       + '<input class="inp scChTitle" data-ci="' + ci + '" value="' + esc(ch.title || '') + '" placeholder="章节名">'
       + '<div class="scSents">';
     (ch.sents || []).forEach(function(se, si){
-      const bad = !(String(se.s || '').trim() || String(se.t || '').trim());
+      const bad = se.err === true;
       h += '<div class="scSent' + (bad ? ' err' : '') + '" data-ci="' + ci + '" data-si="' + si + '">'
         + '<div class="scSentHead"><span class="scNo">' + String(si + 1).padStart(2, '0') + '</span>'
         + '<button class="scDel" data-ci="' + ci + '" data-si="' + si + '">×</button></div>'
