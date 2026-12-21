@@ -1558,6 +1558,19 @@
     box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 rgba(180,140,90,.35)}
 
   body.game .stat b,body.game .statBox b,body.game .kpi b{color:#B23A2B}
+
+  .qaRow{padding:12px 14px;border-radius:15px;margin-bottom:9px;
+    background:linear-gradient(180deg,rgba(255,240,214,.10),rgba(255,240,214,.05));
+    box-shadow:inset 0 0 0 1.5px rgba(224,177,85,.22)}
+  .qaRow b{display:block;font-size:13.5px;font-weight:700;color:#FBEFD8;line-height:1.45}
+  .qaRow .sub{color:rgba(251,239,216,.62) !important}
+  .qaRow b::before{content:'TOURIST · ';font-size:9.5px;letter-spacing:.1em;color:#E0B155;
+    display:block;margin-bottom:4px}
+  #v-course .planBox{padding:4px 0 8px}
+  #v-course .planRow{display:flex;gap:10px;align-items:baseline;padding:9px 2px;
+    border-bottom:1px dashed rgba(224,177,85,.22);font-size:12.5px;color:rgba(251,239,216,.8)}
+  #v-course .planRow:last-child{border-bottom:0}
+  #v-course .planRow u{text-decoration:none;color:#E0B155;font-weight:800;flex:none;min-width:44px;font-size:11.5px}
   body.game section.subPage{
     background:radial-gradient(120% 70% at 50% -10%,#FFF7E8 0%,#FBEED8 48%,#F5E4C8 100%);
   }
@@ -5734,6 +5747,9 @@ const LV14 = [
 ];
 
 function lv14Html(pct){
+  const _scs = Array.isArray(DB.conf.scripts) ? DB.conf.scripts : [];
+  const byStage = {};
+  _scs.forEach(function(sc){ if(sc.stage){ byStage[String(sc.stage)] = sc; } });
   let n = 0, html = '';
   html += '<div class="lvHead"><s>BEIJING GUIDE · 14 STAGES</s>'
     + '<h2>北京带团闯关</h2>'
@@ -5744,9 +5760,14 @@ function lv14Html(pct){
     g[2].forEach(function(it){
       n++;
       const no = (n < 10 ? '0' : '') + n;
-      const cls = n === 1 ? 'lvRow now' : (n <= 3 ? 'lvRow' : 'lvRow lock');
-      const st = n === 1 ? '开始' : (n <= 3 ? '可学' : '待解锁');
-      html += '<button class="' + cls + '" data-lv="' + n + '" data-lvn="' + esc(it[1]) + '">'
+      const psc = byStage[String(n)];
+      let cls, st, psAttr = '';
+      if(psc){ cls = 'lvRow now'; st = '已导入'; psAttr = ' data-ps="' + esc(psc.id) + '"'; }
+      else {
+        cls = n === 1 ? 'lvRow now' : (n <= 3 ? 'lvRow' : 'lvRow lock');
+        st = n === 1 ? '开始' : (n <= 3 ? '可学' : '待解锁');
+      }
+      html += '<button class="' + cls + '" data-lv="' + n + '" data-lvn="' + esc(it[1]) + '"' + psAttr + '">'
         + '<span class="lvNo">' + no + '</span>'
         + '<span class="lvEm">' + it[0] + '</span>'
         + '<span class="lvTx"><b>' + esc(it[1]) + '</b><s>' + esc(it[2]) + '</s></span>'
@@ -5754,18 +5775,49 @@ function lv14Html(pct){
         + '</button>';
     });
   });
+  html += scPlan7Html();
   html += '<button class="lvFree" data-act="lvfree">自由练习 · 想先学哪关就点哪关</button>';
   html += '<div class="lvAllWrap"><button class="lvFree" data-act="lvall" style="border-style:solid">'
     + '查看全部课程（世界地图）</button></div>';
   return html;
 }
 
+function scPlan7Html(){
+  const list = Array.isArray(DB.conf.scripts) ? DB.conf.scripts : [];
+  if(!list.length) return '';
+  const sc = list[0];
+  const chs = (sc.chapters || []).filter(function(c){ return c.sents && c.sents.length; });
+  if(!chs.length) return '';
+  let rows = '';
+  for(let d = 1; d <= 7; d++){
+    let txt;
+    if(d <= chs.length){
+      const ch = chs[d - 1];
+      txt = ch.title + ' · ' + ch.sents.length + ' 句，先跟读再背诵';
+    }else if(d === chs.length + 1){
+      txt = '全篇看中文说英文';
+    }else if(d === chs.length + 2){
+      txt = '整段脱稿 + 游客随机提问';
+    }else{
+      txt = '回滚最不熟的句子，再过一遍';
+    }
+    rows += '<div class="planRow"><u>第 ' + d + ' 天</u><span>' + esc(txt) + '</span></div>';
+  }
+  return '<div class="lvGroup">7 天复习计划 · ' + esc(sc.name || '我的讲稿') + '</div>'
+    + '<div class="planBox">' + rows + '</div>';
+}
 function mountLv14(){
   const wrap = $('#lvWrap');
   if(!wrap) return;
   wrap.addEventListener('click', function(e){
     const b = e.target.closest('[data-lv]');
     if(b){
+      const ps = b.getAttribute('data-ps');
+      if(ps){
+        cuDetail = null; cuStage = 'ps-' + ps; window.__lvAll = false;
+        renderCourse(); scrollMainTop();
+        return;
+      }
       const no = b.getAttribute('data-lv'), nm = b.getAttribute('data-lvn');
       toast('第 ' + no + ' 关「' + nm + '」的讲解内容还没导入，先去「导入讲稿」或点自由练习');
       return;
@@ -6411,6 +6463,16 @@ function renderUnit(id){
       '<div class="sent"><div class="st" data-act="reveal"><div class="se">' + esc(en) + '</div><div class="sc">' + zh + '</div></div>'
       + '<button class="sp" data-act="say" data-text="' + esc(en) + '"><svg class="spkIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.6L12 5.6v12.8L7.6 14.5H4z"/><path d="M15.6 9.2a3.9 3.9 0 0 1 0 5.6"/></svg></button></div>').join('');
     html += '</div>';
+
+    if(u.step === 'f' && Array.isArray(u.qa) && u.qa.length){
+      html += '<div class="panel"><h3>游客可能会问 <span class="badge gray">' + u.qa.length + ' 问</span></h3>'
+        + '<p class="sub" style="margin:0 0 10px">先自己答一遍，再点开参考答法。</p>';
+      u.qa.forEach(function(x){
+        html += '<div class="qaRow"><b>' + esc(x.q) + '</b>'
+          + '<p class="sub" style="margin:5px 0 0">' + (x.hint ? ('参考：' + esc(x.hint)) : '想一想怎么答，说不出来就回上一段找') + '</p></div>';
+      });
+      html += '</div>';
+    }
 
     if((u.words || []).length){
       html += '<div class="panel"><h3>关键词汇 <span class="badge gray">点一下听发音</span></h3>'
@@ -7905,6 +7967,7 @@ function scStateGet(){
       termsText: d.termsText || '',
       text: d.text || '',
       chapters: Array.isArray(d.chapters) ? d.chapters : [],
+      stage: d.stage || '',
       step: (Array.isArray(d.chapters) && d.chapters.length) ? 'review' : 'pick',
       err: ''
     };
@@ -7917,10 +7980,42 @@ function scSaveDraft(){
     const st = scStateGet();
     DB.conf.scriptDraft = {
       id: st.id, name: st.name, termsText: st.termsText, text: st.text,
-      chapters: st.chapters
+      chapters: st.chapters, stage: st.stage || ''
     };
     saveDB();
   }, 700);
+}
+function scStageOptions(cur){
+  let h = '<option value="">不挂关卡 · 放个人课程</option>';
+  let k = 0;
+  (typeof LV14 !== 'undefined' ? LV14 : []).forEach(function(g){
+    g[2].forEach(function(it){
+      k++;
+      const no = (k < 10 ? '0' : '') + k;
+      h += '<option value="' + k + '"' + (String(cur) === String(k) ? ' selected' : '') + '>' + no + ' · ' + esc(it[1]) + '</option>';
+    });
+  });
+  return h;
+}
+function scBuildQA(ch, list){
+  const en = list.map(function(se){ return String(se.t || se.s || '').trim(); }).filter(function(x){ return x; });
+  function pick(re){
+    for(let i = 0; i < en.length; i++){ if(re.test(en[i])) return en[i]; }
+    return '';
+  }
+  const qa = [];
+  const age = pick(/\b(1[0-9]{3}|20[0-9]{2})\b|centur|years? old|built in|dynasty/i);
+  const why = pick(/because|so that|in order to|important|symbol|represent|meaning|believed/i);
+  const what = pick(/this is|it is|here is|was built|the .{2,20} (is|was)\b/i) || en[0] || '';
+  const next = pick(/next|then|after that|let's go|follow me|we will|we'll/i);
+  if(what) qa.push({ q: 'So what exactly is this place?', hint: what });
+  if(age) qa.push({ q: 'How old is it?', hint: age });
+  if(why) qa.push({ q: 'Why is it so important?', hint: why });
+  if(next) qa.push({ q: 'What are we doing next?', hint: next });
+  if(qa.length < 2 && en.length > 1){
+    qa.push({ q: 'Could you say that again, please?', hint: en[1] });
+  }
+  return qa;
 }
 function scTerms(){
   const out = [];
@@ -7961,12 +8056,14 @@ function scPickHtml(){
   const st = scStateGet();
   return '<div class="panel">'
     + '<h3 style="margin:0 0 6px">导入讲稿 <span class="badge gray">中文 → 中英课程</span></h3>'
-    + '<p class="sub" style="margin:0">把中文导游词放进来，自动分章、拆成好记的短句，生成「短句版 + 带团版」两套英文，核对后存成你的个人课程。</p>'
+    + '<p class="sub" style="margin:0">把中文导游词放进来，自动分章、拆成好记的短句，生成初学者 / 进阶 / 带团三档英文，核对后存成你的个人课程。</p>'
     + '<div class="scFlow"><span class="on">原文</span><span>分章</span><span>翻译</span><span>核对</span><span>练习</span></div>'
     + '</div>'
     + '<div class="panel">'
     + '<p class="lbl">课程名称</p>'
     + '<input class="inp" id="scName" placeholder="如：故宫中轴线讲解" value="' + esc(st.name) + '" autocapitalize="none" autocorrect="off" spellcheck="false">'
+    + '<p class="lbl">挂到哪一关 <span class="scHint" style="display:inline">可选 · 学完直接进这一关</span></p>'
+    + '<select class="inp" id="scStage" style="appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#B08A4E 50%),linear-gradient(135deg,#B08A4E 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat">' + scStageOptions(st.stage) + '</select>'
     + '<p class="lbl">专业术语表 <span class="scHint" style="display:inline">可选 · 每行「中文 | English」</span></p>'
     + '<textarea id="scTerms" class="scAuto" style="min-height:64px" placeholder="午门 | Meridian Gate&#10;祈年殿 | Hall of Prayer for Good Harvests" autocapitalize="none" autocorrect="off" spellcheck="false">' + esc(st.termsText) + '</textarea>'
     + '<p class="lbl">讲稿内容</p>'
@@ -8002,8 +8099,9 @@ function scEditLoad(id){
   st.id = sc.id;
   st.name = sc.name || '';
   st.termsText = (sc.terms || []).map(function(pr){ return pr[0] + ' | ' + pr[1]; }).join('\n');
+  st.stage = sc.stage || '';
   st.chapters = (sc.chapters || []).map(function(c){
-    return { title: c.title || '', sents: (c.sents || []).map(function(x){ return { zh: x.zh || '', s: x.s || '', t: x.t || '' }; }) };
+    return { title: c.title || '', sents: (c.sents || []).map(function(x){ return { zh: x.zh || '', s: x.s || '', m: x.m || '', t: x.t || '' }; }) };
   });
   st.step = 'review';
   st.err = '';
@@ -8130,6 +8228,7 @@ function scChaptersHtml(){
         + '<button class="scDel" data-ci="' + ci + '" data-si="' + si + '">×</button></div>'
         + '<textarea class="scZh scAuto" rows="1" placeholder="中文句子">' + esc(se.zh || '') + '</textarea>'
         + '<div class="scEn"><em>短句版 · 初学者</em><textarea class="scShort scAuto" rows="1" placeholder="简单、好开口" autocapitalize="none" autocorrect="off" spellcheck="false">' + esc(se.s || '') + '</textarea></div>'
+        + '<div class="scEn"><em>进阶版 · 加一点细节</em><textarea class="scMid scAuto" rows="1" placeholder="稍复杂一点" autocapitalize="none" autocorrect="off" spellcheck="false">' + esc(se.m || '') + '</textarea></div>'
         + '<div class="scEn"><em>带团版 · 讲解</em><textarea class="scTour scAuto" rows="1" placeholder="自然、专业" autocapitalize="none" autocorrect="off" spellcheck="false">' + esc(se.t || '') + '</textarea></div>'
         + '</div>';
     });
@@ -8485,15 +8584,16 @@ async function scAskLLM(batch, terms){
   const list = batch.map(function(u, i){
     return '[' + (i + 1) + ']（' + (u.ch.title || '') + '）' + u.se.zh;
   }).join('\n');
-  const user = '把下面每一句中文改写成两个英文版本：\n'
+  const user = '把下面每一句中文改写成三个英文版本：\n'
     + '- s：初学者短句版，用最常见的词，一句话一个意思，不超过 14 个词，好读好背\n'
+    + '- m：进阶版，句式比 s 稍复杂，加一个连接词或一处细节，20 个词以内，仍然好开口\n'
     + '- t：带团讲解版，自然、专业，像真实导游在景点现场说话，可以更长更连贯\n'
     + '规则：\n'
     + '1. 严格保持原意，不编造历史事实，不添加原文没有的解说。\n'
     + '2. 景点名、人名、朝代、年代、数字必须准确，不要换成别的名字。\n'
     + termStr
     + '3. 输出数量必须和输入完全一致，按顺序一一对应，不能合并或漏句。\n'
-    + '4. 只输出这个 JSON：{"items":[{"i":1,"s":"...","t":"..."}]}\n\n'
+    + '4. 只输出这个 JSON：{"items":[{"i":1,"s":"...","m":"...","t":"..."}]}\n\n'
     + list;
   const res = await callLLM(sys, user, { temp: 0.35, max: 3000, timeout: 90000 });
   let arr = scPickArr(res);
@@ -8534,8 +8634,9 @@ async function scRunAI(){
       batch.forEach(function(u, k){
         const r = arr[k];
         const s = r ? String(r.s || '').trim() : '';
+        const m = r ? String(r.m || '').trim() : '';
         const t = r ? String(r.t || '').trim() : '';
-        u.se.s = s; u.se.t = t;
+        u.se.s = s; u.se.m = m; u.se.t = t;
         u.se.err = !(s || t);
         if(s || t) ok++; else fail++;
       });
@@ -8712,6 +8813,7 @@ function scBuildUnits(sc){
       title: ch.title || ('第 ' + (i + 1) + ' 章'),
       goal: '整段串起来讲，练到不看稿也能说',
       core: ['脱稿讲解', '完整跟读'],
+      qa: scBuildQA(ch, list),
       sents: sents, words: [], quiz: scQuizFromList(sents.map(function(p){ return { en: p[0], zh: p[1] }; }), i)
     });
   });
@@ -8786,7 +8888,7 @@ async function scSave(){
     return {
       title: String(ch.title || '').trim() || '未命名章节',
       sents: (ch.sents || []).filter(function(se){ return String(se.zh || '').trim(); })
-        .map(function(se){ return { zh: String(se.zh || '').trim(), s: String(se.s || '').trim(), t: String(se.t || '').trim() }; })
+        .map(function(se){ return { zh: String(se.zh || '').trim(), s: String(se.s || '').trim(), m: String(se.m || '').trim(), t: String(se.t || '').trim() }; })
     };
   }).filter(function(ch){ return ch.sents.length; });
   if(!chapters.length){ toast('没有可保存的句子'); return; }
@@ -8804,6 +8906,7 @@ async function scSave(){
   const rec = {
     id: id,
     name: name,
+    stage: String(st.stage || ''),
     terms: scTerms(),
     chapters: chapters,
     ts: (old && old.ts) || Date.now(),
@@ -8880,17 +8983,23 @@ async function scSave(){
       return;
     }
     const row = t.closest ? t.closest('.scSent') : null;
-    if(row && (t.classList.contains('scZh') || t.classList.contains('scShort') || t.classList.contains('scTour'))){
+    if(row && (t.classList.contains('scZh') || t.classList.contains('scShort') || t.classList.contains('scMid') || t.classList.contains('scTour'))){
       const ci = Number(row.dataset.ci), si = Number(row.dataset.si);
       const se = st.chapters[ci].sents[si];
       if(t.classList.contains('scZh')) se.zh = t.value;
       else if(t.classList.contains('scShort')) se.s = t.value;
+      else if(t.classList.contains('scMid')) se.m = t.value;
       else se.t = t.value;
       if(String(se.s || '').trim() || String(se.t || '').trim()) row.classList.remove('err');
       scSaveDraft();
     }
   });
   box.addEventListener('change', function(e){
+    if(e.target && e.target.id === 'scStage'){
+      scStateGet().stage = e.target.value;
+      scSaveDraft();
+      return;
+    }
     if(e.target && e.target.id === 'scFile'){
       const f = e.target.files && e.target.files[0];
       if(f) scOnFile(f);
@@ -9425,7 +9534,7 @@ function renderSettings(){
   $('#ttsModel').value = DB.conf.ttsModel || DEFAULT_CONF.ttsModel;
   $('#ttsVoice').value = DB.conf.ttsVoice || DEFAULT_CONF.ttsVoice;
   $('#themeSel').value = curTheme();
-  $('#aboutBox').textContent = '译学 · v6.17.0（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
+  $('#aboutBox').textContent = '译学 · v6.17.1（练习 / 内容库 / 进度 / 我的）\n当前语言：' + curLang().name
     + ' · 词库 ' + DB.words.length + ' 个 · 答题 ' + DB.logs.length + ' 次\n'
     + (Cloud.logged() ? '已登录 ' + Cloud.st.email + '，词库与进度会自动同步到云端。'
         : '词库和进度只存在这台手机上；开 AI 语音时，只有被朗读的那一句会发到语音接口。');
@@ -9439,7 +9548,7 @@ function renderSettings(){
   set('rvTTS', (DB.conf.ttsEngine || 'sys') === 'ai' ? '大模型语音' : '系统语音');
   set('rvDiag', (typeof aiReady === 'function' && aiReady()) ? '大模型语音' : (nativeTTS ? '系统语音可用' : '未就绪'));
   set('rvLLM', DB.conf.llmKey ? '已配置' : '未配置');
-  set('rvVer', 'v6.17.0');
+  set('rvVer', 'v6.17.1');
   set('rvAccount', Cloud.logged() ? (Cloud.st.email || '已登录') : '未登录');
   set('accSub', Cloud.logged() ? '已开启云同步' : '登录后词库和进度跟着账号走');
 }
